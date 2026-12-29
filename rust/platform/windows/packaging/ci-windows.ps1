@@ -3,6 +3,7 @@
 # the runner's temporary directory, away from the legacy release pipeline.
 param(
     [Parameter(Mandatory)][ValidateSet('x64','arm64')][string]$Architecture,
+    [ValidateSet('all','workspace','candidate')][string]$Phase = 'all',
     [switch]$DisposableHost
 )
 . (Join-Path $PSScriptRoot 'Common.ps1')
@@ -28,6 +29,26 @@ $checks = [ordered]@{
     native = 'pending'
     installer = 'pending'
     evidence = 'pending'
+}
+if ($Phase -eq 'workspace') {
+    $checks = [ordered]@{ tools = 'pending'; workspace = 'pending' }
+} elseif ($Phase -eq 'candidate') {
+    $checks.Remove('workspace')
+}
+
+function Complete-Validation {
+    [ordered]@{
+        architecture = $Architecture
+        osBuild = [Environment]::OSVersion.Version.Build
+        target = $target
+        phase = $Phase
+        checks = $checks
+        publisherVerified = $false
+        storeInstalled = $false
+    } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $results 'checks.json') -Encoding utf8NoBOM
+    Write-FileDigest (Join-Path $results 'checks.json')
+    $failed = @($checks.Keys | Where-Object { $checks[$_] -ne 'passed' })
+    if ($failed.Count) { throw "Incomplete Windows $Phase checks. $($failed -join ', ')" }
 }
 
 function Invoke-Validation([string]$Name, [scriptblock]$Run) {
@@ -57,31 +78,7 @@ function Save-Report([string]$Directory, [string]$Name, [string]$RequiredBy) {
     }
 }
 
-# Hosted images can start the worker without the Windows shell. Check the
-# calling desktop, not just whether some other session runs explorer.exe.
-function Initialize-RunnerTaskbar {
-    Add-Type -Namespace CodeRimCI -Name Taskbar -MemberDefinition @'
-[System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-public static extern System.IntPtr FindWindow(string className, string title);
-public static bool Ready() => FindWindow("Shell_TrayWnd", null) != System.IntPtr.Zero;
-'@
-    $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
-    Write-Host "Runner session $session, interactive=$([Environment]::UserInteractive), taskbar=$([CodeRimCI.Taskbar]::Ready())."
-    if ([CodeRimCI.Taskbar]::Ready()) { return }
-    Write-Host 'Starting Windows Explorer for the native tray checks.'
-    Start-Process -FilePath (Join-Path $env:SystemRoot 'explorer.exe') -WorkingDirectory $env:SystemRoot
-    $timer = [Diagnostics.Stopwatch]::StartNew()
-    while ($timer.Elapsed.TotalSeconds -lt 30) {
-        Start-Sleep -Milliseconds 250
-        if ([CodeRimCI.Taskbar]::Ready()) {
-            Write-Host 'Windows taskbar ready.'
-            return
-        }
-    }
-    # Run the independent checks and let the real Shell_NotifyIconW calls
-    # decide the outcome. A process launch alone is never a passing smoke.
-    Write-Warning "No Windows taskbar detected in session $session after starting Explorer."
-}
+. (Join-Path $PSScriptRoot 'ci-taskbar.ps1')
 
 $env:PYTHONUTF8 = '1'
 $env:DOTNET_NOLOGO = '1'
@@ -102,15 +99,23 @@ Invoke-Validation 'tools' {
         '--component','rustfmt,clippy','--no-self-update')
     $compiler = rustc.exe -vV
     if ($LASTEXITCODE -ne 0 -or $compiler -cnotcontains "host: $target") { throw 'Wrong Rust host toolchain.' }
+    # Populate the locked dependency cache for the offline previous build.
+    Invoke-Checked 'cargo.exe' @('fetch','--locked','--manifest-path',(Join-Path $Workspace 'Cargo.toml'))
     Invoke-Checked 'python.exe' @('-c','import sys; assert sys.version_info >= (3, 10)')
     Invoke-Checked 'dotnet.exe' @('--version')
+    Initialize-RunnerTaskbar
 }
-if ($checks.tools -eq 'passed') {
+if ($checks.tools -eq 'passed' -and $Phase -ne 'candidate') {
     Invoke-Validation 'workspace' {
-        Initialize-RunnerTaskbar
         & (Join-Path $PSScriptRoot 'test-policies.ps1')
         Invoke-Checked 'python.exe' @('-B', (Join-Path $Repository 'Scripts/verify_rust.py'))
     }
+}
+if ($Phase -eq 'workspace') {
+    Complete-Validation
+    return
+}
+if ($checks.tools -eq 'passed') {
     Invoke-Validation 'collector' {
         & (Join-Path $PSScriptRoot 'test-collector.ps1') -Architecture $Architecture -Output $collector
         Assert-FileDigest (Join-Path $collector 'collector.json')
@@ -157,15 +162,5 @@ Invoke-Validation 'evidence' {
     $stem = Join-Path $layout $descriptor.packageStem
     Assert-CandidateReports $results $Architecture $target (Get-FileDigest "$stem.zip") (Get-FileDigest "$stem-Setup.msi") (Get-FileDigest "$stem.msix")
 }
-[ordered]@{
-    architecture = $Architecture
-    osBuild = [Environment]::OSVersion.Version.Build
-    target = $target
-    checks = $checks
-    publisherVerified = $false
-    storeInstalled = $false
-} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $results 'checks.json') -Encoding utf8NoBOM
-Write-FileDigest (Join-Path $results 'checks.json')
-$failed = @($checks.Keys | Where-Object { $checks[$_] -ne 'passed' })
-if ($failed.Count) { throw "Incomplete Windows candidate checks. $($failed -join ', ')" }
+Complete-Validation
 Write-Host "Verified unsigned candidate and isolated installation on $Architecture."

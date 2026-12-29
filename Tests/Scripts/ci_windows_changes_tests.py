@@ -25,6 +25,9 @@ class WindowsCandidateTests(unittest.TestCase):
                 self.assertIn('runs-on: ' + runner, legacy)
                 self.assertIn('runs-on: ' + runner, candidate)
                 self.assertIn('needs: windows-changes\n', candidate)
+                self.assertIn('fail-fast: false', candidate)
+                self.assertIn('phase: [workspace, candidate]', candidate)
+                self.assertIn('-Phase ${{ matrix.phase }}', candidate)
                 self.assertIn("inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true'", candidate)
                 self.assertNotIn('ci-windows.ps1', legacy)
                 for step in ('test-installer.ps1', 'test-native.ps1', 'test-msix.ps1'):

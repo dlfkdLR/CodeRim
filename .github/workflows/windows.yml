@@ -148,6 +148,10 @@ jobs:
 
   rust-x64:
     needs: windows-changes
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [workspace, candidate]
     if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
     runs-on: windows-2025
     timeout-minutes: 90
@@ -159,15 +163,15 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - uses: ./.github/actions/cargo-cache
-      - name: Verify Rust workspace, collector and native x64 candidate
+      - name: Verify Rust ${{ matrix.phase }} on x64
         id: rust-native
         shell: pwsh
-        run: ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture x64 -DisposableHost
+        run: ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture x64 -DisposableHost -Phase ${{ matrix.phase }}
       - name: Keep isolated Rust x64 reports
         if: ${{ always() && steps.rust-native.outcome != 'skipped' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: CodeRim-Rust-Checks-x64
+          name: CodeRim-Rust-Checks-x64${{ matrix.phase == 'workspace' && '-workspace' || '' }}
           retention-days: 7
           if-no-files-found: error
           path: |
@@ -257,6 +261,10 @@ jobs:
 
   rust-arm64:
     needs: windows-changes
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [workspace, candidate]
     if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
     runs-on: windows-11-arm
     timeout-minutes: 90
@@ -268,15 +276,15 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - uses: ./.github/actions/cargo-cache
-      - name: Verify Rust workspace, collector and native ARM64 candidate
+      - name: Verify Rust ${{ matrix.phase }} on arm64
         id: rust-native
         shell: pwsh
-        run: ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture arm64 -DisposableHost
+        run: ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture arm64 -DisposableHost -Phase ${{ matrix.phase }}
       - name: Keep isolated Rust ARM64 reports
         if: ${{ always() && steps.rust-native.outcome != 'skipped' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: CodeRim-Rust-Checks-arm64
+          name: CodeRim-Rust-Checks-arm64${{ matrix.phase == 'workspace' && '-workspace' || '' }}
           retention-days: 7
           if-no-files-found: error
           path: |

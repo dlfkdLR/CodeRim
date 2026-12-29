@@ -8,7 +8,9 @@
 
 아래 명령은 `CI=true`와 전용 `RUNNER_TEMP`가 지정된 일회용 Windows 호스트에서만 실행한다. ARM64 호스트에서는 `-Architecture arm64`를 사용한다. 실제 MSI 설치 및 제거가 포함되며 두 호스트 모두 Explorer가 필요하다.
 
-실행기 세션에 작업 표시줄이 없으면 검사 스크립트가 해당 세션에서 Windows Explorer를 시작하고 최대 30초 동안 기다린다. 트레이 아이콘 등록과 재실행은 실제 패키지로 검증하며, Explorer 실행만으로는 통과할 수 없다.
+각 아키텍처에서 워크스페이스 검사(`-Phase workspace`)와 수집기·패키지·설치 검사(`-Phase candidate`)를 별도 실행기로 병렬 처리한다. 양쪽 결과가 모두 필요하며 한쪽이 실패해도 다른 쪽 검사는 계속한다. 아래처럼 단계를 지정하지 않으면 전체 검사를 순서대로 수행한다. 워크스페이스의 `checks.json`과 SHA-256은 이름 끝에 `-workspace`가 붙은 묶음에 별도로 보관한다.
+
+[작업 표시줄 준비 단계](ci-taskbar.ps1)는 Windows 기본 아이콘으로 등록과 버전 설정을 확인한다. 기본 아이콘 등록에 실패한 일회용 GitHub 호스팅 실행기에서만 같은 세션의 첫 로그인 창을 닫거나 Explorer를 재시작한다. 트레이 아이콘 등록과 재실행은 실제 패키지로 검증하며, 기본 아이콘 등록만으로는 통과할 수 없다.
 
 ```powershell
 ./rust/platform/windows/packaging/ci-windows.ps1 -Architecture x64 -DisposableHost
