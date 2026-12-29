@@ -49,6 +49,14 @@ internal static class Program
                 var rpcMode = Environment.GetEnvironmentVariable("SYNTHETIC_RPC_MODE");
                 if (rpcMode == "stderr-overflow")
                 {
+                    var observed = Path.Combine(root, "rpc.observed");
+                    var waiting = Stopwatch.StartNew();
+                    while (!File.Exists(observed))
+                    {
+                        if (waiting.Elapsed > TimeSpan.FromSeconds(2))
+                            throw new IOException("The RPC test did not observe the fixture process.");
+                        await Task.Delay(10).ConfigureAwait(false);
+                    }
                     using var stderr = Console.OpenStandardError();
                     var block = new byte[65_536]; Array.Fill(block, (byte)'e');
                     for (var count = 0; count < 40; count++) await stderr.WriteAsync(block).ConfigureAwait(false);
