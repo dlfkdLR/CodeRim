@@ -8,9 +8,9 @@
 
 ### 창과 공통 부품
 
-- [Swift 창](../../../Sources/CodeRim/Settings/SettingsWindowController.swift#L9)처럼 설정 창 하나와 통합 툴바를 재사용한다. 신규 창의 내용은 기본 980×680pt, 이전에 저장한 창 크기·위치는 유효하면 유지한다. 연결된 디스플레이 밖으로 나간 창은 보이는 화면에 놓는다. 설정 닫기는 수집·알림을 중지하지 않는다.
-- [분할 보기](../../../Sources/CodeRim/Settings/SettingsView.swift#L12)는 사이드바 최소 200·권장 216·최대 260pt를 따른다. 사이드바를 숨기고 열 수 있고 툴바 아래로 본문이 파고들지 않는다. 840×560pt까지 원본 배치를 우선한다. 가장 좁은 464×380pt까지는 **실제 본문 가용 폭**을 측정해 사이드바를 접고 툴바 메뉴로 여섯 섹션을 연다. 넓힐 때 사용자가 직접 숨긴 설정은 존중한다.
-- [이름·아이콘·색](../../../Sources/CodeRim/Settings/SettingsNavigation.swift#L29)은 일반(회색 기어), 사용량(파란 막대), 제공업체(남색 계정), 노치(청록색 화면), 진단(분홍색 조절기), 정보(회색 정보) 순서다. 시스템 색, SF Symbols, 원본 로고와 Open Rim 메뉴 마크를 사용한다.
+- [Swift 창](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/SettingsWindowController.swift#L9)처럼 설정 창 하나와 통합 툴바를 재사용한다. 신규 창의 내용은 기본 980×680pt, 이전에 저장한 창 크기·위치는 유효하면 유지한다. 연결된 디스플레이 밖으로 나간 창은 보이는 화면에 놓는다. 설정 닫기는 수집·알림을 중지하지 않는다.
+- [분할 보기](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/SettingsView.swift#L12)는 사이드바 최소 200·권장 216·최대 260pt를 따른다. 사이드바를 숨기고 열 수 있고 툴바 아래로 본문이 파고들지 않는다. 840×560pt까지 원본 배치를 우선한다. 가장 좁은 464×380pt까지는 **실제 본문 가용 폭**을 측정해 사이드바를 접고 툴바 메뉴로 여섯 섹션을 연다. 넓힐 때 사용자가 직접 숨긴 설정은 존중한다.
+- [이름·아이콘·색](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/SettingsNavigation.swift#L29)은 일반(회색 기어), 사용량(파란 막대), 제공업체(남색 계정), 노치(청록색 화면), 진단(분홍색 조절기), 정보(회색 정보) 순서다. 시스템 색, SF Symbols, 원본 로고와 Open Rim 메뉴 마크를 사용한다.
 - [현재 행 중심 설정](../../../rust/platform/macos/src/native/settings.rs)에서 불리언은 네이티브 스위치, 짧은 배타 선택은 세그먼트, 다수 선택지는 팝업 메뉴, 자유 입력은 편집 필드로 구분한다. ‘변경’을 반복해 다음 값으로 돌리는 방식은 대체한다. 장애·로그인·갱신 중에는 현재 값, 다음 행동과 그 이유를 함께 제공한다.
 - 간격은 원본 4·8·12·16·24pt를 기준으로 한다. 일반 화면은 구분선과 시스템 재질을 쓰고, 상세 선택 영역 모서리 8pt, 정보 카드 10pt를 따른다. 계층은 글자 크기·굵기·배치로 드러낸다. 카드 안에 모든 설정 행을 다시 넣지 않는다.
 - 섹션 본문은 하나의 바깥 스크롤이 소유한다. 시트나 별도 계정 창의 목록은 각각 별도다. [탐색 규칙](fixes.md#4-서비스-상세에-들어갈-때-스크롤이-남음--020)에 따라 새 상세는 위에서 시작하고 뒤로 가기는 출발 행으로 돌아온다. 같은 화면의 갱신은 기존 뷰를 ID로 찾아 값만 바꾼다.
@@ -19,11 +19,11 @@
 
 | 화면 | 복원할 내용 | 유지·추가할 내용 |
 |---|---|---|
-| [메뉴 막대](../../../Sources/CodeRim/App/StatusItemController.swift) | 사용량 ⌘U, 노치 표시·숨김, 설정(⌘와 쉼표), 업데이트, 종료 ⌘Q. 보이는 창 없이 앱을 다시 열면 사용량으로 간다. | [현재 메뉴](../../../rust/platform/macos/src/native/menu.rs#L104)의 제공업체·새로고침 ⌘R 유지. 화면 공유 모드를 한 번에 바꾸는 체크 항목 추가. |
-| [일반](../../../Sources/CodeRim/Settings/Panes/GeneralSettingsView.swift) | 로그인 시 열기, 업데이트, iPhone, 주 시작, 갱신 간격, 숫자 형식, 캐시 입력과 시각 표시를 주제별로 배치한다. 시스템 설정 변경을 다시 활성화할 때 읽는다. | 한국어·영어와 공유 보호를 유지한다. 새 설치는 원본 이전 또는 Codex 빠른 시작을 한 화면에서 선택한다. 사용자가 선택하기 전에 계정 조회나 알림을 시작하지 않는다. |
-| [진단](../../../Sources/CodeRim/Settings/Panes/AdvancedSettingsView.swift) | CLI·위젯, 로그 열기, Codex 한도 출처와 서비스별 수집 상태·폴더·다시 집계·삭제. | 기록 이전·복구를 상시 표시한다. 최근 128건의 제한된 진단과 마지막 수집·이벤트·발행을 분리한다. 이미 보유한 기록을 유지하며 재집계한다. |
-| [정보](../../../Sources/CodeRim/Settings/Panes/AboutSettingsView.swift) | 아이콘, 버전·빌드, 업데이트 확인, 프로젝트·릴리스·라이선스와 출처. | 아키텍처와 단가 버전, Preview 채널 및 피드 구성 여부를 보인다. |
-| [노치 설정](../../../Sources/CodeRim/Settings/Panes/NotchSettingsView.swift) | 표시와 변·크기·가운데 복귀, 읽기 방식, 표현, 세션, 알림, 음소거와 소리 목록·미리 듣기를 복원한다. | 동작·한도 경고·회복 신청을 나눈다. Ollama Cloud는 제공업체 상세로 연결하는 바로가기를 둔다. |
+| [메뉴 막대](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/App/StatusItemController.swift) | 사용량 ⌘U, 노치 표시·숨김, 설정(⌘와 쉼표), 업데이트, 종료 ⌘Q. 보이는 창 없이 앱을 다시 열면 사용량으로 간다. | [현재 메뉴](../../../rust/platform/macos/src/native/menu.rs#L104)의 제공업체·새로고침 ⌘R 유지. 화면 공유 모드를 한 번에 바꾸는 체크 항목 추가. |
+| [일반](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/GeneralSettingsView.swift) | 로그인 시 열기, 업데이트, iPhone, 주 시작, 갱신 간격, 숫자 형식, 캐시 입력과 시각 표시를 주제별로 배치한다. 시스템 설정 변경을 다시 활성화할 때 읽는다. | 한국어·영어와 공유 보호를 유지한다. 새 설치는 원본 이전 또는 Codex 빠른 시작을 한 화면에서 선택한다. 사용자가 선택하기 전에 계정 조회나 알림을 시작하지 않는다. |
+| [진단](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/AdvancedSettingsView.swift) | CLI·위젯, 로그 열기, Codex 한도 출처와 서비스별 수집 상태·폴더·다시 집계·삭제. | 기록 이전·복구를 상시 표시한다. 최근 128건의 제한된 진단과 마지막 수집·이벤트·발행을 분리한다. 이미 보유한 기록을 유지하며 재집계한다. |
+| [정보](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/AboutSettingsView.swift) | 아이콘, 버전·빌드, 업데이트 확인, 프로젝트·릴리스·라이선스와 출처. | 아키텍처와 단가 버전, Preview 채널 및 피드 구성 여부를 보인다. |
+| [노치 설정](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/NotchSettingsView.swift) | 표시와 변·크기·가운데 복귀, 읽기 방식, 표현, 세션, 알림, 음소거와 소리 목록·미리 듣기를 복원한다. | 동작·한도 경고·회복 신청을 나눈다. Ollama Cloud는 제공업체 상세로 연결하는 바로가기를 둔다. |
 
 ### 공통 상태
 
@@ -31,32 +31,32 @@
 
 ## 단계 3 · 노치, 작업과 알림
 
-[Swift 노치와 현재 화면](../macOS-comparison/screens.md#노치에서-바로-확인할-때) · [기하 계산](../../../Sources/CodeRim/Notch/NotchGeometry.swift) · [현재 Rust 배치](../../../rust/platform/macos/src/layout.rs)
+[Swift 노치와 현재 화면](../macOS-comparison/screens.md#노치에서-바로-확인할-때) · [기하 계산](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchGeometry.swift) · [현재 Rust 배치](../../../rust/platform/macos/src/layout.rs)
 
 | 상태 | 사용자가 보고 할 수 있는 일 |
 |---|---|
 | 접힘 | 기본은 Swift의 작은 검은 손잡이로 복원한다. 기존 Rust의 서비스별 짧은 원호는 선택 가능한 표현으로 둔다. 대기 중인 서비스가 없으면 펼쳐서 ‘추가’로 갈 수 있다. |
-| 펼침 | [원본 마스크](../../../Sources/CodeRim/Notch/SideNotchShape.swift)와 [간격](../../../Sources/CodeRim/Notch/NotchLayout.swift)을 따른다. 서비스 로고, 링 **아래**의 비율·개수, 해당 작업 상태를 한 셀에 둔다. 중간 링 지름 44pt에 0.8·1·1.25배를 쓰고 실제 화면 공간으로 페이지 수를 계산한다. 카드 글꼴은 링 배율과 분리하고 [원본 기준](../../../Sources/CodeRim/Notch/NotchViewModel.swift#L109)과 접근성 크기를 따른다. |
-| 가리킨 서비스 | 제목·로고 → 보고된 요금제와 계정 동작 → 기기 오늘 토큰 → 이름 있는 한도 그룹·막대·리셋·선택한 속도 → 세션 순서다. 해당 없는 항목은 빈칸을 차지하지 않는다. [카드](../../../Sources/CodeRim/Notch/TooltipCard.swift)는 중간 크기 약 226pt 폭을 기준으로 내용에 맞춰 높이를 정하고 남는 내용은 스크롤한다. 네 줄 제한을 제거한다. |
+| 펼침 | [원본 마스크](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/SideNotchShape.swift)와 [간격](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchLayout.swift)을 따른다. 서비스 로고, 링 **아래**의 비율·개수, 해당 작업 상태를 한 셀에 둔다. 중간 링 지름 44pt에 0.8·1·1.25배를 쓰고 실제 화면 공간으로 페이지 수를 계산한다. 카드 글꼴은 링 배율과 분리하고 [원본 기준](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchViewModel.swift#L109)과 접근성 크기를 따른다. |
+| 가리킨 서비스 | 제목·로고 → 보고된 요금제와 계정 동작 → 기기 오늘 토큰 → 이름 있는 한도 그룹·막대·리셋·선택한 속도 → 세션 순서다. 해당 없는 항목은 빈칸을 차지하지 않는다. [카드](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/TooltipCard.swift)는 중간 크기 약 226pt 폭을 기준으로 내용에 맞춰 높이를 정하고 남는 내용은 스크롤한다. 네 줄 제한을 제거한다. |
 | 여러 서비스 | 화면 공간을 넘으면 휠·트랙패드·우클릭·접근성 이전/다음으로 양방향 이동한다. 현재 보이는 범위와 전체 수를 알린다. 순서 변경·서비스 제거 시 같은 ID를 우선 유지한다. |
-| 조작 | 링 클릭은 개별 갱신, 상세는 카드를 통해 진입한다. 전체 갱신, 설정, 추가 서비스 순서의 [계정 팝오버](../../../Sources/CodeRim/Notch/NotchAccountPopover.swift)를 제공한다. 우클릭에 임시 고정·해제와 페이지 이동을 둔다. 기본 손잡이와 링을 가리지 않는 별도 제어부를 사용한다. |
+| 조작 | 링 클릭은 개별 갱신, 상세는 카드를 통해 진입한다. 전체 갱신, 설정, 추가 서비스 순서의 [계정 팝오버](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchAccountPopover.swift)를 제공한다. 우클릭에 임시 고정·해제와 페이지 이동을 둔다. 기본 손잡이와 링을 가리지 않는 별도 제어부를 사용한다. |
 | 화면 이동 | 좌·우·상·하, ⌥ 드래그, 중앙 복귀, 버튼 위치 선택을 지원한다. 상단 카메라 공간, 메뉴 막대·Dock, 화면 배율 변경과 전체 화면·Space 전환을 반영한다. 그리기·포인터·접근성 영역은 같은 계산을 쓴다. |
 
-**표현 기본값**　[원본 설정](../../../Sources/CodeRim/App/AppPreferences.swift#L18)에 맞춰 새 표시 설정은 오른쪽·중간·호버·사용률·속도 숨김·자동 시각으로 한다. 이전한 Swift 설정과 기존 Preview의 저장값을 덮어쓰지 않는다. 잔여율, 남은 시간과 절대 시각도 유지한다. 새 설치와 이전 설치의 알림 동의는 아래 기준을 따른다.
+**표현 기본값**　[원본 설정](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/App/AppPreferences.swift#L18)에 맞춰 새 표시 설정은 오른쪽·중간·호버·사용률·속도 숨김·자동 시각으로 한다. 이전한 Swift 설정과 기존 Preview의 저장값을 덮어쓰지 않는다. 잔여율, 남은 시간과 절대 시각도 유지한다. 새 설치와 이전 설치의 알림 동의는 아래 기준을 따른다.
 
-**색과 정보**　[사용률 경계](../../../Sources/CodeRim/Notch/UsageBand.swift)는 50·70·100%, 한도 경고는 80·100%다. 잔여 보기로 바꿔도 경고의 뜻을 바꾸지 않는다. 고정색과 Aurora·Ocean·Sunset·Spectrum을 25·60·90% 미리보기에서 비교한다. 오래된 링과 로고는 모든 색상 모드에서 흐리게 하고 상태·시각을 병기한다. 기본 불투명도는 0.45, 투명도 줄이기는 0.75다. 정보 없음은 대시, 잔량만 확인되면 단위가 붙은 수치로 표시한다.
+**색과 정보**　[사용률 경계](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/UsageBand.swift)는 50·70·100%, 한도 경고는 80·100%다. 잔여 보기로 바꿔도 경고의 뜻을 바꾸지 않는다. 고정색과 Aurora·Ocean·Sunset·Spectrum을 25·60·90% 미리보기에서 비교한다. 오래된 링과 로고는 모든 색상 모드에서 흐리게 하고 상태·시각을 병기한다. 기본 불투명도는 0.45, 투명도 줄이기는 0.75다. 정보 없음은 대시, 잔량만 확인되면 단위가 붙은 수치로 표시한다.
 
 ### 작업을 기다리거나 돌아갈 때
 
-- Codex·Claude Code·OpenCode를 서비스별로 묶고 대기 우선, 부모·자식 들여쓰기와 접기·더보기, 토큰·자식 수·시간·압축·중단 표시를 함께 둔다. 자손 합계는 한 번만 센다. Codex의 원격·SSH·WSL 기록은 [원격 목록](../../../Sources/CodeRim/Notch/CodexRemoteCatalog.swift)처럼 별도 선택 영역에서 ‘상태 미상’으로 보여 준다. 원격 완료를 추정하지 않는다.
+- Codex·Claude Code·OpenCode를 서비스별로 묶고 대기 우선, 부모·자식 들여쓰기와 접기·더보기, 토큰·자식 수·시간·압축·중단 표시를 함께 둔다. 자손 합계는 한 번만 센다. Codex의 원격·SSH·WSL 기록은 [원격 목록](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/CodexRemoteCatalog.swift)처럼 별도 선택 영역에서 ‘상태 미상’으로 보여 준다. 원격 완료를 추정하지 않는다.
 - 수요가 있을 때만 감시한다. 원본의 약 2초 응답성을 목표로 파일 변화로 깨우고 중복 요청을 합친다. 누락 시 제한된 주기 확인을 둔다. 유휴 CPU와 짧은 작업 탐지율을 함께 측정해 결정한다. 수동 모드의 원격 조회와 분리한다.
-- 클릭은 Codex 대화 링크 또는 [원본 터미널 이동](../../../Sources/CodeRim/Notch/SessionFocus.swift) 경로로 연결한다. [Rust의 대상 검증](../../../rust/platform/macos/src/native/focus.rs)을 유지하고 명시적 클릭 때만 Terminal·iTerm2·Ghostty의 일치하는 탭으로 이동한다. 권한 거절·대상 소멸·후보 중복은 해당 앱 또는 선택된 세션 상세로 돌아간다. 다른 탭으로 임의 이동하지 않는다.
+- 클릭은 Codex 대화 링크 또는 [원본 터미널 이동](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/SessionFocus.swift) 경로로 연결한다. [Rust의 대상 검증](../../../rust/platform/macos/src/native/focus.rs)을 유지하고 명시적 클릭 때만 Terminal·iTerm2·Ghostty의 일치하는 탭으로 이동한다. 권한 거절·대상 소멸·후보 중복은 해당 앱 또는 선택된 세션 상세로 돌아간다. 다른 탭으로 임의 이동하지 않는다.
 - 작업 알림 동의, 소리, 자동 펼치기, 시스템 배너, 하위 작업 소리를 분리한다. 기본음은 완료 Glass·입력 대기 Funk이고 하위 작업 소리는 기본 꺼짐이다. 동시에 끝난 작업은 전체 목록에 남기며 대표 사건과 나머지 개수를 표시한다. 소리·배너·이동 대상이 서로 달라지지 않아야 한다.
 - 새 설치에서는 알림을 켤지 한 번 선택할 수 있다. 원본에서 숨김으로 쓰던 사용자에게 자동으로 새 알림을 켜지 않는다. 단계 경고는 최고 단계 한 번과 실제 측정률을 함께 표시한다. 사용량 회복 신청, 음소거, 재시작 시 중복 방지는 유지한다.
 
 ## 단계 4 · 사용량과 상세 분석
 
-[같은 1,200토큰 화면](../macOS-comparison/screens.md#같은-1200토큰을-읽을-때) · [Swift 내장 화면](../../../Sources/CodeRim/MenuBar/MenuPopoverView.swift#L127) · [Rust 현행 표시](../../../rust/apps/desktop/src/engine/view.rs#L1045)
+[같은 1,200토큰 화면](../macOS-comparison/screens.md#같은-1200토큰을-읽을-때) · [Swift 내장 화면](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/MenuBar/MenuPopoverView.swift#L127) · [Rust 현행 표시](../../../rust/apps/desktop/src/engine/view.rs#L1045)
 
 **상단**　로고와 제공업체 전환기 → 계정 → 새로고침의 순서를 복원한다. 전환기는 기본 142×34pt, 팝오버는 272pt 폭, 40pt 행과 4pt 간격이다. 6개를 넘으면 검색과 스크롤을 표시하고 방향키·Return·Escape를 지원한다. 실제 로컬 분석 대상은 Codex와 연결된 Claude다. 전체 서비스 상태는 제공업체 목록과 한도 화면의 ‘전체 보기’에서 유지한다.
 
@@ -64,7 +64,7 @@
 
 ### 개요와 한도
 
-- [개요](../../../Sources/CodeRim/Settings/Panes/UsageSettingsOverview.swift)는 이 Mac의 오늘 총량을 SF Rounded 42pt semibold와 고정 폭 숫자로 강조한다. 입력·캐시·출력 구성을 옆에 놓고 좁으면 아래로 보낸다. 주·월·누적은 20pt로 정렬한다. 1,250은 원본 축약 1.25K와 상세 1,250을 맞추되 큰 수의 T 단위도 유지한다.
+- [개요](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/UsageSettingsOverview.swift)는 이 Mac의 오늘 총량을 SF Rounded 42pt semibold와 고정 폭 숫자로 강조한다. 입력·캐시·출력 구성을 옆에 놓고 좁으면 아래로 보낸다. 주·월·누적은 20pt로 정렬한다. 1,250은 원본 축약 1.25K와 상세 1,250을 맞추되 큰 수의 T 단위도 유지한다.
 - 계정 이력을 허용했다면 주·월·누적은 서버 기준 날짜·계정 출처·지연을 함께 표시한다. 로컬 기록 링크로 별도 접근한다. 기기 기록과 합치지 않는다. 현재 기간과 보존 이력 전체의 누락 경고를 별도로 둔다. 계정 변경 시 이전 원격값부터 지운다.
 - 사용량·프로젝트·세션 링크를 한 행에 두고 좁으면 쌓는다. 44pt 상세 헤더 아래에 기간과 지표 선택을 둔다. 뒤로 가면 탭·기간·선택 날짜·필터·스크롤과 키보드 위치를 복구한다.
 - 한도 탭은 서비스별 기간·잔여 막대·낮음/위험·초기화 시각·속도·그룹·도움말을 복원한다. Codex 초기화 크레딧은 조회 전용이다. ‘추가 한도 표시’, ‘계정 한도 조회’, ‘기기 기록 수집’을 독립 제어한다. 40% 경과, 60% 사용은 20%p 빠름으로 표시한다.
@@ -73,19 +73,19 @@
 
 | 원본 위치 | 구현할 표현 및 조작 | 유지할 개선 |
 |---|---|---|
-| [분석 첫 화면](../../../Sources/CodeRim/Settings/Panes/UsageSettingsAnalytics.swift) | 7일·30일·전체, 토큰 유형/모델별 누적 막대, 선택한 날짜 또는 전체 범례, 유형별 비중, 상위 세션·프로젝트, 도구·메시지·스킬 추이, 날짜별 기록과 모델 선 그래프. 원본 순서와 펼치기 동작을 지킨다. | 직전 같은 시각 대비 변화량을 수치 옆에 둔다. 선택한 날짜에서 모델·프로젝트·세션으로 좁힌다. |
-| [개요 → 사용량 상세](../../../Sources/CodeRim/MenuBar/AnalyticsViews.swift#L225) | 오늘은 시간별로 나눈다. 토큰·환산 비용 그래프를 같은 가로축 위아래에 배치한다. 한 그래프에서 선택한 구간은 다른 그래프와 모델별 비용 소계도 함께 바꾼다. | 가격이 없는 사용량·제외 모델·부분 합계를 명시한다. 작은 금액의 정밀도와 선택 구간에서 추가 계산 가능한 비용을 구분한다. |
-| [세션·프로젝트](../../../Sources/CodeRim/MenuBar/AnalyticsViews.swift) | 상위 5개와 더보기, 여러 행 독립 펼침, ID 복사, 시작·최근 시각, 자식 세션 재귀 이동, 역할 비중과 모델 구성을 복원한다. | 검색 결과 50개씩 이어 보기, 부모 탐색, 추론 강도·속도, 이미지 수의 선택 구간/전체 표시를 유지한다. 순환 링크는 끊는다. |
+| [분석 첫 화면](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/UsageSettingsAnalytics.swift) | 7일·30일·전체, 토큰 유형/모델별 누적 막대, 선택한 날짜 또는 전체 범례, 유형별 비중, 상위 세션·프로젝트, 도구·메시지·스킬 추이, 날짜별 기록과 모델 선 그래프. 원본 순서와 펼치기 동작을 지킨다. | 직전 같은 시각 대비 변화량을 수치 옆에 둔다. 선택한 날짜에서 모델·프로젝트·세션으로 좁힌다. |
+| [개요 → 사용량 상세](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/MenuBar/AnalyticsViews.swift#L225) | 오늘은 시간별로 나눈다. 토큰·환산 비용 그래프를 같은 가로축 위아래에 배치한다. 한 그래프에서 선택한 구간은 다른 그래프와 모델별 비용 소계도 함께 바꾼다. | 가격이 없는 사용량·제외 모델·부분 합계를 명시한다. 작은 금액의 정밀도와 선택 구간에서 추가 계산 가능한 비용을 구분한다. |
+| [세션·프로젝트](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/MenuBar/AnalyticsViews.swift) | 상위 5개와 더보기, 여러 행 독립 펼침, ID 복사, 시작·최근 시각, 자식 세션 재귀 이동, 역할 비중과 모델 구성을 복원한다. | 검색 결과 50개씩 이어 보기, 부모 탐색, 추론 강도·속도, 이미지 수의 선택 구간/전체 표시를 유지한다. 순환 링크는 끊는다. |
 
 - 분석 페이지는 폭 최대 960pt, 안쪽 여백 24pt, 영역 사이 28pt, 카드 모서리 14pt·안쪽 18pt다. 7/30일 범위와 그룹 선택은 좁을 때 다음 줄로 보낸다. 축·범례·막대는 색 외에 라벨과 키보드·접근성 값으로도 해석할 수 있어야 한다.
 - [데이터 계층](../../../rust/crates/storage/src/query.rs#L14)에 시간·일·월·연 구간과 날짜×모델·유형 집계를 추가한다. [분석 결과](../../../rust/crates/runtime/src/analytics.rs#L134)에 구간 시작·끝, 단위, 계열 ID, 품질과 비용 제외 근거를 담는다. 현재 `Option<Chart>`의 단일 막대로 표현하기 어려운 차트는 [표시 모델](../../../rust/crates/presentation/src/lib.rs#L276)을 확장해 [AppKit 차트](../../../rust/platform/macos/src/native/chart.rs)가 그린다. 막대마다 별도 DB 조회를 반복하지 않는다.
 - 원본 전체 분석은 월별, 120개월 초과는 연별이다. Rust의 자동 상세 구간도 선택 가능하게 둔다. 일광 절약 시간 전환일에는 현지 날짜의 실제 시작·끝으로 23·24·25시간을 나누고 반복되는 시각은 구분한다. 이전 기간과 선택 날짜를 같은 기준 시각에 계산한다.
-- [원본 계열 계산](../../../Sources/CodeRim/Settings/Panes/UsageAnalyticsPresentation.swift#L92)처럼 총 입력 1,000 중 캐시 400, 출력 200이면 누적은 600+400+200이다. 캐시 표시를 끄면 1,000+200이다. ‘전체 중 캐시 33.3%’와 ‘입력 중 캐시 40%’를 구별한다. 모델 계열은 기간 전체 상위 5개와 기타로 고정해 날짜마다 색이 바뀌지 않게 한다.
+- [원본 계열 계산](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/UsageAnalyticsPresentation.swift#L92)처럼 총 입력 1,000 중 캐시 400, 출력 200이면 누적은 600+400+200이다. 캐시 표시를 끄면 1,000+200이다. ‘전체 중 캐시 33.3%’와 ‘입력 중 캐시 40%’를 구별한다. 모델 계열은 기간 전체 상위 5개와 기타로 고정해 날짜마다 색이 바뀌지 않게 한다.
 - 기기 토큰과 활동 그래프의 프로필 범위를 따로 표시한다. 활동을 집계할 수 없는 필터에서는 이유와 필터 해제를 안내한다. 색인만 있는 대화는 별도 목록으로 두고 합계에 포함하지 않는다. 비용과 이미지가 지원되지 않는 서비스에 0을 표시하지 않는다.
 
 ## 단계 5 · 서비스 추가와 관리
 
-[Swift 목록](../../../Sources/CodeRim/Settings/Panes/ProvidersSettingsView.swift) · [추가 시트](../../../Sources/CodeRim/Settings/Panes/ProviderPickerView.swift#L32) · [변경할 서비스별 동작](providers.md)
+[Swift 목록](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/ProvidersSettingsView.swift) · [추가 시트](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/ProviderPickerView.swift#L32) · [변경할 서비스별 동작](providers.md)
 
 1. 첫 화면은 ‘추가한 제공업체’ 목록이다. 로고·설명·상태, 선택한 서비스 상세, 하단 추가·제거와 연결 중단을 원래 위치에 둔다. 드래그 순서 변경과 키보드 위·아래를 함께 지원한다. 마지막 서비스를 제거한 명시적 빈 상태는 재시작 후에도 유지한다.
 2. ‘제공업체 추가’는 원본 600×520pt, 2열 카드 시트를 기준으로 한다. 작으면 가용 영역 안의 1열로 바꾼다. 미추가 우선, 같은 시트 안에서 추가한 카드 위치 고정, 모두 추가했으면 추가 버튼 비활성화. 이름·설명·ID·별칭으로 검색하며 키보드 선택, 진행 중 취소와 재시도를 지원한다.
@@ -95,7 +95,7 @@
 
 ## 단계 6 · 계정과 작업 보호
 
-[Swift Codex 창](../../../Sources/CodeRim/Accounts/CodexAccountsView.swift) · [Claude 창](../../../Sources/CodeRim/Accounts/ClaudeAccountsView.swift) · [기존 계정 정책](../../ACCOUNTS.ko.md) · [Rust 프로필 전환](../../../rust/apps/desktop/src/engine/accounts.rs)
+[Swift Codex 창](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Accounts/CodexAccountsView.swift) · [Claude 창](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Accounts/ClaudeAccountsView.swift) · [기존 계정 정책](../../ACCOUNTS.ko.md) · [Rust 프로필 전환](../../../rust/apps/desktop/src/engine/accounts.rs)
 
 사용량, 서비스 상세, 노치 팝오버가 동일한 계정 관리 창으로 연결된다. 원본 기본 560×400pt, 최소 500×300pt에서 최대 12개씩 표시한다. 목록만 스크롤하며 현재 계정 저장, 계정 추가, 진행·취소, 오류와 세션 안내는 고정한다. 같은 이메일의 다른 워크스페이스를 구분하고 검증이 끝난 계정에만 ‘현재’를 붙인다.
 

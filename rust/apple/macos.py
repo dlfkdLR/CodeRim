@@ -419,7 +419,7 @@ def verify(app, version, updates=None, expected=None):
             validate(digest(file) == FRAMEWORK_SHA, "Unexpected packaged Sparkle binary")
         else:
             verify_local_signature(file, identifier)
-    for asset in ["AppIcon.icns", "LICENSE", "providers.json", "pricing.json", "ThirdPartyLicenses/crates.json",
+    for asset in ["AppIcon.icns", "LICENSE", "NOTICE.txt", "providers.json", "pricing.json", "ThirdPartyLicenses/crates.json",
                   "ThirdPartyLicenses/Sparkle.txt", "ThirdPartyLicenses/CodexBar.txt"]:
         validate((contents / "Resources" / asset).stat().st_size > 0, f"Missing {asset}")
     return observed

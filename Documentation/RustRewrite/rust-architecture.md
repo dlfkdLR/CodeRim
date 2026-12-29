@@ -75,7 +75,7 @@ rust/
 | `cli → contracts` | 일반 조회와 doctor에 수집기·계정 저장소·서비스 클라이언트를 링크하지 않는다. Win의 기존 Claude 명령은 별도 도우미로 전달한다. |
 | `mobile → contracts`, `apps/relay` | 릴레이 규칙과 Wasm의 소유자가 같아 한 패키지로 통합했다. 서버의 `mobile`·`contracts` 의존성은 교차 검사에만 사용한다. 서버와 iPhone은 데스크톱 수집기와 사용자 DB를 링크하지 않는다. |
 
-**디렉터리 교체 순서**  [Swift UsageCore](../../Sources/CodeRimUsageCore/)와 [C# UsageCore](../../Windows/src/CodeRim.UsageCore/)를 domain·ingest로 대체한다. [UsageStore](../../Sources/CodeRim/App/UsageStore.swift), [NotchUsageStore](../../Sources/CodeRim/Notch/NotchUsageStore.swift), [DashboardStore](../../Windows/src/CodeRim.Windows/ViewModels/DashboardStore.cs)의 갱신·계정 규칙은 runtime으로 모은다. [기존 한도 어댑터](../../Sources/CodeRim/Notch/NotchLimitAdapters.swift)의 값 변환은 providers, 카드·차트와 표시 상태는 presentation으로 이동한다. [CodeRimShared](../../Sources/CodeRimShared/)의 외부 형식은 contracts, 모바일 연결 수명은 mobile에서 담당한다.
+**디렉터리 교체 순서**  [Swift UsageCore](https://github.com/dlfkdLR/CodeRim/tree/v2.1.41/Sources/CodeRimUsageCore)와 [C# UsageCore](../../Windows/src/CodeRim.UsageCore/)를 domain·ingest로 대체한다. [UsageStore](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/App/UsageStore.swift), [NotchUsageStore](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchUsageStore.swift), [DashboardStore](../../Windows/src/CodeRim.Windows/ViewModels/DashboardStore.cs)의 갱신·계정 규칙은 runtime으로 모은다. [기존 한도 어댑터](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchLimitAdapters.swift)의 값 변환은 providers, 카드·차트와 표시 상태는 presentation으로 이동한다. [CodeRimShared](../../Sources/CodeRimShared/)의 외부 형식은 contracts, 모바일 연결 수명은 mobile에서 담당한다.
 
 서비스 70개의 공개 식별자와 연결 정보는 [contracts](../../rust/crates/contracts/), 요청·파싱은 [providers](../../rust/crates/providers/)로 분리했다. [의존성 검사](../../Scripts/verify_rust.py)가 플랫폼 역참조와 CLI의 제품 의존성을 검증한다.
 
@@ -139,7 +139,7 @@ rust/
 [기존 ID](providers.md)별로 `id`, 표시 이름, OS별 기능, 허용된 연결 방식, 과금 가능 여부, 단위, 로고·안내 경로, 테스트 입력을 한 카탈로그에 둔다. 여기에 계정 정보나 비밀값은 넣지 않는다. 앱 목록, CLI 인수, 위젯 선택, 사이트 표, 테스트 대상 목록을 생성하고 중복·누락·기존 ID 재사용을 CI에서 막는다.
 
 1. 연결 안내, 실제 측정, 오류 분류, 표시 규칙을 분리한다. 어댑터는 화면·알림을 직접 조작하지 않는다. 취소와 재시도 시 기존 정상 연결을 보호한다.
-2. [Mac의 CodexBar 의존성](../../Sources/CodeRim/Providers/ExtendedProviderCatalog.swift)과 [Windows의 16개 스크립트](../../Windows/src/CodeRim.Core/Providers/ScriptProviders.cs)는 이식 검증 기준으로 사용한다. 합성 응답을 기존 구현과 Rust에 넣어 결과를 비교하고, 통과한 서비스부터 제품의 이전 런타임 의존성을 없앤다.
+2. [Mac의 CodexBar 의존성](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Providers/ExtendedProviderCatalog.swift)과 [Windows의 16개 스크립트](../../Windows/src/CodeRim.Core/Providers/ScriptProviders.cs)는 이식 검증 기준으로 사용한다. 합성 응답을 기존 구현과 Rust에 넣어 결과를 비교하고, 통과한 서비스부터 제품의 이전 런타임 의존성을 없앤다.
 3. 각 서비스마다 성공·빈 값·만료·권한 거절·요청 제한·잘못된 응답·취소·설정 교체를 구분한다. 자동화는 합성 입력으로 진행한다. 사용자 승인과 OS의 기존 권한 범위를 유지한다. 과금 가능 동작은 초기 상태와 진단에서 비활성화한다.
 4. 마지막 서비스 이식 후 코드·패키지에서 불필요한 런타임과 리소스를 정리한다. 재사용한 코드, 로고와 자산의 [고지](../../NOTICE)는 추적한다.
 
@@ -152,13 +152,13 @@ rust/
 
 | 입력 | 변환과 검사 |
 |---|---|
-| [Mac 스키마 18](../../Sources/CodeRim/Persistence/SQLiteSchema.swift) | CodexMeter.sqlite와 Claude.sqlite를 각각 변환한다. 이벤트, 세션 카운터, 읽은 위치, 상속 재생, 분석 보강 상태, 부분 근거, 삭제 기준을 보존한다. |
+| [Mac 스키마 18](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Persistence/SQLiteSchema.swift) | CodexMeter.sqlite와 Claude.sqlite를 각각 변환한다. 이벤트, 세션 카운터, 읽은 위치, 상속 재생, 분석 보강 상태, 부분 근거, 삭제 기준을 보존한다. |
 | [Windows 스키마 2](../../Windows/src/CodeRim.Core/Services/UsageRepository.cs) | usage.sqlite를 제공업체별로 분리해 읽는다. 이벤트, 제외 ID, 기준 시각, 보정 이력, 첨부 수와 세션 관계를 변환한다. Mac 전용 체크포인트를 임의로 채우지 않는다. |
 | 이전·미래 스키마 | 지원하는 과거 버전은 복사본에서만 단계별 변환한다. 모르는 버전, 손상, 권한 부족은 구체적인 진단을 내고 전환을 멈춘다. 빈 데이터베이스로 대체하지 않는다. |
 | 설정·계정 | 선택·순서·음소거·주 시작일·기존 숨김 동작을 옮긴다. 저장 계정은 OS 보관소에 둔다. 새 앱에서 접근할 수 없는 항목은 재연결 필요로 표시한다. |
 | 호환 ID | [이전 브랜드 이름 호환 규칙](../REBRANDING.ko.md)에 따라 정식 설치용 ID·위젯 종류·URL·저장 이름을 관리한다. 별도 시험판 ID와 정식 전환 ID를 구분한다. |
 
-새 저장소는 서비스별 DB를 사용한다. 최소 구성은 이벤트, 세션 관계, 읽은 위치, 누적 상태, 제외 ID, 삭제 세대, 품질 근거, 이전 이력이다. 과거 ID의 생성 방식을 표시하고 [기존 프로젝트 식별 규칙](../../Sources/CodeRim/Sources/UsageStorageIdentity.swift)과 연결 가능성을 검증한다. 토큰 DB에 원문·전체 경로·첨부 바이트·로그인 정보를 새로 넣지 않는다.
+새 저장소는 서비스별 DB를 사용한다. 최소 구성은 이벤트, 세션 관계, 읽은 위치, 누적 상태, 제외 ID, 삭제 세대, 품질 근거, 이전 이력이다. 과거 ID의 생성 방식을 표시하고 [기존 프로젝트 식별 규칙](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Sources/UsageStorageIdentity.swift)과 연결 가능성을 검증한다. 토큰 DB에 원문·전체 경로·첨부 바이트·로그인 정보를 새로 넣지 않는다.
 
 현재 구현은 [SQLite 형식 3](../../rust/crates/storage/src/history_v3.sql)을 사용한다. 형식 1과 2는 읽기 전용으로 조회할 수 있다. 쓰기 연결에서만 형식을 올린다. [파일별 소유 관계](../../rust/crates/storage/src/origins.sql)는 교체된 입력의 기존 기여분과 다른 사본이 증명하는 사용량을 구분한다. [누적값의 연속성](../../rust/crates/storage/src/continuations.sql)을 기록해 중간 사용량이 빠진 사본도 이전 삭제 기준을 지킨다. [대화 활동](../../rust/crates/storage/src/conversation.sql)은 프로필 단위로 분리한다. 본문·인수·사진·원본 경로를 저장하지 않는다. 색인의 제목과 프로젝트 이름은 조회 시점의 메모리에서 결합한다.
 

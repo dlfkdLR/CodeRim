@@ -34,7 +34,7 @@
 | 위와 동일한 바이트 | 없음 | 진행 → 유휴 | 진행 → 완료 | 1 / 1 |
 
 - 크기는 출력 본문 기준이다. 예를 들어 8 KiB 80개에 JSON 포장과 줄바꿈을 포함하면 664,480바이트다. 조건은 파일 전체 크기보다 **마지막 512 KiB에 온전한 작업 경계가 있는지**, 그리고 **종료 전 검사했는지**다.
-- [Swift의 증분 판독](../../../Sources/CodeRim/Notch/CodexTurnActivity.swift#L24)과 [완료 감지](../../../Sources/CodeRim/Notch/SessionCompletionWatcher.swift#L29), Rust의 [끝부분 판독](../../../rust/crates/runtime/src/activity.rs#L150), [변경 후 캐시 대체](../../../rust/crates/runtime/src/activity.rs#L550), [다음 이벤트 판정](../../../rust/crates/runtime/src/activity.rs#L85)을 직접 사용했다. 원본에는 이미 [긴 작업 재현 테스트](../../../Tests/CodeRimTests/Notch/CodexActivityTests.swift#L230)가 있다.
+- [Swift의 증분 판독](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/CodexTurnActivity.swift#L24)과 [완료 감지](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/SessionCompletionWatcher.swift#L29), Rust의 [끝부분 판독](../../../rust/crates/runtime/src/activity.rs#L150), [변경 후 캐시 대체](../../../rust/crates/runtime/src/activity.rs#L550), [다음 이벤트 판정](../../../rust/crates/runtime/src/activity.rs#L85)을 직접 사용했다. 원본에는 이미 [긴 작업 재현 테스트](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/Notch/CodexActivityTests.swift#L230)가 있다.
 - 16 KiB 대조군의 마지막 행을 `turn_aborted`로 바꾸면 Swift는 유휴로 바꾸고 이벤트 1건, Rust는 중단으로 구분하고 0건이었다. `request_user_input`에서는 Swift가 진행 중으로 남고 Rust는 대기 이벤트 1건을 만들었다. 이 두 경우는 Rust의 상태 구분이 더 세밀하다.
 - **수정 후 확인할 조건**　같은 파일의 정상 추가라면 새 경계가 확인될 때까지 유효한 진행 상태를 보존한다. 단일·다중 출력 모두 완료 1건, 다음 재검사 0건이어야 한다. 잘림·교체·다른 ID·중단에서는 과거 작업을 되살리면 안 된다.
 
@@ -49,7 +49,7 @@
 | 330초 | ready | ready | stale |
 | 600초 | ready | ready | stale |
 
-판정 시각을 고정한 별도 검사에서는 양쪽 모두 299·300초에서 ready, 301초에서 stale였다. [Swift](../../../Sources/CodeRim/Services/CompanionSnapshotPublisher.swift#L240)는 `updatedAt`을 마지막 수집 성공 시각으로 기록한다. Rust는 [마지막 이벤트](../../../rust/crates/domain/src/periods.rs#L119)를 [갱신 시각](../../../rust/crates/runtime/src/history.rs#L317)에 넣는다. 두 구현 모두 그 필드로 [Swift 300초](../../../Sources/CodeRimShared/CompanionSnapshot.swift#L130)와 [Rust 300초](../../../rust/crates/contracts/src/freshness.rs#L66)를 판단한다. Rust [데스크톱도 같은 평가 함수를 쓴다](../../../rust/apps/desktop/src/engine/view.rs#L112). 화면에 언제 반영되는지는 별도 관찰이 필요하다.
+판정 시각을 고정한 별도 검사에서는 양쪽 모두 299·300초에서 ready, 301초에서 stale였다. [Swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Services/CompanionSnapshotPublisher.swift#L240)는 `updatedAt`을 마지막 수집 성공 시각으로 기록한다. Rust는 [마지막 이벤트](../../../rust/crates/domain/src/periods.rs#L119)를 [갱신 시각](../../../rust/crates/runtime/src/history.rs#L317)에 넣는다. 두 구현 모두 그 필드로 [Swift 300초](../../../Sources/CodeRimShared/CompanionSnapshot.swift#L130)와 [Rust 300초](../../../rust/crates/contracts/src/freshness.rs#L66)를 판단한다. Rust [데스크톱도 같은 평가 함수를 쓴다](../../../rust/apps/desktop/src/engine/view.rs#L112). 화면에 언제 반영되는지는 별도 관찰이 필요하다.
 
 [재작성 설계](../rust-architecture.md)는 오래된 측정값을 다시 내보내기만 했을 때 그 시각을 바꾸지 않도록 한다. 이 원칙을 유지해도 된다. 여기서 구별하려는 것은 원본을 **성공적으로 다시 검사한 경우**와 단순 재발행이다. 위 표는 마지막 활동 시각과 수집 성공 시각을 한 필드로 표현할 때 생긴 차이다.
 
@@ -113,7 +113,7 @@ Swift 수집기를 분리 실행하고 Rust의 [순서별 정정 시험](../../.
 
 ## 5. CLI와 알림
 
-각 앱의 번들 CLI에 [공통 검사](../../../Tests/Scripts/companion_cli_tests.py) 116건을 실행해 양쪽 모두 통과했다. 별도로 [Swift 원본의 비활성 행 생성 함수](../../../Sources/CodeRim/Services/CompanionSnapshotPublisher.swift#L154)와 전체 ID 순서를 이용해 두 서비스를 켠 70행 파일을 재구성하고, [Rust 번들이 실제 발행한 2행](../../../rust/apps/desktop/src/engine/jobs.rs#L358) 파일과 교차했다. 두 파일에 담긴 활성 서비스는 같은 Codex와 Claude다. 원본 앱 전체를 실행해 로그인 정보를 읽지 않았다.
+각 앱의 번들 CLI에 [공통 검사](../../../Tests/Scripts/companion_cli_tests.py) 116건을 실행해 양쪽 모두 통과했다. 별도로 [Swift 원본의 비활성 행 생성 함수](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Services/CompanionSnapshotPublisher.swift#L154)와 전체 ID 순서를 이용해 두 서비스를 켠 70행 파일을 재구성하고, [Rust 번들이 실제 발행한 2행](../../../rust/apps/desktop/src/engine/jobs.rs#L358) 파일과 교차했다. 두 파일에 담긴 활성 서비스는 같은 Codex와 Claude다. 원본 앱 전체를 실행해 로그인 정보를 읽지 않았다.
 
 | 발행 방식 | `--provider all` | `--provider both` | 미선택 `--provider copilot` |
 |---|---|---|---|
@@ -122,7 +122,7 @@ Swift 수집기를 분리 실행하고 Rust의 [순서별 정정 시험](../../.
 
 위 결과는 어느 CLI로 읽어도 같았다. 두 파일 × 세 선택자 × 두 CLI의 총 12회다. `providers --json`의 카탈로그는 양쪽 모두 70개다. Rust는 이름과 ID 외에도 필드·과금 여부·단위·한영 안내 등을 보낸다.
 
-알림은 [Swift 판정기](../../../Sources/CodeRim/Notch/ThresholdNotifier.swift#L29)에 전달 결과를 기록하는 함수를 연결하고 [Rust의 동일 입력 시험](../../../rust/crates/domain/src/limits.rs#L176)과 비교했다. 79 → 100%는 Swift가 80과 100을 모두 요청하고 Rust가 100만 요청했다. 79 → 81 → 100%로 단계가 나뉘면 둘 다 80과 100을 한 번씩 요청한다. 시스템의 실제 배너 표시 개수와 구별해야 한다.
+알림은 [Swift 판정기](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/ThresholdNotifier.swift#L29)에 전달 결과를 기록하는 함수를 연결하고 [Rust의 동일 입력 시험](../../../rust/crates/domain/src/limits.rs#L176)과 비교했다. 79 → 100%는 Swift가 80과 100을 모두 요청하고 Rust가 100만 요청했다. 79 → 81 → 100%로 단계가 나뉘면 둘 다 80과 100을 한 번씩 요청한다. 시스템의 실제 배너 표시 개수와 구별해야 한다.
 
 ## 6. 처리 시간과 크기
 
@@ -161,7 +161,7 @@ Swift 수집기를 분리 실행하고 Rust의 [순서별 정정 시험](../../.
 
 ### 위젯 종류와 확장 번들
 
-[Swift](../../../Sources/CodeRimWidget/CodeRimWidget.swift#L191)와 [Rust Preview의 Swift 확장](../../../rust/apple/Widgets/WidgetModel.swift#L5)에 모두 `CodexMeterUsageWidget`, `CodexMeterLimitsWidget`, `CodexMeterHistoryWidget`, `CodexMeterMetricWidget`이 남아 있다. 각 앱의 `Contents/PlugIns/*.appex/Contents/Info.plist`에서 읽은 `CFBundleIdentifier`는 각각 `dev.codexmeter.CodexMeter.widget`, `dev.coderim.CodeRim.RustPreview.widget`이다. [M7의 선택 복원 모의시험](../evidence/M7.md)과 Mac 데스크톱에 실제로 배치된 위젯의 자동 승계를 구별해야 한다. 후자는 검증하지 않았다.
+[Swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRimWidget/CodeRimWidget.swift#L191)와 [Rust Preview의 Swift 확장](../../../rust/apple/Widgets/WidgetModel.swift#L5)에 모두 `CodexMeterUsageWidget`, `CodexMeterLimitsWidget`, `CodexMeterHistoryWidget`, `CodexMeterMetricWidget`이 남아 있다. 각 앱의 `Contents/PlugIns/*.appex/Contents/Info.plist`에서 읽은 `CFBundleIdentifier`는 각각 `dev.codexmeter.CodexMeter.widget`, `dev.coderim.CodeRim.RustPreview.widget`이다. [M7의 선택 복원 모의시험](../evidence/M7.md)과 Mac 데스크톱에 실제로 배치된 위젯의 자동 승계를 구별해야 한다. 후자는 검증하지 않았다.
 
 ### 기존 실험을 다시 읽은 결과
 
@@ -180,7 +180,7 @@ Swift 수집기를 분리 실행하고 Rust의 [순서별 정정 시험](../../.
 | 두 CLI 및 데스크톱 연동 | 위의 CLI 각 116건 통과. Rust [데스크톱 연동 15건](../../../rust/compat/desktop.py) 통과. macOS에서 실행한 시험이며 일부는 Windows용 데이터 형식을 함께 확인한다. |
 | 별도 비교 | 300초 전후 고정 시계, 두 종류의 발행 파일, 활동 판독기, 이전과 스크롤 위치는 본문에 적은 별도 대조다. 일부 연동 경로는 겹치므로 총합을 만들지 않았다. |
 
-**통과하지 않은 시험**　Swift [AnalyticsMetricLayoutTests 37행](../../../Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift#L37)의 Vision 문자 인식 검사에서 `110,000`이 정규화 뒤 `11000ą`로 인식됐다. 372·900pt 캡처를 직접 확인했을 때 330,000·220,000·110,000 및 전체 660,000이 보였다. 관찰상 문자 인식 문제로 보이지만 실패는 그대로 기록했다. [900pt 원본 화면](screens/cost-swift.png)
+**통과하지 않은 시험**　Swift [AnalyticsMetricLayoutTests 37행](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift#L37)의 Vision 문자 인식 검사에서 `110,000`이 정규화 뒤 `11000ą`로 인식됐다. 372·900pt 캡처를 직접 확인했을 때 330,000·220,000·110,000 및 전체 660,000이 보였다. 관찰상 문자 인식 문제로 보이지만 실패는 그대로 기록했다. [900pt 원본 화면](screens/cost-swift.png)
 
 **검사 환경의 일시 오류**　Rust 데스크톱 연동 시험의 첫 실행은 앞서 쓰던 캡처 경로를 재사용해 파일 충돌 1건이 났다. 캡처 전용 환경 변수를 제거한 격리 환경에서 동일한 15건이 모두 통과했다.
 

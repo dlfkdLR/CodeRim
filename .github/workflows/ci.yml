@@ -21,7 +21,6 @@ jobs:
       macos: ${{ steps.changes.outputs.macos }}
       ios: ${{ steps.changes.outputs.ios }}
       release: ${{ steps.changes.outputs.release }}
-      swift: ${{ steps.changes.outputs.swift }}
       swift_ios: ${{ steps.changes.outputs.swift_ios }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,7 +46,6 @@ jobs:
           python3 Tests/Scripts/docs_validation_tests.py
           python3 Tests/Scripts/rust_validation_tests.py
           python3 -B -m unittest rust.compat.test_packages
-          python3 Tests/Scripts/ci_source_mtimes_tests.py
           python3 Tests/Scripts/ci_apple_changes_tests.py
           python3 Tests/Scripts/ci_required_result_tests.py
           python3 Tests/Scripts/ci_windows_changes_tests.py
@@ -93,60 +91,8 @@ jobs:
           CARGO_INCREMENTAL: '0'
         run: python3 Scripts/verify_rust.py ${{ github.event_name == 'pull_request' && format('--pr {0}', matrix.phase) || '' }}
 
-  swift-tests:
-    needs: apple-changes
-    if: needs.apple-changes.outputs.swift == 'true'
-    # Run the original AppKit suites on the same Apple Silicon image as main.
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/swift-cache
-        with:
-          variant: tests
-      - name: Swift version
-        run: swift --version
-      - name: Prepare pinned dependency fixes
-        run: python3 Scripts/prepare_swift_dependencies.py
-      - name: Dependency patch regression tests
-        run: python3 Tests/Scripts/swift_dependency_patch_tests.py
-      - name: Unit and integration tests
-        env:
-          NSUnbufferedIO: 'YES'
-          CODERIM_ACCOUNT_CAPTURE_DIR: ${{ github.workspace }}/.impeccable/review/accounts
-        run: python3 Scripts/prepare_swift_dependencies.py --run-swift test --skip 'ProviderFetchMatrixTests|ProviderAddFlowMatrixTests' -Xswiftc -warnings-as-errors
-      - name: Provider matrices (one test per provider and situation)
-        run: |
-          bundle="$(find .build -type d \( -name CodeRimPackageTests.xctest -o -name CodeRimTests.xctest \) -prune -print 2>/dev/null | head -1)"
-          test -n "$bundle"
-          # Run dynamic suites once, including toolchains whose SwiftPM discovery omits them.
-          xcrun xctest -XCTest CodeRimTests.ProviderFetchMatrixTests "$bundle"
-          xcrun xctest -XCTest CodeRimTests.ProviderAddFlowMatrixTests "$bundle"
-      - name: Upload synthetic account layout captures on failure
-        if: failure()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: synthetic-account-layouts
-          path: .impeccable/review/accounts/*.png
-          include-hidden-files: true
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Companion CLI integration tests
-        run: |
-          product_directory=$(python3 Scripts/prepare_swift_dependencies.py --show-bin-path -c debug)
-          python3 Tests/Scripts/companion_cli_tests.py "${product_directory}/CodeRimCLI"
-          python3 Tests/Scripts/rebrand_cli_tests.py
-      - name: Validate release scripts
-        run: |
-          zsh -n Scripts/*.sh Tests/Scripts/*.zsh
-          for test_script in Tests/Scripts/*_tests.zsh; do
-            "$test_script"
-          done
-      - name: Save source timestamps for incremental builds
-        run: python3 Scripts/ci_source_mtimes.py save
-
   build-and-test:
-    needs: [apple-changes, checks, apple-tests, swift-tests, ios-tests, release-build]
+    needs: [apple-changes, checks, apple-tests, ios-tests, release-build]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -158,8 +104,6 @@ jobs:
           CHECKS_RESULT: ${{ needs.checks.result }}
           MACOS_REQUIRED: ${{ needs.apple-changes.outputs.macos }}
           APPLE_RESULT: ${{ needs.apple-tests.result }}
-          SWIFT_REQUIRED: ${{ needs.apple-changes.outputs.swift }}
-          SWIFT_RESULT: ${{ needs.swift-tests.result }}
           IOS_REQUIRED: ${{ needs.apple-changes.outputs.ios }}
           IOS_RESULT: ${{ needs.ios-tests.result }}
           RELEASE_REQUIRED: ${{ needs.apple-changes.outputs.release }}
@@ -167,7 +111,6 @@ jobs:
         run: |
           test "$CHANGES_RESULT" = success
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$MACOS_REQUIRED" "$APPLE_RESULT"
-          bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$SWIFT_REQUIRED" "$SWIFT_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$IOS_REQUIRED" "$IOS_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$RELEASE_REQUIRED" "$RELEASE_RESULT"
 
@@ -203,27 +146,16 @@ jobs:
         shell: bash
 
   release-build:
-    # Render the SwiftUI widgets and captured AppKit scenes on Apple Silicon.
-    # Intel hosts run the Swift release build and native Rust PR checks.
-    # Both Universal products still require arm64 and x86_64.
+    # Render the WidgetKit and AppKit checks on Apple Silicon, then validate
+    # the Universal archive against the same policy used before signing.
     needs: apple-changes
     if: needs.apple-changes.outputs.release == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        client: [rust, swift]
-    runs-on: ${{ matrix.client == 'rust' && 'macos-26' || 'macos-26-intel' }}
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/swift-cache
-        if: matrix.client == 'swift'
-        with:
-          variant: release
       - uses: ./.github/actions/cargo-cache
-        if: matrix.client == 'rust'
-      - name: Verify independent Rust Universal preview and widgets
-        if: matrix.client == 'rust'
+      - name: Verify Rust Universal preview, widgets and update archive
         working-directory: rust
         env:
           CARGO_PROFILE_TEST_DEBUG: '0'
@@ -232,20 +164,9 @@ jobs:
         run: |
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           cargo fetch --locked
-          python3 -B apple/macos.py
-      - name: Universal release build
-        if: matrix.client == 'swift'
-        env:
-          CODERIM_SWIFT_SCRATCH_PATH: ${{ github.workspace }}/.build/coderim-build
-        run: Scripts/build_release.sh
-      - name: Verify architectures
-        if: matrix.client == 'swift'
-        run: |
-          product_directory=$(python3 Scripts/prepare_swift_dependencies.py --show-bin-path -c release --arch arm64 --arch x86_64)
-          architectures=$(lipo -archs "${product_directory}/CodeRim")
-          echo "$architectures"
-          grep -q arm64 <<< "$architectures"
-          grep -q x86_64 <<< "$architectures"
-      - name: Save source timestamps for incremental builds
-        if: matrix.client == 'swift'
-        run: python3 Scripts/ci_source_mtimes.py save
+          python3 -B -u apple/macos.py | tee "$RUNNER_TEMP/coderim-macos.log"
+          work="$(sed -n 's/^Building in //p' "$RUNNER_TEMP/coderim-macos.log")"
+          test -d "$work/CodeRim Preview.app"
+          python3 -B apple/mac_appcast.py --check-only "$work"
+          ../Scripts/verify_license_notices.sh "$work/CodeRim Preview.app"
+        shell: bash

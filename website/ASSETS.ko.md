@@ -10,7 +10,7 @@
 | `assets/providers/ProviderIcon-*.svg` | `Sources/CodeRim/Resources/ProviderLogos/` | 수정 없는 복사·단색 CSS mask |
 | `assets/providers/OpenAI.svg`, `codex.svg` | 기존 `OpenAI.svg` | 수정 없는 복사 |
 | `assets/providers/Claude.svg` | 기존 `Claude.svg` | 수정 없는 복사, Simple Icons·CC0-1.0·상표 출처 유지 |
-| cursor·copilot·ollama·ollama-local·gemini-cli·gemini·glm·grok·commandcode SVG | `GlyphOutline.swift` unit-box 윤곽 | 모든 contour·even-odd fill 보존 결정적 SVG export |
+| cursor·copilot·ollama·ollama-local·gemini-cli·gemini·glm·grok·commandcode SVG | `Assets/GlyphOutlines` unit-box 윤곽 | 모든 contour·even-odd fill 보존 결정적 SVG export |
 | `codex-card.png`, `claude-card.png` | 2026-09-25 debug module 실제 `TooltipCard` | 2026-09-28 합성 값의 투명 native render·UI/문구 재작성 없음 |
 | `codex-overlay.png`, `claude-overlay.png`, `notch-overlay.png` | 같은 모듈 `NotchRootView` | 동일 링·별도 hover target·합성 값 native render |
 | `activity-card.png` | 2026-09-25 debug module 실제 SessionList·정확한 TooltipShell 원본 | 2026-09-28 합성 작업 제목4개·격리 defaults·live session 없는 투명 SwiftUI render; busy ring은 실제1.4초 회전 |

@@ -77,7 +77,7 @@
 - Codex 입력에는 캐시 읽기와 쓰기가 포함된다. Claude는 일반 입력에 두 캐시 항목을 한 번씩 더한다. 출력의 추론 세부 항목, 캐시 TTL 하위 항목은 다시 더하지 않는다. 합계가 64비트 범위를 넘으면 부분 집계로 표시하고 표현할 수 없는 캐시 분할은 미상으로 둔다.
 - 모델, 세션, 프로젝트, 역할과 날짜별 비용에 선택 구간 전체의 제외 모델 목록을 적용한다. 한 날짜의 메타데이터가 부족한 모델을 다른 막대에만 더하던 차이를 해소했다. 하위 구간을 다시 선택하면 그 범위에서 가격 적용 여부를 다시 계산한다.
 - [가격표](../domain/src/pricing.rs)는 2.1.41의 2026-09-14판이다. [Windows 자료](../../../Windows/src/CodeRim.Core/Resources/pricing.json)의 모델 8개와 별칭 `gpt-5.6` → `gpt-5.6-sol`을 검증했다. Claude와 미등록 모델의 토큰은 집계하고 비용에서는 제외한다. 적용 가능한 모델이 없을 때의 금액은 미상이다.
-- [Swift CostEstimator](../../../Sources/CodeRim/Pricing/CostEstimator.swift)와 [PricingCatalog](../../../Sources/CodeRim/Pricing/PricingCatalog.swift)를 기존 사용량 코어와 연결해 일반·고문맥 18가지 결과를 추출했다. 입력 300,000개 중 캐시 읽기 100,000개와 쓰기 10,000개, 출력 100개를 넣었다. 일반 입력·캐시 읽기·캐시 쓰기·출력의 72개 세부 금액이 모두 일치했다. 단위는 10⁻⁹ USD다. 272,000개 경계와 쓰기 누락도 별도로 확인했다.
+- [Swift CostEstimator](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Pricing/CostEstimator.swift)와 [PricingCatalog](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Pricing/PricingCatalog.swift)를 기존 사용량 코어와 연결해 일반·고문맥 18가지 결과를 추출했다. 입력 300,000개 중 캐시 읽기 100,000개와 쓰기 10,000개, 출력 100개를 넣었다. 일반 입력·캐시 읽기·캐시 쓰기·출력의 72개 세부 금액이 모두 일치했다. 단위는 10⁻⁹ USD다. 272,000개 경계와 쓰기 누락도 별도로 확인했다.
 - 사용자 이미지의 날짜, 세션, 숫자 순번 또는 참조 해시로 복사본을 구별한다. Windows는 이미지 ID에 원래 UTC 오프셋을, 토큰 ID에는 UTC 틱을 사용한다. v18에서 세션별 수량만 남은 이미지는 날짜별로 확인된 건을 뺀 잔여분만 세션 시작일에 배정한다. 시작일도 없으면 전체 기간에만 포함한다. 원본을 다시 읽으면 확인된 날짜를 우선한다.
 - 미상 그룹 선택, 세션 메타데이터를 통한 프로젝트 복원, 하위 에이전트 귀속, 7일·30일·전체 구간의 경계, 미래 행 제외, 23시간·25시간인 현지 날짜를 검사했다. 중첩된 `source.subagent.thread_spawn`은 부모 연결에만 사용한다. 부모 기록을 물려받았다는 별도 표시가 있어야 재생 구간을 건너뛴다.
 

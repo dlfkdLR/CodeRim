@@ -17,11 +17,11 @@
 
 [기능 목록](../../../Documentation/RustRewrite/features.md)의 다음 동작은 [공통 엔진 검사](../../apps/desktop/src/engine/tests/session_jumps.rs)와 [AppKit 검사](src/native/smoke.rs)로 구분해서 확인한다.
 
-- **UI02** [기존 설정 창](../../../Sources/CodeRim/Settings/SettingsWindowController.swift)처럼 메뉴의 설정은 창에 남아 있는 제공업체 상세와 검색어를 보존한다. 창이 없을 때 앱 다시 열기는 사용량을 선택한다. 사용량 단축키와 위젯 링크는 사용량을 명시적으로 선택한다.
+- **UI02** [기존 설정 창](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/SettingsWindowController.swift)처럼 메뉴의 설정은 창에 남아 있는 제공업체 상세와 검색어를 보존한다. 창이 없을 때 앱 다시 열기는 사용량을 선택한다. 사용량 단축키와 위젯 링크는 사용량을 명시적으로 선택한다.
 - **S01·S02·UI06** [공통 표시 규칙](../../crates/presentation/src/activity.rs)에서 입력 대기가 작업 중보다 우선한다. 모션을 줄이면 1/4원과 원으로 구별한다. 접혀 있거나 표시 중인 서비스가 모두 유휴 상태일 때 작업 표시를 위한 타이머는 실행되지 않는다.
-- **S04** [기존 세션 행 검사](../../../Tests/CodeRimTests/Notch/SessionFocusTests.swift)에 맞춰 상위 대화 아래에 하위 행과 개별 이동 동작을 유지한다. 합산은 [활동 수집기](../../crates/runtime/src/activity.rs)에서만 수행한다. 보이지 않는 상위 대화의 제목은 작업 수나 알림에 포함하지 않는다.
-- **N09** [기존 완료 검사](../../../Tests/CodeRimTests/Notch/SessionCompletionTests.swift)의 `testWaitingToIdleIsSilent`를 따른다. 작업 중이나 압축 중에서 입력 대기 또는 완료로 바뀔 때만 알린다. 대기에서 곧바로 완료되면 다시 알리지 않는다. 하위 에이전트의 소리는 기본으로 꺼져 있다. [소리 선택](src/chime.rs)은 사용자, 컴퓨터, 시스템의 Library/Sounds 순서로 같은 이름을 찾는다. 선택한 파일이 없으면 완료음 Glass와 입력 대기음 Funk를 시도한다. [알림 전달](src/native/notifications.rs)에서는 소리와 배너 권한이 독립적이다. Swift에서 가져온 설정에는 작업 배너를 자동으로 켜지 않는다.
-- **S06** [기존 이동 규칙](../../../Sources/CodeRim/Notch/SessionFocus.swift)에 따라 Codex는 검증된 대화 링크를 우선한다. Claude 행이나 알림을 선택할 때에만 [실행 중인 앱](src/native/focus.rs)을 찾는다. 같은 사용자, 프로세스 생성 시각과 부모 관계를 확인하고 전면 전환을 확인하지 못하면 사용량에서 선택한 세션을 보여 준다. 명시적 이동에서만 [탭 선택](src/native/focus/tab.rs)을 시도한다. Terminal·iTerm2는 같은 TTY, Ghostty는 유일하게 일치하는 작업 폴더를 요구한다. 자동화 거절이나 모호한 일치로 무관한 탭을 선택하지 않는다.
+- **S04** [기존 세션 행 검사](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/Notch/SessionFocusTests.swift)에 맞춰 상위 대화 아래에 하위 행과 개별 이동 동작을 유지한다. 합산은 [활동 수집기](../../crates/runtime/src/activity.rs)에서만 수행한다. 보이지 않는 상위 대화의 제목은 작업 수나 알림에 포함하지 않는다.
+- **N09** [기존 완료 검사](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/Notch/SessionCompletionTests.swift)의 `testWaitingToIdleIsSilent`를 따른다. 작업 중이나 압축 중에서 입력 대기 또는 완료로 바뀔 때만 알린다. 대기에서 곧바로 완료되면 다시 알리지 않는다. 하위 에이전트의 소리는 기본으로 꺼져 있다. [소리 선택](src/chime.rs)은 사용자, 컴퓨터, 시스템의 Library/Sounds 순서로 같은 이름을 찾는다. 선택한 파일이 없으면 완료음 Glass와 입력 대기음 Funk를 시도한다. [알림 전달](src/native/notifications.rs)에서는 소리와 배너 권한이 독립적이다. Swift에서 가져온 설정에는 작업 배너를 자동으로 켜지 않는다.
+- **S06** [기존 이동 규칙](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/SessionFocus.swift)에 따라 Codex는 검증된 대화 링크를 우선한다. Claude 행이나 알림을 선택할 때에만 [실행 중인 앱](src/native/focus.rs)을 찾는다. 같은 사용자, 프로세스 생성 시각과 부모 관계를 확인하고 전면 전환을 확인하지 못하면 사용량에서 선택한 세션을 보여 준다. 명시적 이동에서만 [탭 선택](src/native/focus/tab.rs)을 시도한다. Terminal·iTerm2는 같은 TTY, Ghostty는 유일하게 일치하는 작업 폴더를 요구한다. 자동화 거절이나 모호한 일치로 무관한 탭을 선택하지 않는다.
 
 합성 검사에서는 테스트 프로세스만 조회하고 다른 앱으로 포커스를 옮기지 않는다. [M4.7](../../../Documentation/RustRewrite/acceptance.md)의 실제 알림 전달, 소리 및 앱 활성화는 격리된 시험 기기의 별도 확인 항목이다.
 

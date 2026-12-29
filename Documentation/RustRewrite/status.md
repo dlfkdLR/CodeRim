@@ -35,7 +35,7 @@
 ## 재사용할 수 있는 구버전 자료
 
 - Mac에서 실행했던 결과는 로컬 `.build/mac-check-1798421642910/`에 있다. Git에 포함되지 않는 경로이므로 없거나 대상이 다르면 필요한 범위만 재실행한다. 개인 경로·전체 로그는 저장소에 복사하지 않는다.
-- 당시 2.1.41 로컬 Universal 빌드와 서명 검사는 통과했다. XCTest는 별도 실행한 4건까지 반영하면 3,207개 통과, 1개 실패, 15개 건너뜀이다. 실패는 [Mac 분석 화면의 OCR 검사](../../Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift)에서 재현됐다. 새 구현의 통과 근거로 대체하지 않는다.
+- 당시 2.1.41 로컬 Universal 빌드와 서명 검사는 통과했다. XCTest는 별도 실행한 4건까지 반영하면 3,207개 통과, 1개 실패, 15개 건너뜀이다. 실패는 [Mac 분석 화면의 OCR 검사](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift)에서 재현됐다. 새 구현의 통과 근거로 대체하지 않는다.
 - 기존 Mac CLI 프로세스 검사 116건과 설치·이전 검사 10건이 통과했다. [기존 Rust 실험](../../Experiments/Normalization/README.ko.md)은 제품 성능과 별개다.
 
 ## 에이전트와 재개 기록

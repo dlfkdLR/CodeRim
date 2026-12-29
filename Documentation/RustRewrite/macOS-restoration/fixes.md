@@ -12,7 +12,7 @@
 
 ### 수정 순서
 
-1. [Swift 증분 처리](../../../Sources/CodeRim/Notch/CodexTurnActivity.swift#L24)와 [긴 작업 시험](../../../Tests/CodeRimTests/Notch/CodexActivityTests.swift#L230)을 같은 입력으로 이식한다. 결과를 ‘새 경계’, ‘유효한 이어쓰기지만 경계 없음’, ‘읽기 보류’, ‘교체·잘림·소멸’로 구분한다.
+1. [Swift 증분 처리](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/CodexTurnActivity.swift#L24)와 [긴 작업 시험](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/Notch/CodexActivityTests.swift#L230)을 같은 입력으로 이식한다. 결과를 ‘새 경계’, ‘유효한 이어쓰기지만 경계 없음’, ‘읽기 보류’, ‘교체·잘림·소멸’로 구분한다.
 2. Codex 파일별로 프로필·세션 식별자, 안정적인 파일 식별자, 마지막으로 처리한 줄 경계, 이전 지점 확인값, 현재 상태와 근거 시각을 메모리에서 관리한다. 현재 `FileVersion`에는 길이·수정 시각·변경 시각도 있다. 이 값들은 재검사 신호이며 매번 바뀔 수 있으므로 동일 파일 판단과 분리한다.
 3. 최초 발견은 길이를 제한한 최근 기록 검사로 시작한다. 이후에는 마지막 완료 줄부터 추가분만 순서대로 읽는다. 작업이 길면 검사당 읽을 양을 제한하고 다음 검사로 이어 간다. 거대한 한 줄은 조각 단위로 건너뛰며 다음 줄에서 재개한다. 줄바꿈이 없는 마지막 조각은 다음 검사에서 다시 확인한다. 대화·도구 출력 본문은 저장하지 않는다.
 4. 같은 세션의 정상 추가이고 새 경계가 없으면 진행 상태와 **원래 시작 시각**을 유지한다. 파일 수정 시각만으로 진행을 추정하거나 6시간 관찰 범위를 연장하지 않는다. 읽기 도중 변화는 결과를 확정하지 않고 재검사한다. 파일 교체·축소, 시작점 불일치, 계정·삭제 경계 변경, 감시 종료 시 이전 추적값을 폐기한다.
@@ -30,7 +30,7 @@
 
 **사용자가 보는 현상**　마지막 사용이 330초 전인 자료를 방금 성공적으로 검사했어도 Rust 파일을 읽은 두 CLI가 모두 `stale`로 표시했다. [32회 교차 검사](../macOS-comparison/verification.md#2-최근-활동과-최근-수집)에서 합계는 같았다. 300초 기준 자체는 그대로 둔다.
 
-**원인**　[Swift 발행기](../../../Sources/CodeRim/Services/CompanionSnapshotPublisher.swift#L240)는 최근 수집 성공 시각을, [Rust 이력 변환](../../../rust/crates/runtime/src/history.rs#L306)은 최근 이벤트 시각을 같은 필드에 쓴다. 기존 [Swift 소비자](../../../Sources/CodeRimShared/CompanionSnapshot.swift#L130)와 [Rust 소비자](../../../rust/crates/contracts/src/freshness.rs#L66)가 그 차이를 그대로 읽는다.
+**원인**　[Swift 발행기](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Services/CompanionSnapshotPublisher.swift#L240)는 최근 수집 성공 시각을, [Rust 이력 변환](../../../rust/crates/runtime/src/history.rs#L306)은 최근 이벤트 시각을 같은 필드에 쓴다. 기존 [Swift 소비자](../../../Sources/CodeRimShared/CompanionSnapshot.swift#L130)와 [Rust 소비자](../../../rust/crates/contracts/src/freshness.rs#L66)가 그 차이를 그대로 읽는다.
 
 ### 네 시각의 용도
 

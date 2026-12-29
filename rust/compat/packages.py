@@ -365,7 +365,7 @@ def mac_signing(app):
 def mac_resources(app, source):
     inputs = source["inputs"]
     resources = app / "Contents/Resources"
-    expected = {"providers.json": CATALOG, "pricing.json": PRICING, "LICENSE": "LICENSE",
+    expected = {"NOTICE.txt": "NOTICE", "providers.json": CATALOG, "pricing.json": PRICING, "LICENSE": "LICENSE",
                 "AppIcon.icns": "Assets/AppIcon.icns",
                 "ThirdPartyLicenses/CodexBar.txt": MAC_ASSETS + "/ThirdPartyLicenses/CodexBar.txt"}
     for name in ("LaunchClaude.command", "LaunchCodex.command"):

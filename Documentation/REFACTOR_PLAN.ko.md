@@ -33,7 +33,7 @@ macOS·iPhone·위젯은 Swift, Windows는 C#, relay와 웹사이트는 JavaScri
 | [Claude 수집](../Tests/Fixtures/claude-usage-v1.json) | 10개 시나리오: 캐시 성분 분리·중첩 내역 무시·중복 블록·성분별 스트리밍 최대값·최초 발생 시각·정확한 부모에 대한 에이전트 소유·파일명 대체·잘못된 행과 비집계 행. Swift는 실제 수집·SQLite·재개방, Windows는 실제 바이트 해석기·병합을 실행합니다. |
 | [제공업체 갱신](../Tests/Fixtures/provider-refresh-v1.json) | 8개 사례: 허용된 제공업체의 일시적 실패는 이전 값 유지, 인증·미지원 상태는 기록 제거, 미연결 시 숨기는 제공업체는 실패한 사용량 제거. Swift는 저장소, Windows는 유지 정책을 실행합니다. |
 
-정규화·토큰 파서 사례는 [Swift 코어 테스트](../Tests/CodeRimUsageCoreTests/ParserTests)와 [C# 코어 테스트](../Windows/tests/CodeRim.UsageCore.Tests)에서 읽습니다. 달력·저장 테스트는 실행 계층 테스트 프로젝트에 유지합니다. 합성 계약이며 실제 계정 근거나 모든 제공업체 응답의 플랫폼 간 일치 주장은 아닙니다.
+정규화·토큰 파서 사례는 [Swift 코어 테스트](https://github.com/dlfkdLR/CodeRim/tree/v2.1.41/Tests/CodeRimUsageCoreTests/ParserTests)와 [C# 코어 테스트](../Windows/tests/CodeRim.UsageCore.Tests)에서 읽습니다. 달력·저장 테스트는 실행 계층 테스트 프로젝트에 유지합니다. 합성 계약이며 실제 계정 근거나 모든 제공업체 응답의 플랫폼 간 일치 주장은 아닙니다.
 
 기존 차이 세 개를 명시적으로 유지합니다. Swift는 잘못된 0 증분을 생략하지만 Windows는 보정 근거를 남길 수 있습니다. 명시된 Codex 캐시 쓰기 값이 잘못되면 Swift는 거부하고 Windows는 미상으로 취급합니다. 숫자 문자열 앞의 `+`는 Swift만 허용합니다. Claude 사례는 공통 허용 입력을 사용합니다. Swift의 더 엄격한 식별자 검증과 Windows의 명시적 null 캐시 수치 거부는 플랫폼별 파서 동작으로 유지하며 기존 테스트가 담당합니다.
 
@@ -50,7 +50,7 @@ python3 Scripts/validate_docs.py
 
 | 영역 | 소유 코드와 판단 |
 | --- | --- |
-| 수치·도메인 코어 | [Swift](../Sources/CodeRimUsageCore), [C#](../Windows/src/CodeRim.UsageCore). Foundation·표준 라이브러리 계산이며 실행 계층에서 안쪽으로 의존합니다. Windows 네임스페이스는 유지하고 어셈블리 소유권을 바꿨습니다. |
+| 수치·도메인 코어 | [Swift](https://github.com/dlfkdLR/CodeRim/tree/v2.1.41/Sources/CodeRimUsageCore), [C#](../Windows/src/CodeRim.UsageCore). Foundation·표준 라이브러리 계산이며 실행 계층에서 안쪽으로 의존합니다. Windows 네임스페이스는 유지하고 어셈블리 소유권을 바꿨습니다. |
 | 파일·저장 | 플랫폼별 읽기 계층이 심볼릭 링크·재분석 지점 검사·파일 정체성·제한 읽기·스냅샷·덮어쓰기 검증·취소를 유지합니다. SQLite가 트랜잭션·epoch 검사·정규화 상태의 비교 후 저장을 담당합니다. 기존 18개 마이그레이션은 `SQLiteSchema`에 유지합니다. |
 | 제공업체 인증 | `ExtendedProviderConfigurationStore`가 Keychain 작업을 소유하고 설정은 값 투영으로 유지합니다. `ExtendedNotchProvider`와 Windows 연결 계층은 인증 저장 옆에서 계정·revision을 검증합니다. 수치 코어로 인증 저장을 옮기지 않습니다. |
 | Settings | `SettingsEnvironment`가 의존성을 공급하고 `SettingsUsageAnalyticsState`가 활동 갱신, `UsageAnalyticsPresentation`이 차트 데이터 투영, 뷰가 선택·배치를 소유합니다. 기존 경계가 적절합니다. |

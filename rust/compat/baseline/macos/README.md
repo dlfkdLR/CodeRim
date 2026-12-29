@@ -18,10 +18,12 @@ The original Swift collector, migrations and aggregation run against the synthet
 base=rust/compat/baseline/macos
 # Works without Swift. Add --output <new-directory> to retain the DBs.
 python3 -B "$base/verify.py"
-# On macOS, pass either CLI to check v1 JSON, filters and exit codes.
+# The reference script reads only the pinned collector from Git history.
+# In shallow clones fetch the missing tag first with git fetch origin tag v2.1.41.
+(cd rust && cargo build --locked -p coderim-cli)
 "$base/build-reference.sh"
 old=.build/rust-rewrite/mac-baseline/mac-baseline
-python3 -B "$base/verify.py" --reference "$old" --cli .build/coderim-build/out/Products/Release/CodeRimCLI
+python3 -B "$base/verify.py" --reference "$old" --cli rust/target/debug/coderim-preview
 python3 -B "$base/benchmark.py" "$old"
 ```
 
@@ -35,7 +37,7 @@ The original Swift test log contains 1,388 tests including 19 skipped and 1 fail
 
 | Remaining class | Count | Evidence or required environment |
 |---|---:|---|
-| Vision recognition | 1 failed | [AnalyticsMetricLayoutTests](../../../../Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift) line 37. Vision returned `11000ą`. The 372 pt image shows 110,000 without clipping. Fixture values are 100,000 input plus 10,000 output. Assert numbers and accessible labels directly and check clipping separately. |
+| Vision recognition | 1 failed | [AnalyticsMetricLayoutTests](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift) line 37. Vision returned `11000ą`. The 372 pt image shows 110,000 without clipping. Fixture values are 100,000 input plus 10,000 output. Assert numbers and accessible labels directly and check clipping separately. |
 | Live provider, device, profile or mode inventory | 7 skipped | Opt-in Live suites. No external probes were made. |
 | Keychain | 3 skipped | One Codex and two Ollama checks require explicit test configuration. |
 | Installed runtime or signed executable | 3 skipped | App-server, account runtime and executable benchmark. |
@@ -58,9 +60,11 @@ The Swift entry point uses the unchanged 2.1.41 panel controller with an out-of-
 ```sh
 # Repository root on Apple Silicon. Reuse the original optimized objects if available.
 base=rust/compat/baseline/macos
-python3 Scripts/prepare_swift_dependencies.py --scratch-path "$PWD/.build/coderim-build" \
-  --run-swift build -c release --arch arm64 --arch x86_64 --product CodeRim
-python3 -B "$base/build-panel.py"
+legacy="$PWD/.build/rust-rewrite/swift-reference"
+git worktree add --detach "$legacy" v2.1.41
+(cd "$legacy" && python3 Scripts/prepare_swift_dependencies.py --scratch-path "$legacy/.build/coderim-build" \
+  --run-swift build -c release --arch arm64 --arch x86_64 --product CodeRim)
+python3 -B "$base/build-panel.py" --legacy-root "$legacy"
 (cd rust && CARGO_BUILD_JOBS=2 MACOSX_DEPLOYMENT_TARGET=14.0 cargo build --release --locked \
   --target aarch64-apple-darwin -p coderim-macos --features panel-bench --example idle)
 output=$(mktemp -d "$PWD/.build/rust-rewrite/panels.XXXXXXXX")
@@ -85,4 +89,4 @@ The [repeat](panel-idle.json) uses five paired, ten-minute samples. The [launch-
 
 Launch timing changed direction between runs. At the start of the repeat the host reported 0.46% idle CPU and 429 MB unused memory. Rust's median was 15.529 ms slower. With 44.5% idle CPU and 188 MB unused memory at the start of the sequential test, Rust's median was 33.6435 ms faster, with a higher worst case. These runs include unrelated machine load and uncontrolled caches. They leave launch parity unresolved. A quiet machine and fully isolated application startup are needed before making a release claim.
 
-The lower idle CPU and wakeup counts repeated. The [Swift controller](../../../../Sources/CodeRim/Notch/NotchWindowController.swift) polls every 300 ms, observes mouse events, and starts a 30-second clock. The Rust panel receives AppKit tracking events and only requests animation frames for a visible animated gradient. The counters include framework activity and scheduler effects. They cannot attribute every wakeup to a timer or establish whole-app energy use.
+The lower idle CPU and wakeup counts repeated. The [Swift controller](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchWindowController.swift) polls every 300 ms, observes mouse events, and starts a 30-second clock. The Rust panel receives AppKit tracking events and only requests animation frames for a visible animated gradient. The counters include framework activity and scheduler effects. They cannot attribute every wakeup to a timer or establish whole-app energy use.

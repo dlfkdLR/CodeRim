@@ -2,48 +2,24 @@
 
 **English** · [한국어](RELEASING.ko.md)
 
-## Contributor validation
+## Rust preview for macOS
 
-Run checks appropriate to the changed code before preparing a release. A documentation change uses `python3 Scripts/validate_docs.py`; it does not require signing or publishing. CI's source checks and build are in `.github/workflows/ci.yml` and `.github/workflows/windows.yml`.
+Run the checks in [Contributing](../CONTRIBUTING.md). The previous desktop and signing process are preserved at [v2.1.41](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Documentation/RELEASING.md). Windows and iPhone ship independently.
 
-Use the prepared-dependency commands in [Contributing](../CONTRIBUTING.md); do not bypass the pinned-source wrapper.
-
-`Scripts/build_release.sh` builds an ad-hoc Universal 2 app with helper, extension, framework, and resource bundles. It requires suitable Apple build tools, not an Apple signing certificate. `Scripts/release.sh` is a certificate-backed path requiring `CODE_SIGN_IDENTITY` and `CODE_SIGN_TEAM_ID`; it is not a prerequisite for every contributor PR. A build is not a notarization, installation, or release.
-
-Signed-feed failures never expire: `SUSignedFeedFailureExpirationInterval` is `0`, with `SURequireSignedFeed` and `SUVerifyUpdateBeforeExtraction` enabled. Startup, source builds, and original/ZIP/DMG app verification enforce this policy through `Scripts/verify_update_policy.sh`. Keep the signing key available when recovering or rotating keys.
-
-## Local certificate-free macOS package check
+Set WORK to the fresh build directory printed by the first command. Only the final command uses the dedicated Keychain signing identity. See the [build guide](../rust/apple/README.md).
 
 ```sh
-Scripts/release_stable.sh
+Scripts/build_release.sh --test-homebrew
+python3 -B rust/apple/mac_appcast.py --check-only "$WORK"
+Scripts/verify_license_notices.sh "$WORK/CodeRim Preview.app"
+python3 -B rust/apple/mac_updates.py --test-installer
+python3 -B rust/apple/mac_appcast.py "$WORK"
 ```
 
-This local gate also needs the Sparkle Ed25519 private key in the login Keychain under the configured account `HechoLP`; keep it out of Git.
-
-This path is for local packaging validation; new public macOS releases use the Developer ID path below. Run from the reviewed commit where `vVERSION` points exactly to HEAD. The gate checks tag, clean tree, release notes, repository, build/package signatures, Universal 2 architectures, metadata, entitlements/transport, archive contents, byte lengths, URLs, and checksums. It creates ZIP/DMG, per-artifact SHA-256, `SHA256SUMS.txt`, and a signed appcast. Ad-hoc builds are not Apple-notarized; Hardened Runtime/library-validation behavior follows the actual build/sign scripts.
-
-`BUILD_NUMBER` is Sparkle's comparison value and must increase. The historical `1.4.10` value was `1410`; `2.0.0` uses `20000`, `2.0.1` uses `20001`, and `2.1.0` uses `20100`. Do not derive a smaller build number by simply concatenating new version digits.
-
-## Public Apple-signed macOS release
-
-Starting with 2.1.37, public macOS downloads use the Developer ID path. Installation guidance should verify SHA-256, then use the normal macOS first-launch flow. Sparkle Ed25519 authenticates subsequent updates. Run the release script from the clean, tagged commit with the real certificate, team, and notary profile; it verifies Hardened Runtime, Team ID, notarization, stapling, and Gatekeeper:
-
-```sh
-export CODE_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
-export CODE_SIGN_TEAM_ID="TEAMID"
-export NOTARY_PROFILE="coderim-notary"
-Scripts/release_public.sh
-```
-
-A maintainer needs a clean immutable tagged worktree, GitHub access to the source releases/update-feed and Homebrew tap, and the Sparkle Ed25519 private key in login Keychain under the configured account `HechoLP`. Never commit private keys, certificates, Apple credentials, or notary profiles. Only public signing keys belong in metadata.
-
-1. Merge the reviewed release commit after required CI passes; tag that exact commit without rewriting an existing tag.
-2. Build and verify exact macOS artifacts, create the GitHub release, and upload ZIP, DMG, checksums, and `appcast.xml`.
-3. Verify anonymous asset access before publishing the same signed appcast on `update-feed`.
-4. Update `dlfkdLR/homebrew-tap`'s `Casks/coderim.rb` only after the exact ZIP is published; use its exact URL/version/SHA-256. Keep macOS 14, `auto_updates true`, and trust disclosure.
-5. Run tap style/audit and a clean install/uninstall check, then verify exact installed version/build, architectures, updater, status item, Settings, notch, and live totals. Keep local tests, CI, installed UI, and publication as separate evidence.
-
-Public repo defaults are `dlfkdLR/CodeRim` and `update-feed`; `CODERIM_RELEASE_REPOSITORY` and `CODERIM_UPDATE_FEED_BRANCH` must be intentionally configured together for another destination. Old CodexMeter feed/repository redirects and the archived public 1.0.4 bridge remain compatibility boundaries. Do not delete/recreate legacy repositories or rewrite published assets/tags.
+1. Update the Cargo version, lockfile, bilingual user guides and generated site. Choose a higher build number and tag the verified commit.
+2. Upload the Universal ZIP, DMG, signed XML and their SHA-256 list to a GitHub prerelease draft. Verify the uploaded digests before publishing it with the latest flag disabled. Exclude local Casks and build directories.
+3. Download the public files anonymously and verify signatures and digests. Update only preview/appcast.xml on the update-feed branch using the exact signed bytes. Preserve the existing appcast.xml and push a fast-forward commit.
+4. Verify automatic download and installation on quit from a previous Rust build. Relaunch and compare the installed app to the public ZIP. Sparkle signing is independent of Developer ID and Apple notarization. This prerelease has neither Apple distribution credential.
 
 ## Windows releases
 

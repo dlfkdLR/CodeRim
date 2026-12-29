@@ -4,7 +4,7 @@
 
 ## 기준본을 식별한 방법
 
-2026년 12월 28일 UTC에 Swift 2.1.41의 `Sources/`를 `6ae4bb71`과 대조했다. 차이가 없었다. Swift 확장 서비스 목록은 [카탈로그 변환](../../../../Sources/CodeRim/Providers/ExtendedProviderCatalog.swift#L7)과 로컬에 준비된 CodexBarCore `51ed16bdd3abe35ec53af99818e1b5f0d2a631d3`의 69개 등록을 읽었다. 이름이 다른 ID와 Ollama Local을 반영한 결과를 [공용 Swift 열거형](../../../../Sources/CodeRimShared/CompanionProviderID.swift) 및 [Rust 카탈로그](../../../../rust/crates/contracts/resources/providers.json)와 대조했다.
+2026년 12월 28일 UTC에 Swift 2.1.41의 `Sources/`를 `6ae4bb71`과 대조했다. 차이가 없었다. Swift 확장 서비스 목록은 [카탈로그 변환](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Providers/ExtendedProviderCatalog.swift#L7)과 로컬에 준비된 CodexBarCore `51ed16bdd3abe35ec53af99818e1b5f0d2a631d3`의 69개 등록을 읽었다. 이름이 다른 ID와 Ollama Local을 반영한 결과를 [공용 Swift 열거형](../../../../Sources/CodeRimShared/CompanionProviderID.swift) 및 [Rust 카탈로그](../../../../rust/crates/contracts/resources/providers.json)와 대조했다.
 
 Rust는 작업 트리와 `.build/rust-rewrite/mac-preview-xvhtddje/CodeRim Preview.app`이 대상이다. `macos-build.json`에 명시된 입력 파일 252개가 현재 트리에서 모두 같은 SHA-256이었다. [이전 검증 기록](../../macOS-restoration/results/verification.json)과 빌드 기록·압축 파일을 대조하고, 압축을 풀지 않고 앱 본체·CLI·Claude 도우미·위젯 실행 파일·앱 Info.plist의 바이트를 현 번들과 비교했다. [화면 담당의 별도 식별 결과](../ui/provenance.json)와 일치했다.
 
@@ -85,7 +85,7 @@ python3 -B Documentation/RustRewrite/macOS-recheck/features/recheck.py \
 
 ## 수치가 멈춘 뒤의 반올림
 
-[12개 경계값](percent.csv)은 [재현 코드](percent.py)가 Swift의 [표시 형식](../../../../Sources/CodeRim/Notch/NotchUsageModel.swift#L31)·[모드](../../../../Sources/CodeRim/Notch/NotchPercentageMode.swift#L17)와 Rust의 [링 숫자 형식](../../../../rust/platform/macos/src/layout.rs#L42)을 원본에서 읽어 직접 컴파일한 결과다. 두 구현이 필요로 하는 레코드에는 한도 비율만 넣었다. 실제 서버나 그림을 쓰지 않는다. Rust [화면 그리기](../../../../rust/platform/macos/src/native/notch/scene.rs#L536)도 마지막 값에 같은 정수 형식을 적용한다.
+[12개 경계값](percent.csv)은 [재현 코드](percent.py)가 Swift의 [표시 형식](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchUsageModel.swift#L31)·[모드](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchPercentageMode.swift#L17)와 Rust의 [링 숫자 형식](../../../../rust/platform/macos/src/layout.rs#L42)을 원본에서 읽어 직접 컴파일한 결과다. 두 구현이 필요로 하는 레코드에는 한도 비율만 넣었다. 실제 서버나 그림을 쓰지 않는다. Rust [화면 그리기](../../../../rust/platform/macos/src/native/notch/scene.rs#L536)도 마지막 값에 같은 정수 형식을 적용한다.
 
 | 입력 사용률 | Swift 링 사용 / 잔여 | Rust 링 사용 / 잔여 | 판독 |
 |---|---|---|---|

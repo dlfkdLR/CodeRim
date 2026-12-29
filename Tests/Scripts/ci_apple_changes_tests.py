@@ -48,28 +48,26 @@ class AppleChangesTests(unittest.TestCase):
 
     def test_mac_pr_requires_both_app_and_data_jobs(self):
         workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')
-        job = workflow.split('\n  apple-tests:\n', 1)[1].split('\n  swift-tests:\n', 1)[0]
+        job = workflow.split('\n  apple-tests:\n', 1)[1].split('\n  build-and-test:\n', 1)[0]
         self.assertIn("""github.event_name == 'pull_request' && '["app","data"]' || '["full"]'""", job)
         self.assertIn("format('--pr {0}', matrix.phase)", job)
         self.assertIn('fail-fast: false', job)
         self.assertNotIn('continue-on-error', job)
 
-    def test_release_checks_build_both_clients_independently(self):
+    def test_release_checks_universal_rust_app_and_signed_channel_inputs(self):
         workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')
         job = workflow.split('\n  release-build:\n', 1)[1]
-        self.assertIn('client: [rust, swift]', job)
-        self.assertIn("matrix.client == 'rust' && 'macos-26' || 'macos-26-intel'", job)
+        self.assertIn('runs-on: macos-26', job)
         self.assertIn('rustup target add aarch64-apple-darwin x86_64-apple-darwin', job)
-        self.assertIn('fail-fast: false', job)
+        self.assertIn('python3 -B -u apple/macos.py', job)
+        self.assertIn('python3 -B apple/mac_appcast.py --check-only "$work"', job)
+        self.assertIn('verify_license_notices.sh', job)
         self.assertNotIn('continue-on-error', job)
-        steps = job.split('\n      - ')
-        for client, command in [('rust', 'python3 -B apple/macos.py'), ('swift', 'Scripts/build_release.sh'),
-                                ('swift', 'lipo -archs')]:
-            with self.subTest(command=command):
-                step, = [s for s in steps if command in s]
-                self.assertIn(f"if: matrix.client == '{client}'", step)
+        self.assertNotIn('swift-tests', workflow)
+        self.assertNotIn('matrix.client', job)
+        self.assertIn('needs: [apple-changes, checks, apple-tests, ios-tests, release-build]', workflow)
 
-    def test_pull_request_scopes_keep_legacy_checks_for_changed_inputs(self):
+    def test_pull_request_scopes_keep_ios_checks_for_changed_inputs(self):
         def scopes(event):
             output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
                                              cwd=self.root, env=self.env, text=True)
@@ -78,10 +76,10 @@ class AppleChangesTests(unittest.TestCase):
         self.write('rust/apps/desktop/src/main.rs')
         self.commit()
         self.assertEqual(scopes('pull_request'), dict(macos='true', ios='true', release='false',
-                                                      swift='false', swift_ios='false'))
-        self.write('Sources/CodeRim/App.swift')
+                                                      swift_ios='false'))
+        self.write('rust/apple/Mac/HostServices.swift')
         self.commit()
-        self.assertEqual(scopes('pull_request')['swift'], 'true')
+        self.assertEqual(scopes('pull_request')['macos'], 'true')
         self.assertEqual(scopes('pull_request')['swift_ios'], 'false')
         self.write('iOS/CodeRimMobile/App.swift')
         self.commit()
@@ -120,8 +118,8 @@ class AppleChangesTests(unittest.TestCase):
     def test_shared_and_unknown_paths_run_apple_jobs(self):
         for path in ['Tests/Fixtures/pairing.txt', 'rust/Cargo.toml', 'rust/crates/domain/src/lib.rs',
                      'rust/crates/mobile/README.md',
-                     'rust/platform/apple-bridge/src/lib.rs', 'rust/apps/desktop/src/main.rs', '.gitattributes', 'Package.swift', 'Package.resolved',
-                     'Sources/CodeRimShared/MobileModels.swift', 'Config/Info.plist',
+                     'rust/platform/apple-bridge/src/lib.rs', 'rust/apps/desktop/src/main.rs', '.gitattributes', 'rust/apple/mac_resources.py', 'rust/Cargo.lock',
+                     'Sources/CodeRimShared/MobileModels.swift', 'Config/Release.env',
                      'Sources/Shared.swift', 'Scripts/test.sh', '.github/workflows/ci.yml', 'unknown/source.txt']:
             with self.subTest(path=path):
                 self.git('reset', '--hard', '--quiet', self.base)
@@ -141,10 +139,10 @@ class AppleChangesTests(unittest.TestCase):
 
     def test_mac_runtime_changes_select_tests_and_release(self):
         for path in ['rust/platform/macos/src/lib.rs', 'rust/compat/baseline/macos/codex.sql',
-                     'Sources/CodeRim/Notch/NotchViewModel.swift', 'Sources/CodeRimUsageCore/TokenUsage.swift',
-                     'Sources/CodeRimCLI/main.swift', 'Sources/CodeRimClaudeBridge/main.swift',
-                     'Sources/ClaudeBridgeCore/ClaudeRateLimitCodec.swift', 'Sources/CSQLite/module.modulemap',
-                     'Sources/CodeRimWidget/CodeRimWidget.swift', 'WidgetExtension/CodeRimWidget.xcodeproj/project.pbxproj',
+                     'rust/apple/Mac/HostServices.swift', 'rust/apple/mac_channel.py',
+                     'rust/apple/macos.py', 'Config/RustPreview.env',
+                     'Sources/CodeRim/Resources/ProviderLogos/OpenAI.svg',
+                     'Sources/CodeRim/Resources/ProviderScripts/example.js',
                      'Assets/AppIcon.icns']:
             with self.subTest(path=path):
                 self.git('reset', '--hard', '--quiet', self.base)
@@ -161,9 +159,7 @@ class AppleChangesTests(unittest.TestCase):
                      'Windows/src/CodeRim.Core/Services/InstallerUpdates.cs',
                      'Windows/src/CodeRim.Core/Services/UsageRepository.cs',
                      'Windows/src/CodeRim.Windows/Assets/ProviderLogos/Test.svg',
-                     'Tests/CodeRimTests/Providers/ProviderMatrixTests.swift',
-                     'Tests/CodeRimUsageCoreTests/UsageCoreTests.swift',
-                     'Tests/CodeRimCompanionTests/CompanionTests.swift']:
+                     'rust/compat/baseline/windows/check.py']:
             with self.subTest(path=path):
                 self.git('reset', '--hard', '--quiet', self.base)
                 self.write(path)
@@ -171,14 +167,14 @@ class AppleChangesTests(unittest.TestCase):
                 self.expect((True, False, False))
 
     def test_mixed_platform_changes_select_both_and_release(self):
-        self.write('Sources/CodeRim/Notch/NotchViewModel.swift')
+        self.write('rust/platform/macos/src/native/notch.rs')
         self.write('iOS/CodeRimMobile/MobileAppModel.swift')
         self.commit()
         self.expect(True)
 
     def test_deleted_or_moved_files_keep_the_original_platform_checks(self):
         for path, expected in [('iOS/CodeRimMobile/App.swift', (False, True, False)),
-                               ('Sources/CodeRim/App.swift', (True, False, True)),
+                               ('rust/apple/Mac/HostServices.swift', (True, False, True)),
                                ('Sources/CodeRimShared/MobileModels.swift', (True, True, True))]:
             for moved in [False, True]:
                 with self.subTest(path=path, moved=moved):

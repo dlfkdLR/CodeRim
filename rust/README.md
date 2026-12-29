@@ -1,6 +1,6 @@
 # CodeRim Rust Preview
 
-Work on the [rewrite branch](../Documentation/RustRewrite/README.md). This build has a separate data directory and executable names. Keep the original app installed while verifying this preview. See the [acceptance checklist](../Documentation/RustRewrite/acceptance.md) for the actual tested scope.
+The macOS desktop, CLI and Claude bridge build from this Rust workspace. Apple-specific SDK adapters, the widget and iPhone UI still use Swift. The previous Swift desktop is archived at [v2.1.41](https://github.com/dlfkdLR/CodeRim/tree/v2.1.41). See the [rewrite records](../Documentation/RustRewrite/README.md) and [acceptance checklist](../Documentation/RustRewrite/acceptance.md).
 
 See the [user guide](../docs/rust-preview.md), [한국어 안내](../docs/ko/rust-preview.md), [macOS and iOS](apple/README.md), [Windows builds](platform/windows/packaging/README.md), [relay](apps/relay/README.md), [static website](apps/site/README.md), [sign-in setup](crates/runtime/SIGNIN.md), [candidate verification](compat/PACKAGES.md) and [automated checks](xtask/README.md). A preview is isolated from production data. It cannot substitute for an installed, signed release.
 

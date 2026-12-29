@@ -22,4 +22,4 @@ Right / Medium / Blue / Remaining을 사용했습니다. 펼친 캡처에서만 
 
 ## CodeRim 2.1.1 Open Rim
 
-사용자는 2026-09-17 imagegen 비교 board `exec-39cf04ae-6646-4bb3-b339-8f699a0390a4.png`에서 Open Rim을 선택했습니다. 실제 마크는 자체 vector이며 raster crop·제공업체 로고가 아닙니다. `Sources/CodeRim/App/CodeRimMark.swift`가 메뉴 template·`Scripts/generate_brand_assets.swift`와 링을 공유합니다. 스크립트는 `Assets/AppIcon.svg`·`Assets/AppIcon-1024.png`·`Assets/AppIcon.iconset`10개 PNG를 만들고 iconutil로 `Assets/AppIcon.icns`를 패킹합니다. 명령은 script 머리에 있습니다. 원본 제품 screenshot·banner는 그대로 유지합니다.
+사용자는 2026-09-17 imagegen 비교 board `exec-39cf04ae-6646-4bb3-b339-8f699a0390a4.png`에서 Open Rim을 선택했습니다. 실제 마크는 자체 vector이며 raster crop·제공업체 로고가 아닙니다. `Scripts/CodeRimMark.swift`가 메뉴 template·`Scripts/generate_brand_assets.swift`와 링을 공유합니다. 스크립트는 `Assets/AppIcon.svg`·`Assets/AppIcon-1024.png`·`Assets/AppIcon.iconset`10개 PNG를 만들고 iconutil로 `Assets/AppIcon.icns`를 패킹합니다. 명령은 script 머리에 있습니다. 원본 제품 screenshot·banner는 그대로 유지합니다.
