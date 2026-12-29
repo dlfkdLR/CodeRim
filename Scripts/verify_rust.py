@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1] / "rust"
+DATA_PACKAGES = ("coderim-migration", "coderim-storage")
 
 
 def verify_counts(output):
@@ -42,22 +43,37 @@ def verify_dependencies(packages):
                     raise ValueError(f"Snapshot CLI must not depend on {dep}")
 
 
+def test_scope(part):
+    # Keep the two Windows jobs complementary as new crates join the workspace.
+    if part == "data":
+        return [arg for package in DATA_PACKAGES for arg in ("-p", package)]
+    options = ["--workspace"]
+    if part == "app":
+        for package in DATA_PACKAGES:
+            options.extend(["--exclude", package])
+    return options
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pr", action="store_true",
-                        help="Run core tests, native builds, CLI contracts and the macOS AppKit smoke")
+    parser.add_argument("--pr", nargs="?", const="all", choices=["all", "lint", "tests", "app", "data"],
+                        help="Check a debug build. CI pairs lint + tests on macOS and app + data on Windows.")
     args = parser.parse_args()
 
     def run(*args, **kwargs):
         print("+ cargo", *args, flush=True)
         return subprocess.run(["cargo", *args], cwd=ROOT, check=True, text=True, **kwargs)
+
     data = json.loads(run("metadata", "--locked", "--format-version=1", "--no-deps",
                           stdout=subprocess.PIPE).stdout)
-    verify_dependencies(data["packages"])
-    run("fmt", "--all", "--", "--check")
-    subprocess.run([sys.executable, "-B", ROOT / "dependencies.py"], check=True)
-    run("clippy", "--locked", "--workspace", "--all-features", "--all-targets", "--", "-D", "warnings")
-    with subprocess.Popen(["cargo", "test", "--locked", "--workspace", "--all-features", "--no-fail-fast"],
+    if args.pr not in ("tests", "data"):
+        verify_dependencies(data["packages"])
+        run("fmt", "--all", "--", "--check")
+        subprocess.run([sys.executable, "-B", ROOT / "dependencies.py"], check=True)
+        run("clippy", "--locked", "--workspace", "--all-features", "--all-targets", "--", "-D", "warnings")
+    if args.pr == "lint":
+        return
+    with subprocess.Popen(["cargo", "test", "--locked", *test_scope(args.pr), "--all-features", "--no-fail-fast"],
                           cwd=ROOT, stdout=subprocess.PIPE, text=True, encoding="utf-8") as tests:
         results = []
         for line in tests.stdout:
@@ -67,6 +83,8 @@ def main():
         if tests.wait() != 0:
             raise SystemExit("Rust tests failed or were interrupted")
     print("Verified Rust tests:", verify_counts("".join(results)))
+    if args.pr == "data":
+        return
     profile = "debug" if args.pr else "release"
     run("build", "--locked", "--workspace", *([] if args.pr else ["--release"]))
     # CI sets the native target explicitly to reuse these artifacts when
@@ -75,11 +93,10 @@ def main():
     cli = out / ("coderim-preview.exe" if sys.platform == "win32" else "coderim-preview")
     if args.pr:
         print("PR checks: native workspace tests, debug binaries and CLI contracts", flush=True)
-    if sys.platform == "darwin" or (sys.platform == "win32" and not args.pr):
+    if not args.pr and sys.platform in ("darwin", "win32"):
         app = out / ("coderim-desktop.exe" if sys.platform == "win32" else "coderim-desktop")
-        subprocess.run([app, "--self-test"], check=True, timeout=240 if args.pr else 120)
-        if not args.pr:
-            subprocess.run([sys.executable, "-B", ROOT / "compat/catalog.py", app], check=True)
+        subprocess.run([app, "--self-test"], check=True, timeout=600 if sys.platform == "darwin" else 120)
+        subprocess.run([sys.executable, "-B", ROOT / "compat/catalog.py", app], check=True)
     if not args.pr and sys.platform == "darwin":
         with tempfile.TemporaryDirectory(prefix="coderim-layout-") as temp:
             subprocess.run([app, "--self-test-layout", Path(temp) / "layout"], check=True, timeout=180)

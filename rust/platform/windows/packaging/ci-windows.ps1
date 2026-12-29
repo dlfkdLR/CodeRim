@@ -3,7 +3,7 @@
 # the runner's temporary directory, away from the legacy release pipeline.
 param(
     [Parameter(Mandatory)][ValidateSet('x64','arm64')][string]$Architecture,
-    [ValidateSet('all','pr','workspace','candidate')][string]$Phase = 'all',
+    [ValidateSet('all','pr','pr-app','pr-data','workspace','candidate')][string]$Phase = 'all',
     [switch]$DisposableHost
 )
 . (Join-Path $PSScriptRoot 'Common.ps1')
@@ -30,7 +30,8 @@ $checks = [ordered]@{
     installer = 'pending'
     evidence = 'pending'
 }
-if ($Phase -in @('pr','workspace')) {
+$isPr = $Phase -in @('pr','pr-app','pr-data')
+if ($isPr -or $Phase -eq 'workspace') {
     $checks = [ordered]@{ tools = 'pending'; workspace = 'pending' }
 } elseif ($Phase -eq 'candidate') {
     $checks.Remove('workspace')
@@ -103,17 +104,18 @@ Invoke-Validation 'tools' {
     Invoke-Checked 'cargo.exe' @('fetch','--locked','--manifest-path',(Join-Path $Workspace 'Cargo.toml'))
     Invoke-Checked 'python.exe' @('-c','import sys; assert sys.version_info >= (3, 10)')
     Invoke-Checked 'dotnet.exe' @('--version')
-    if ($Phase -ne 'pr') { Initialize-RunnerTaskbar }
+    if (-not $isPr) { Initialize-RunnerTaskbar }
 }
 if ($checks.tools -eq 'passed' -and $Phase -ne 'candidate') {
     Invoke-Validation 'workspace' {
-        & (Join-Path $PSScriptRoot 'test-policies.ps1')
+        if ($Phase -ne 'pr-data') { & (Join-Path $PSScriptRoot 'test-policies.ps1') }
         $arguments = @('-B', (Join-Path $Repository 'Scripts/verify_rust.py'))
-        if ($Phase -eq 'pr') { $arguments += '--pr' }
+        if ($isPr) { $arguments += '--pr' }
+        if ($Phase -in @('pr-app','pr-data')) { $arguments += $Phase.Substring(3) }
         Invoke-Checked 'python.exe' $arguments
     }
 }
-if ($Phase -in @('pr','workspace')) {
+if ($isPr -or $Phase -eq 'workspace') {
     Complete-Validation
     return
 }

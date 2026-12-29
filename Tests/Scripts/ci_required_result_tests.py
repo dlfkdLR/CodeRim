@@ -28,7 +28,7 @@ class RequiredResultTests(unittest.TestCase):
 
     def test_workflow_gates_reject_each_failed_or_missing_required_job(self):
         gates = [
-            ('ci.yml', 'build-and-test', 'checks',
+            ('ci.yml', 'build-and-test', 'apple-changes',
              {'apple-tests': 'macos', 'swift-tests': 'swift', 'ios-tests': 'ios', 'release-build': 'release'}),
             ('windows.yml', 'test-and-package', 'windows-changes',
              {'windows-build': 'dotnet', 'native-x64': 'packages', 'rust-x64': 'windows'}),
@@ -39,7 +39,10 @@ class RequiredResultTests(unittest.TestCase):
             source = (ROOT / '.github/workflows' / workflow).read_text()
             block = re.search(rf'^  {job}:\n(.*?)(?=^  [\w-]+:|\Z)', source, re.M | re.S).group(1)
             needs = re.search(r'^    needs: \[(.+)\]$', block, re.M).group(1).split(', ')
-            self.assertEqual(set(needs), {selector, *required}, job)
+            always_required = {selector}
+            if workflow == 'ci.yml':
+                always_required.add('checks')
+            self.assertEqual(set(needs), always_required | set(required), job)
             self.assertIn('always()', block, job)
             bindings = re.findall(r'^          (\w+): \$\{\{ needs\.([\w-]+)\.(result|outputs\.\w+) \}\}$', block, re.M)
             command = re.search(r'^        run: \|\n((?:          .*\n?)+)', block, re.M).group(1)
@@ -52,7 +55,7 @@ class RequiredResultTests(unittest.TestCase):
                 return subprocess.run(['bash', '-e', '-c', command], cwd=ROOT, env=env,
                                       capture_output=True, timeout=5).returncode
 
-            results = {name: 'success' for name in [selector, *required]}
+            results = dict.fromkeys(needs, 'success')
             selected = {name: 'true' for name in required.values()}
             self.assertEqual(run(results, selected), 0, job)
             for name in results:
@@ -64,8 +67,9 @@ class RequiredResultTests(unittest.TestCase):
             # Only explicitly unneeded work may be skipped; shared selectors cover every job they select.
             for flags in product(['true', 'false'], repeat=len(selected)):
                 choices = dict(zip(selected, flags))
-                outcomes = {selector: 'success', **{name: 'success' if choices[flag] == 'true' else 'skipped'
-                                                   for name, flag in required.items()}}
+                outcomes = dict.fromkeys(always_required, 'success')
+                outcomes.update({name: 'success' if choices[flag] == 'true' else 'skipped'
+                                 for name, flag in required.items()})
                 self.assertEqual(run(outcomes, choices), 0, (job, choices))
 
 

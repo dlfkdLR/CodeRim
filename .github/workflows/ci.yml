@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
-  checks:
+  apple-changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -32,6 +32,12 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash Scripts/ci_apple_changes.sh "$BASE" "$GITHUB_EVENT_NAME" >> "$GITHUB_OUTPUT"
+
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 24
@@ -68,20 +74,28 @@ jobs:
           python3 -B apps/relay/verify.py
 
   apple-tests:
-    needs: checks
-    if: needs.checks.outputs.macos == 'true'
+    needs: apple-changes
+    if: needs.apple-changes.outputs.macos == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: ${{ fromJSON(github.event_name == 'pull_request' && '["lint","tests"]' || '["full"]') }}
     # Keep PRs off the congested Apple Silicon pool. Full tests still run on arm64.
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/cargo-cache
-      - name: Verify Rust workspace and build native binaries
-        run: python3 Scripts/verify_rust.py ${{ github.event_name == 'pull_request' && '--pr' || '' }}
+      - name: Verify Rust workspace (${{ matrix.phase }})
+        env:
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_PROFILE_TEST_DEBUG: '0'
+          CARGO_INCREMENTAL: '0'
+        run: python3 Scripts/verify_rust.py ${{ github.event_name == 'pull_request' && format('--pr {0}', matrix.phase) || '' }}
 
   swift-tests:
-    needs: checks
-    if: needs.checks.outputs.swift == 'true'
+    needs: apple-changes
+    if: needs.apple-changes.outputs.swift == 'true'
     runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
@@ -130,7 +144,7 @@ jobs:
         run: python3 Scripts/ci_source_mtimes.py save
 
   build-and-test:
-    needs: [checks, apple-tests, swift-tests, ios-tests, release-build]
+    needs: [apple-changes, checks, apple-tests, swift-tests, ios-tests, release-build]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -138,43 +152,46 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Report the required CI result
         env:
+          CHANGES_RESULT: ${{ needs.apple-changes.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
-          MACOS_REQUIRED: ${{ needs.checks.outputs.macos }}
+          MACOS_REQUIRED: ${{ needs.apple-changes.outputs.macos }}
           APPLE_RESULT: ${{ needs.apple-tests.result }}
-          SWIFT_REQUIRED: ${{ needs.checks.outputs.swift }}
+          SWIFT_REQUIRED: ${{ needs.apple-changes.outputs.swift }}
           SWIFT_RESULT: ${{ needs.swift-tests.result }}
-          IOS_REQUIRED: ${{ needs.checks.outputs.ios }}
+          IOS_REQUIRED: ${{ needs.apple-changes.outputs.ios }}
           IOS_RESULT: ${{ needs.ios-tests.result }}
-          RELEASE_REQUIRED: ${{ needs.checks.outputs.release }}
+          RELEASE_REQUIRED: ${{ needs.apple-changes.outputs.release }}
           RELEASE_RESULT: ${{ needs.release-build.result }}
         run: |
+          test "$CHANGES_RESULT" = success
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$MACOS_REQUIRED" "$APPLE_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$SWIFT_REQUIRED" "$SWIFT_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$IOS_REQUIRED" "$IOS_RESULT"
           bash Scripts/ci_required_result.sh "$CHECKS_RESULT" "$RELEASE_REQUIRED" "$RELEASE_RESULT"
 
   ios-tests:
-    needs: checks
-    if: needs.checks.outputs.ios == 'true'
+    needs: apple-changes
+    if: needs.apple-changes.outputs.ios == 'true'
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/cargo-cache
-      - name: Build iPhone app and Live Activity and test on a fresh simulator
+      - name: Build iPhone app, Live Activity and test bundles
         working-directory: rust
         run: |
           cargo fetch --locked
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             rustup target add x86_64-apple-ios
-            python3 -B apple/ios.py --simulator-only --only-testing PhoneTests \
-              --only-testing PhoneUITests/PhoneUITests/testLargeProviderDirectoryAndSearch
+            # Build-for-testing compiles and links both XCTest targets. A fresh
+            # simulator and the full UI scenarios run on main and manual builds.
+            CARGO_PROFILE_RELEASE_OPT_LEVEL=0 python3 -B apple/ios.py --simulator-only --build-only
           else
             rustup target add aarch64-apple-ios aarch64-apple-ios-sim
             python3 -B apple/ios.py
           fi
       - name: iPhone app unit tests (simulator, ad-hoc signed)
-        if: needs.checks.outputs.swift_ios == 'true'
+        if: needs.apple-changes.outputs.swift_ios == 'true'
         run: |
           device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for r,l in d.items() if "iOS" in r for x in l if x["name"].startswith("iPhone")))')"
           xcodebuild test -project iOS/CodeRimMobile.xcodeproj -scheme CodeRimMobileUnitTests \
@@ -186,8 +203,8 @@ jobs:
   release-build:
     # Exercise the Intel slice while apple-tests runs on Apple Silicon.
     # Both Universal builds still compile and validate both architectures.
-    needs: checks
-    if: needs.checks.outputs.release == 'true'
+    needs: apple-changes
+    if: needs.apple-changes.outputs.release == 'true'
     runs-on: macos-26-intel
     timeout-minutes: 60
     steps:

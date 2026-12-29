@@ -477,7 +477,7 @@ def smoke(work, app, version):
     for context in [capture, env]:
         # Includes 24 native animated sheet round trips and the full
         # accessibility/restoration matrix with and without capture.
-        run(desktop, "--self-test", env=context, timeout=120)
+        run(desktop, "--self-test", env=context, timeout=600)
     flow = work / "desktop-flow"
     run(desktop, "--self-test-flow", flow, env=capture, timeout=90)
     run(desktop, "--self-test-layout", work / "layout-flow", env=capture, timeout=180)

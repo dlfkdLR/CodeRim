@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "Scripts"))
 from validate_docs import anchors, provider_ids, without_fences
-from verify_rust import verify_counts, verify_dependencies
+from verify_rust import test_scope, verify_counts, verify_dependencies
 sys.path.insert(0, str(ROOT / "rust/apple"))
 import ios
 from phone_signing import IDENTITY, DevelopmentPush, validate_relay
@@ -76,6 +76,17 @@ class SimulatorTests(unittest.TestCase):
 
 
 class ValidationTests(unittest.TestCase):
+    def test_pr_jobs_cover_every_workspace_package_once(self):
+        for part in (None, "all", "tests"):
+            self.assertEqual(test_scope(part), ["--workspace"])
+        app = test_scope("app")
+        data = test_scope("data")
+        self.assertEqual(app[0], "--workspace")
+        self.assertEqual(data[::2], ["-p", "-p"])
+        self.assertEqual(app[1::2], ["--exclude", "--exclude"])
+        self.assertCountEqual(data[1::2], ["coderim-storage", "coderim-migration"])
+        self.assertCountEqual(app[2::2], data[1::2])
+
     def test_rewrite_and_build_guides(self):
         # These implementation guides and evidence tables are intentionally
         # outside the public site's translation pairs.
