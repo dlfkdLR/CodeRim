@@ -123,10 +123,12 @@ def build(root, simulator, signing=None):
     platform = "iOS Simulator" if simulator else "iOS"
     sdk = "iphonesimulator" if simulator else "iphoneos"
     derived = work / "DerivedData"
-    xcode = ["xcodebuild", "-quiet", "-project", project, "-scheme", APP,
+    # Keep XCTest output, including the failed assertion and its source line.
+    # The simulator's xcresult is local to the disposable runner.
+    xcode = ["xcodebuild", "-project", project, "-scheme", APP,
              "-configuration", config, "-derivedDataPath", derived]
     action = "build-for-testing" if simulator else "build"
-    run(*xcode, "-destination", "generic/platform=" + platform,
+    run(*xcode, "-quiet", "-destination", "generic/platform=" + platform,
         "ARCHS=arm64", "ONLY_ACTIVE_ARCH=NO", action)
     app = derived / f"Build/Products/{config}-{sdk}/{APP}.app"
     live = app / f"PlugIns/{EXT}.appex"

@@ -119,33 +119,43 @@ final class PhoneUITests: XCTestCase {
     func testLargeProviderDirectoryAndSearch() {
         let app = launch(connected: true, options: ["--ui-many-providers"])
         func searchDirectory() {
-            // A sheet can expose its search field to accessibility before the
-            // navigation transition finishes accepting keyboard focus.
-            let field = app.searchFields["Search providers"].firstMatch
-            XCTAssertTrue(field.wait(for: \.isHittable, toEqual: true, timeout: 10))
-            field.tap()
-            if !app.keyboards.firstMatch.waitForExistence(timeout: 3) && !field.hasFocus {
+            let prompt = app.searchFields["Search providers"].firstMatch
+            XCTAssertTrue(prompt.wait(for: \.isHittable, toEqual: true, timeout: 20))
+            XCTAssertTrue(prompt.wait(for: \.isEnabled, toEqual: true, timeout: 10))
+            prompt.tap()
+            // The navigation bar replaces the idle search field as it opens.
+            // Its placeholder is no longer a stable selector once we type.
+            let field = app.searchFields.firstMatch
+            let keyboard = app.keyboards.firstMatch
+            if !keyboard.waitForExistence(timeout: 6) && !field.hasFocus {
+                XCTAssertTrue(field.wait(for: \.isHittable, toEqual: true, timeout: 10))
                 field.tap()
+                _ = keyboard.waitForExistence(timeout: 6)
             }
             field.typeText("80")
-            XCTAssertEqual(field.value as? String, "80")
+            let entered = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "80"),
+                                                    object: field)
+            XCTAssertEqual(XCTWaiter.wait(for: [entered], timeout: 10), .completed)
         }
         tap(app.buttons["displayDirectory"])
         searchDirectory()
         let service = app.buttons["provider-service-80"]
-        XCTAssertTrue(service.waitForExistence(timeout: 10))
+        XCTAssertTrue(service.wait(for: \.isHittable, toEqual: true, timeout: 20))
         capture("Search", app)
         tap(service)
+        XCTAssertTrue(app.searchFields.firstMatch.waitForNonExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["currentProvider"].wait(for: \.label, toEqual: "Service 80", timeout: 10))
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
         XCTAssertTrue(app.buttons["settings"].wait(for: \.isHittable, toEqual: true, timeout: 10))
         tap(app.buttons["displayDirectory"])
         tap(app.buttons["cancelDirectory"])
+        XCTAssertTrue(app.searchFields.firstMatch.waitForNonExistence(timeout: 15))
         XCTAssertEqual(app.staticTexts["currentProvider"].label, "Service 80")
         tap(app.buttons["settings"])
         tap(app.buttons["filterDirectory"])
         searchDirectory()
         let filter = app.buttons["filter-service-80"]
+        XCTAssertTrue(filter.wait(for: \.isHittable, toEqual: true, timeout: 20))
         XCTAssertTrue(filter.wait(for: \.isSelected, toEqual: true, timeout: 10))
         tap(filter)
         XCTAssertTrue(filter.wait(for: \.isSelected, toEqual: false, timeout: 10))
