@@ -393,6 +393,14 @@ fn credit_only_account_cannot_leak_a_hidden_count_through_the_ring_summary() {
     assert!(ring.card.quantity.is_none() && ring.card.limits.is_empty());
     assert!(!ring.detail.contains("77"));
     assert!(!ring.details.iter().any(|t| t.contains("Reset balance")));
+    let page = hidden.usage.unwrap();
+    assert!(page.contains(&Action::Command("credits".into())));
+    assert!(
+        page.sections[0]
+            .content
+            .iter()
+            .any(|item| matches!(item, Item::Text(note) if note.contains("Limits are hidden")))
+    );
     app.prefs.show_credits = true;
     let shown = app.render();
     let ring = &shown.rings[0];
@@ -406,9 +414,10 @@ fn credit_only_account_cannot_leak_a_hidden_count_through_the_ring_summary() {
 fn overview_history_requires_authorized_fields_and_explicit_current_consent() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = analysis::open_usage(paths(&dir, Profile::Mac));
+    app.probe = |_| Err(Failure::NeedsAuth);
     press(&mut app, "usage/overview");
     let setup = page(&app);
-    assert!(setup.contains(&Action::SelectProvider("codex".into())));
+    assert!(setup.contains(&Action::Command("overview-history/setup".into())));
     assert!(!setup.contains(&Action::Command("overview-history/on".into())));
     command(&mut app, "overview-history/on");
     assert!(!app.services["codex"].account_consent);
@@ -452,4 +461,5 @@ fn limits_page_names_the_bar_balance_and_provides_the_view_only_shortcut() {
     assert!(app.stop());
 }
 
+mod experience;
 mod interface;

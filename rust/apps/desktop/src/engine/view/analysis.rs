@@ -105,6 +105,9 @@ impl App {
     }
 
     pub(super) fn estimated_cost(&self, value: &coderim_domain::pricing::Estimate) -> String {
+        if self.paths.profile == Profile::Mac && value.subtotal.is_none() {
+            return self.text("단가 미확인", "No pricing").into();
+        }
         let mut amount = value
             .subtotal
             .map(|s| analytics::usd(s.nanos()))
@@ -115,10 +118,14 @@ impl App {
         amount
     }
 
-    pub(super) fn show_cost(&self, r: &mut Rows, report: &Report) {
+    pub(super) fn show_cost(&self, r: &mut Rows, report: &Report, compare: bool) {
         let cost = &report.data.cost;
         r.info(
-            "API 환산액 · 구독 청구액과 다름",
+            if self.paths.profile == Profile::Mac {
+                "API 단가 기준 추정액 · 구독료 제외"
+            } else {
+                "API 환산액 · 구독 청구액과 다름"
+            },
             "Estimated API cost · excludes subscriptions",
             self.estimated_cost(cost),
         );
@@ -151,7 +158,8 @@ impl App {
             }
             r.info("환산에서 제외한 모델", "Models excluded from cost", text);
         }
-        if let Some(before) = report.prior_nanos
+        if compare
+            && let Some(before) = report.prior_nanos
             && let Some(total) = cost.subtotal
         {
             let delta = total.nanos() - before;
@@ -239,7 +247,7 @@ impl App {
         }
         let priced = self.source == Source::Codex && detail.show_cost;
         if priced {
-            self.show_cost(r, report);
+            self.show_cost(r, report, true);
         }
         if self.source == Source::Codex && detail.show_images {
             r.info(

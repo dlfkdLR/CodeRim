@@ -17,6 +17,86 @@ fn two_picker_additions_keep_search_and_detail_selection() {
     assert_eq!(app.prefs.ordered.len(), 2);
     assert!(app.stop());
 }
+
+#[test]
+fn picker_starts_with_device_usage_and_keeps_the_first_service_in_usage() {
+    use coderim_presentation::provider::Status;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = build(paths(&dir, Profile::Mac), Arc::default());
+    app.prefs.mobile_paired = true;
+    app.prefs.save(&app.paths.root).unwrap();
+    for id in ["claude", "codex"] {
+        let choice = app
+            .render()
+            .provider_choices
+            .into_iter()
+            .find(|c| c.id == id)
+            .unwrap();
+        assert_eq!(choice.status, Status::Ready);
+        assert!(choice.detail.contains("Collect device usage only."));
+        assert!(choice.detail.contains("iPhone sharing"));
+        command(&mut app, &format!("picker-add/{id}"));
+        assert!(!app.services[id].busy());
+        pump(&mut app);
+        assert!(app.selected.is_none());
+        assert!(app.prefs.collects(id) && !app.prefs.allows_limits(id));
+        assert!(app.services[id].provider.limits.updated_at.is_none());
+        assert_eq!(app.source, Source::Claude);
+    }
+    app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
+    assert!(
+        page(&app)
+            .providers
+            .iter()
+            .any(|c| c.selected && c.logo.as_deref() == Some("claude"))
+    );
+    press(&mut app, "usage/limits");
+    press(&mut app, "local-limits/claude");
+    assert!(app.prefs.allows_limits("claude"));
+    assert!(!app.prefs.allows_limits("codex"));
+    assert!(app.stop());
+}
+
+#[test]
+fn picker_reconnects_with_the_saved_collection_and_limit_choices() {
+    for (collect, limits, detail) in [
+        (true, true, "Read local usage logs and account limits."),
+        (true, false, "Collect device usage only."),
+        (false, true, "Check account limits only."),
+        (false, false, "Device usage and account limits stay off."),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut app = build(paths(&dir, Profile::Mac), Arc::default());
+        for id in ["codex", "claude"] {
+            app.prefs.disconnect(id).unwrap();
+            if !collect {
+                app.prefs.collection_disabled.push(id.into());
+            }
+            if !limits {
+                app.prefs.limits_disabled.push(id.into());
+            }
+            app.prefs.save(&app.paths.root).unwrap();
+            let choice = app
+                .render()
+                .provider_choices
+                .into_iter()
+                .find(|c| c.id == id)
+                .unwrap();
+            assert_eq!(choice.detail, detail);
+            command(&mut app, &format!("picker-add/{id}"));
+            assert_eq!(app.services[id].busy(), limits);
+            pump(&mut app);
+            assert_eq!(app.prefs.collects(id), collect);
+            assert_eq!(app.prefs.allows_limits(id), limits);
+            assert_eq!(
+                app.services[id].provider.limits.updated_at.is_some(),
+                limits
+            );
+        }
+        assert!(app.stop());
+    }
+}
+
 #[test]
 fn overview_ranges_and_lists_first() {
     use coderim_runtime::analytics::Range;
@@ -98,7 +178,6 @@ fn picker_save_failure_first_failure_and_stale_retry_remain_distinct() {
     };
     assert_eq!(app.render().provider_choices.len(), 70);
     for id in [
-        "claude",
         "copilot",
         "gemini",
         "gemini-cli",
@@ -404,6 +483,17 @@ fn catalog_roles_report_sources_and_oauth_sign_in_availability_are_localized() {
         for d in catalog {
             let id = &d.id;
             app.dispatch(Action::SelectProvider(id.clone())).unwrap();
+            if id == "codex" {
+                // Path selection now lives under the optional Codex CLI group.
+                let open = Action::Command("expand/connection".into());
+                assert!(
+                    app.render()
+                        .rows
+                        .iter()
+                        .any(|r| r.action.as_ref() == Some(&open))
+                );
+                app.dispatch(open).unwrap();
+            }
             let detail = app.render();
             if !d.fields.is_empty() {
                 forms += 1;

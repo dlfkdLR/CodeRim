@@ -2,7 +2,154 @@
 //! Cost values stay in integer nanodollars up to the drawing boundary.
 use super::*;
 
+/// A query can span dates after the last source check, for instance if
+/// collection was turned off last week. Those dates aren't measured zeroes.
+fn unchecked(provider: &Provider, bucket: &analytics::Bucket) -> bool {
+    provider
+        .local_usage
+        .as_ref()
+        .and_then(|l| l.updated_at)
+        .is_none_or(|checked| checked.as_millisecond() < bucket.start_ms)
+}
+
+fn missing_interval(report: &Report, provider: &Provider) -> bool {
+    report.data.usage.total() == 0
+        && report.selection.bucket.as_ref().is_some_and(|key| {
+            report.data.partial
+                || report.stats.unavailable > 0
+                || report
+                    .buckets
+                    .iter()
+                    .any(|b| &b.label == key && unchecked(provider, b))
+        })
+}
+
 impl App {
+    /// Use the same local projection as Today. Analytics may describe a
+    /// different range, a search or a model even after returning to Overview.
+    pub(super) fn recent_week(&self, provider: &Provider, now: Timestamp) -> Option<Block> {
+        use jiff::ToSpan;
+
+        let id = &provider.id;
+        let local = provider.local_usage.as_ref()?;
+        let history = provider.history.as_ref()?;
+        // An incomplete history can still contain measured days. Use the
+        // flags accepted with this exact device projection. A filtered
+        // analytics chart may have a different date range or source.
+        let partial = match (local.state, local.history_complete, history.state) {
+            (State::Ready, Some(true), State::Ready) => [false; 7],
+            (State::Ready | State::Partial, Some(false), State::Ready | State::Partial) => {
+                let coverage = self.services.get(id)?.coverage_at(history.updated_at)?;
+                // A month can start before the 30-day history. Its first
+                // day may be missing without affecting these seven dates.
+                if !coverage.periods[Period::AllTime as usize] {
+                    return None;
+                }
+                coverage.week?
+            }
+            _ => return None,
+        };
+        if !self.prefs.collects(id)
+            || self.prefs.monitors.get(id).is_some_and(|m| m.paused)
+            || self.failed.contains(id)
+            || self.clear_pending(id)
+            || self.missing_sources(id)
+            || local.stale
+            || history.updated_at != local.periods_as_of
+            || history.time_zone_identifier != local.time_zone_identifier
+            || history.time_zone_identifier != self.zone.iana_name().unwrap_or("UTC")
+        {
+            return None;
+        }
+        let days = history.days.last_chunk::<7>()?;
+        let reading = self.local_period(provider, Period::Today, now);
+        match reading {
+            Some(today) if days[6].tokens == today.total() => {}
+            None if days[6].tokens == 0
+                && partial[6]
+                && local.totals.get(&Period::Today)?.total() == 0 => {}
+            _ => return None,
+        }
+        let today = self.zone.to_datetime(now).date();
+        let mut total = 0_i64;
+        let mut points = Vec::with_capacity(7);
+        for (i, day) in days.iter().enumerate() {
+            // Calendar days can contain 23 or 25 hours. Require the local
+            // boundary of each date, never a fixed offset from today.
+            let date = today.checked_sub((6 - i as i64).days()).ok()?;
+            if day.tokens < 0 || day.date != date.to_zoned(self.zone.clone()).ok()?.timestamp() {
+                return None;
+            }
+            total = total.checked_add(day.tokens)?;
+            let full = date.strftime(self.text("%Y년 %-m월 %-d일", "%B %-d, %Y"));
+            let known = day.tokens != 0 || !partial[i];
+            let description = if known {
+                let exact = count(day.tokens, false);
+                let mut label = if self.prefs.ko {
+                    format!("{full} · 이 Mac에서 {exact} 토큰")
+                } else {
+                    format!("{full} · {exact} tokens on this Mac")
+                };
+                if partial[i] {
+                    label.push_str(self.text(" · 일부 기록", " · Partial history"));
+                }
+                label
+            } else {
+                format!(
+                    "{full} · {}",
+                    self.text("확인된 토큰 없음", "No verified tokens")
+                )
+            };
+            points.push(Point {
+                axis: date
+                    .strftime(self.text("%-m월 %-d일", "%b %-d"))
+                    .to_string(),
+                description,
+                values: known.then(|| vec![i128::from(day.tokens)]),
+                partial: partial[i],
+                action: None,
+                selected: false,
+            });
+        }
+        if total == 0
+            || total > history.total_tokens
+            || history
+                .days
+                .iter()
+                .try_fold(0_i64, |sum, d| sum.checked_add(d.tokens))?
+                != history.total_tokens
+        {
+            return None;
+        }
+        let title = self.text("최근 7일", "Last 7 days");
+        let mut subtitle = self
+            .text("이 Mac의 일별 토큰", "Daily tokens on this Mac")
+            .to_owned();
+        if points.iter().any(|p| p.partial && p.values.is_some()) {
+            subtitle.push_str(self.text("   ● 일부 집계", "   ● Partial"));
+        }
+        if points.iter().any(|p| p.values.is_none()) {
+            subtitle.push_str(self.text("   — 미확인", "   — Unknown"));
+        }
+        let mut week = block(title, &subtitle, false);
+        week.content.push(Item::Chart(Chart {
+            title: format!("{title} · {subtitle}"),
+            style: PlotStyle::Stacked,
+            points,
+            series: vec![Series {
+                title: self.text("토큰", "Tokens").into(),
+                count: total,
+                share: None,
+                tint: 0,
+                action: None,
+                selected: false,
+            }],
+            unit: Unit::Tokens,
+            scope: self.chart_scope(("overview", days[0].date)),
+        }));
+        Some(week)
+    }
+
     fn chart_scope(&self, domain: impl std::hash::Hash) -> u64 {
         use std::hash::{DefaultHasher, Hash, Hasher};
         let mut key = DefaultHasher::new();
@@ -150,7 +297,7 @@ impl App {
         parts
     }
 
-    fn axis_label(&self, bucket: &analytics::Bucket) -> String {
+    pub(super) fn axis_label(&self, bucket: &analytics::Bucket) -> String {
         let Ok(stamp) = Timestamp::from_millisecond(bucket.start_ms) else {
             return bucket.label.clone();
         };
@@ -167,7 +314,7 @@ impl App {
 
     fn chart_title(&self, grain: Grain, style: PlotStyle) -> &'static str {
         if style == PlotStyle::Cost {
-            return self.text("API 환산액", "Estimated API cost");
+            return self.api_estimate_label();
         }
         if style == PlotStyle::Lines {
             return self.text("모델별 토큰", "Tokens by model");
@@ -180,7 +327,7 @@ impl App {
         }
     }
 
-    fn usage_chart(&self, report: &Report, style: PlotStyle) -> Chart {
+    fn usage_chart(&self, report: &Report, style: PlotStyle, provider: &Provider) -> Chart {
         let model = style == PlotStyle::Lines || self.usage.current.by_model;
         let priced = style == PlotStyle::Cost;
         let series = if priced {
@@ -196,7 +343,11 @@ impl App {
             .enumerate()
             .map(|(i, b)| {
                 let mut text = format!("{} · {title} · ", b.label);
-                let values = if priced {
+                let partial = b.partial || report.stats.unavailable > 0 || unchecked(provider, b);
+                let values = if partial && b.tokens == 0 {
+                    text += self.text("확인된 토큰 없음", "No verified tokens");
+                    None
+                } else if priced {
                     let value = b.nanos.or((b.tokens == 0).then_some(0));
                     text += &value
                         .map(analytics::usd)
@@ -221,14 +372,14 @@ impl App {
                     }
                     Some(segments.into_iter().map(i128::from).collect())
                 };
-                if b.partial {
+                if partial {
                     text += self.text(" · 일부 기록", " · Partial history");
                 }
                 Point {
                     axis: self.axis_label(b),
                     description: text,
                     values,
-                    partial: b.partial || priced && b.excluded_tokens > 0,
+                    partial: partial || priced && b.excluded_tokens > 0,
                     action: Some(cmd(format!("bucket/{i}"))),
                     selected: report.selection.bucket.as_ref() == Some(&b.label),
                 }
@@ -248,23 +399,27 @@ impl App {
         }
     }
 
-    fn comparison_text(&self, report: &Report) -> String {
+    fn comparison_text(&self, report: &Report, provider: &Provider) -> String {
         let mut pieces = Vec::new();
-        if self.prefs.show_time {
-            pieces.push(self.time(Timestamp::from_millisecond(report.through_ms).ok()));
-        }
-        if let Some(change) = &report.comparison {
-            let mut text = format!(
+        // through_ms is when the database was queried. It can be much newer
+        // than the last source check, especially when collection is off.
+        if self.prefs.show_time
+            && let Some(checked) = provider.local_usage.as_ref().and_then(|l| l.updated_at)
+            && checked.as_millisecond() <= report.through_ms
+        {
+            pieces.push(format!(
                 "{} {}",
-                self.text("직전 동시간 대비", "vs. previous at the same time"),
-                analysis::change(change)
-            );
-            if change.incomplete {
-                text += self.text(
-                    " · 잠정치 (기록 불완전)",
-                    " · provisional (incomplete history)",
-                );
-            }
+                self.text("확인", "Checked"),
+                self.time(Some(checked))
+            ));
+        }
+        if let Some(change) = self.comparable_change(report, provider) {
+            let change_text = analysis::change(change);
+            let text = if self.prefs.ko {
+                format!("직전 같은 시각 대비 {change_text}")
+            } else {
+                format!("{change_text} vs. same time last period")
+            };
             pieces.push(text);
         }
         pieces.join(" · ")
@@ -298,17 +453,19 @@ impl App {
             }
         }
         if parts.is_empty() {
-            card.content.push(Item::Text(
-                self.text("해당 기간에 사용량이 없습니다.", "No usage in this period.")
-                    .into(),
-            ));
+            return;
+        }
+        if parts.len() == 1 {
+            card.card = false;
+            card.subtitle.clear();
+            card.content.push(Item::Legend(parts));
         } else {
             card.content.push(Item::Share(parts));
         }
         page.sections.push(card);
     }
 
-    fn token_filters(&self, card: &mut Block, report: &Report) {
+    fn token_filters(&self, report: &Report) -> Option<Item> {
         let selected = &report.selection;
         let mut labels = Vec::new();
         if let Some(model) = &selected.model {
@@ -323,42 +480,74 @@ impl App {
         if !selected.search.is_empty() {
             labels.push(format!("“{}”", selected.search));
         }
-        if !labels.is_empty() || selected.project.is_some() || selected.session.is_some() {
-            card.content.push(Item::Row(Row {
-                title: self.text("필터 지우기", "Reset filters").into(),
-                detail: labels.join(" · "),
-                action: Some(cmd("reset-filter")),
-            }));
-        }
+        (!labels.is_empty() || selected.project.is_some() || selected.session.is_some()).then(
+            || {
+                Item::Row(Row {
+                    title: self.text("필터 지우기", "Reset filters").into(),
+                    detail: labels.join(" · "),
+                    action: Some(cmd("reset-filter")),
+                })
+            },
+        )
     }
 
-    fn chart_contents(&self, card: &mut Block, report: &Report, detail: bool) {
-        self.token_filters(card, report);
+    fn interval_row(&self, report: &Report, provider: &Provider) -> Option<Item> {
+        let key = report.selection.bucket.as_ref()?;
+        let amount = if missing_interval(report, provider) {
+            self.text("확인된 토큰 없음", "No verified tokens").into()
+        } else {
+            let mut amount = format!(
+                "{} {}",
+                count(report.data.usage.total(), false),
+                self.text("토큰", "tokens")
+            );
+            if report.data.partial || report.stats.unavailable > 0 {
+                amount.push_str(self.text(" · 일부 기록", " · partial history"));
+            }
+            amount
+        };
+        Some(Item::Row(Row {
+            title: format!("{key} · {amount}"),
+            detail: self.text("구간 선택 해제", "Clear interval").into(),
+            action: Some(cmd("usage/clear-date")),
+        }))
+    }
+
+    fn chart_contents(
+        &self,
+        card: &mut Block,
+        report: &Report,
+        detail: bool,
+        provider: &Provider,
+        interval: Option<Item>,
+    ) {
         let mut metric =
             self.usage_metric(self.text("토큰", "Tokens"), Some(report.chart_tokens), None);
         if detail {
             metric.compact = false;
         }
-        if !detail {
-            metric.note = self.comparison_text(report);
-        }
         card.content.push(Item::Metric(metric));
-        let chart = self.usage_chart(report, PlotStyle::Stacked);
+        let chart = self.usage_chart(report, PlotStyle::Stacked, provider);
         let legend = chart.series.clone();
         card.content.push(Item::Chart(chart));
         if detail && self.source == Source::Codex && self.prefs.show_cost {
             card.content.push(field(
-                self.text("API 환산액", "Estimated API cost"),
+                self.api_estimate_label(),
                 self.estimated_cost(&report.chart_cost),
             ));
-            card.content
-                .push(Item::Chart(self.usage_chart(report, PlotStyle::Cost)));
+            if report.chart_cost.subtotal.is_some() {
+                card.content.push(Item::Chart(self.usage_chart(
+                    report,
+                    PlotStyle::Cost,
+                    provider,
+                )));
+            }
             if report.chart_cost.excluded_tokens > 0 {
                 let mut note = format!(
                     "{} · {} {}",
                     self.text(
-                        "빈 구간은 단가 미확인입니다. 전체 기간에서 제외",
-                        "Gaps indicate missing prices. Excluded across the full chart"
+                        "단가 미확인으로 추정액에서 제외",
+                        "Excluded from the estimate due to missing prices"
                     ),
                     count(report.chart_cost.excluded_tokens, false),
                     self.text("토큰", "tokens")
@@ -377,30 +566,20 @@ impl App {
                 card.content.push(Item::Warning(note));
             }
         }
-        if let Some(key) = &report.selection.bucket {
-            let amount = count(report.data.usage.total(), false);
-            card.content.push(Item::Row(Row {
-                title: format!("{key} · {amount} {}", self.text("토큰", "tokens")),
-                detail: self.text("선택 해제", "Clear selection").into(),
-                action: Some(cmd("usage/clear-date")),
-            }));
+        card.content.extend(interval);
+        let comparison = self.comparison_text(report, provider);
+        if !comparison.is_empty() {
+            card.content.push(Item::Text(comparison));
         }
-        if detail {
-            let comparison = self.comparison_text(report);
-            if !comparison.is_empty() {
-                card.content.push(Item::Text(comparison));
-            }
-        }
-        let show_models_first = detail && report.groups(Dimension::Model).len() <= 5;
-        if show_models_first {
-            self.model_table(card, report);
-        }
-        if report.selection.bucket.is_none() {
-            card.content.push(Item::Text(
-                self.text("전체 토큰 중 비중", "Share of tokens").into(),
+        if report.data.usage.total() > 0 {
+            card.content.push(Item::Legend(legend));
+        } else if self.source == Source::Codex && self.prefs.show_images && report.data.images > 0 {
+            // Images can have a timestamp before the first token event.
+            card.content.push(field(
+                self.text("선택 구간의 세션 이미지", "Session images in selection"),
+                count(report.data.images, false),
             ));
         }
-        card.content.push(Item::Legend(legend));
         if self.prefs.cached && report.data.usage.input > 0 {
             let hit = report.data.usage.cached as f64 * 100. / report.data.usage.input as f64;
             card.content.push(Item::Text(format!(
@@ -408,30 +587,12 @@ impl App {
                 self.text("입력 중 캐시 비율", "Cache hit rate within input")
             )));
         }
-        if report.chart_partial {
-            card.content.push(Item::Warning(
-                self.text(
-                    "차트 기간의 기록이 일부 누락됐습니다.",
-                    "Some usage in the chart range could not be read.",
-                )
-                .into(),
-            ));
-        }
-        if report.data.partial && report.selection.bucket.is_some() {
-            card.content.push(Item::Warning(
-                self.text(
-                    "선택한 구간은 일부 기록만 포함합니다.",
-                    "The selected interval has incomplete records.",
-                )
-                .into(),
-            ));
-        }
-        if !show_models_first && (report.selection.bucket.is_some() || detail) {
-            self.model_table(card, report);
+        if report.selection.bucket.is_some() || detail {
+            self.model_table(card, report, provider);
         }
     }
 
-    fn detail_breakdown(&self, page: &mut UsagePage, report: &Report) {
+    fn detail_breakdown(&self, page: &mut UsagePage, report: &Report, provider: &Provider) {
         let n = report.data.usage;
         let mut panel = block(
             self.text("선택한 기록", "Selection"),
@@ -481,7 +642,11 @@ impl App {
                 list: vec![],
                 form: Default::default(),
             };
-            self.show_cost(&mut rows, report);
+            self.show_cost(
+                &mut rows,
+                report,
+                self.comparable_change(report, provider).is_some(),
+            );
             panel.content.extend(rows.list.into_iter().map(Item::Row));
         }
         page.sections.push(panel);
@@ -497,6 +662,9 @@ impl App {
                 ("skills", "스킬", "Skills", &snapshot.skills),
                 ("messages", "메시지", "Messages", &snapshot.messages),
             ] {
+                if graph.all.total == 0 {
+                    continue;
+                }
                 let title = self.text(ko, en);
                 let unit = if key == "messages" {
                     self.text("메시지", "messages")
@@ -518,17 +686,6 @@ impl App {
                     },
                     true,
                 );
-                if graph.all.total == 0 {
-                    panel.content.push(Item::Text(
-                        self.text(
-                            "이 기간에 기록된 활동이 없습니다.",
-                            "No activity recorded in this period.",
-                        )
-                        .into(),
-                    ));
-                    page.sections.push(panel);
-                    continue;
-                }
                 let (picked_day, picked_series) = self
                     .usage
                     .current
@@ -562,14 +719,18 @@ impl App {
                     })
                     .collect::<Vec<_>>();
                 let mut total = self.usage_metric(
-                    title,
+                    unit,
                     Some(amount(selected.map_or(&graph.all, |i| &graph.series[i]))),
                     None,
                 );
-                total.note = day.map_or_else(
-                    || unit.to_owned(),
-                    |i| format!("{} · {unit}", snapshot.days[i]),
-                );
+                total.note = [
+                    day.map(|i| snapshot.days[i].to_string()),
+                    selected.map(|i| series[i].title.clone()),
+                ]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join(" · ");
                 panel.content.push(Item::Metric(total));
                 let points = snapshot
                     .days
@@ -615,46 +776,29 @@ impl App {
                 panel.content.push(Item::Legend(series));
                 page.sections.push(panel);
             }
-        } else {
+        } else if self.selection.model.is_some()
+            || self.selection.bucket.is_some()
+            || self.selection.project.is_some()
+            || self.selection.session.is_some()
+            || !self.selection.search.is_empty()
+        {
             let mut panel = block(
                 self.text("메시지 · 도구 · 스킬", "Messages, tools and skills"),
                 self.text("현재 프로필", "Current profile"),
                 false,
             );
-            if self.selection.model.is_some()
-                || self.selection.bucket.is_some()
-                || self.selection.project.is_some()
-                || self.selection.session.is_some()
-                || !self.selection.search.is_empty()
-            {
-                let mut rows = Rows {
-                    ko: self.prefs.ko,
-                    list: vec![],
-                    form: Default::default(),
-                };
-                self.conversation_rows(&mut rows);
-                panel.content.extend(rows.list.into_iter().map(Item::Row));
-                panel.content.push(Item::Links(vec![link(
-                    self.text("필터 지우기", "Reset filters"),
-                    cmd("reset-filter"),
-                    "xmark.circle",
-                )]));
-            } else {
-                panel.content.push(Item::Text(
-                    if self.conversation_scope().is_none() {
-                        self.text(
-                            "기기 기록 수집을 다시 시작하면 활동 내역을 볼 수 있습니다.",
-                            "Resume local collection to view activity.",
-                        )
-                    } else {
-                        self.text(
-                            "확인된 프로필 활동을 표시할 수 없습니다.",
-                            "No verified activity is available for this profile.",
-                        )
-                    }
-                    .into(),
-                ));
-            }
+            let mut rows = Rows {
+                ko: self.prefs.ko,
+                list: vec![],
+                form: Default::default(),
+            };
+            self.conversation_rows(&mut rows);
+            panel.content.extend(rows.list.into_iter().map(Item::Row));
+            panel.content.push(Item::Links(vec![link(
+                self.text("필터 지우기", "Reset filters"),
+                cmd("reset-filter"),
+                "xmark.circle",
+            )]));
             page.sections.push(panel);
         }
     }
@@ -664,10 +808,11 @@ impl App {
         page: &mut UsagePage,
         provider: &Provider,
         detail: Option<Detail>,
+        now: Timestamp,
     ) {
         let mut card = block(
-            self.text("전체 사용량", "Total usage"),
-            self.text("이 Mac의 토큰 활동", "Token activity on this Mac"),
+            self.text("기간 합계", "Period total"),
+            self.report_scope(),
             true,
         );
         card.controls = self.range_controls(detail.is_some());
@@ -680,88 +825,144 @@ impl App {
             let searching_sessions = !self.search.is_empty()
                 && self.usage_search_scope() == coderim_presentation::usage::SearchScope::Sessions
                 && self.prefs.show_sessions;
-            if list || searching_sessions {
-                let mut controls = Block::default();
-                controls.controls.push(card.controls.remove(0));
-                self.token_filters(&mut controls, report);
-                page.sections.push(controls);
-                if detail == Some(Detail::Projects) {
-                    self.project_table(page, report, true);
-                } else {
-                    self.session_table(page, report, detail);
-                    self.older_chats(page);
-                }
-                if list {
-                    let expanded = self.usage.current.show_analysis;
-                    page.sections.push(Block {
-                        content: vec![Item::Links(vec![link(
-                            if expanded {
-                                self.text("분석 접기", "Hide analysis")
-                            } else {
-                                self.text("분석 펼치기", "Show analysis")
-                            },
-                            cmd("usage/show-analysis"),
-                            if expanded { "chevron.up" } else { "chart.bar" },
-                        )])],
-                        ..Default::default()
-                    });
-                    if !expanded {
-                        return;
-                    }
-                }
+            let empty = report.chart_tokens == 0;
+            let notice = self.chart_notice(report);
+            self.local_guidance(
+                &mut card,
+                provider,
+                empty
+                    && report.stats.events == 0
+                    && !list
+                    && !searching_sessions
+                    && notice.is_none(),
+            );
+            // Keep the reason with the totals, including a collapsed list.
+            card.content.extend(notice);
+            // The selected interval still filters a collapsed list. Keep the
+            // date and its clear action next to the first affected result.
+            let mut interval = self.interval_row(report, provider);
+            if list || searching_sessions || empty {
+                card.content.extend(interval.take());
             }
-            if report.chart_tokens == 0 {
-                self.token_filters(&mut card, report);
+            if list || searching_sessions {
+                let projects = detail == Some(Detail::Projects);
+                let mut panel = if projects {
+                    self.project_table(report, true)
+                } else {
+                    self.session_table(page, report, detail)
+                };
+                panel.controls.push(card.controls.remove(0));
+                if let Some(filters) = self.token_filters(report) {
+                    panel.content.insert(0, filters);
+                }
+                // Keep stale and disabled notices above the first result,
+                // including when the chart disclosure stays closed.
+                panel.content.splice(..0, card.content.drain(..));
+                let expanded = self.usage.current.show_analysis;
+                if list {
+                    panel.content.push(Item::Disclosure(Choice::command(
+                        self.text("사용량 분석", "Usage analytics"),
+                        "usage/show-analysis",
+                        expanded,
+                    )));
+                }
+                page.sections.push(panel);
+                if list && !expanded {
+                    if !projects {
+                        self.older_chats(page);
+                    }
+                    return;
+                }
+            } else {
+                card.content.extend(self.token_filters(report));
+            }
+            if empty {
+                // Keep the date filter available to recover from an empty
+                // range. Grouping and interval menus only affect a chart.
+                card.controls
+                    .truncate(usize::from(!list && !searching_sessions));
+            }
+            if empty && report.stats.events > 0 && !report.chart_partial {
                 card.content.push(Item::Text(
-                    if report.stats.events > 0 && !report.selection.search.is_empty() {
+                    if report.stats.unavailable > 0
+                        || report
+                            .buckets
+                            .first()
+                            .is_some_and(|b| unchecked(provider, b))
+                    {
+                        self.text(
+                            "이 기간에 확인된 토큰 기록이 없습니다.",
+                            "No verified token records for this period.",
+                        )
+                    } else if !report.selection.search.is_empty() {
                         self.text(
                             "일치하는 사용량이 없습니다. 검색어를 지우거나 기간을 변경하세요.",
                             "No matching usage. Clear the search or change the date range.",
                         )
-                    } else if report.stats.events == 0 {
+                    } else if report.selection.range == Range::All {
                         self.text(
-                            "아직 기기 기록이 없습니다. 세션을 시작하고 새로고침하세요.",
-                            "No device history yet. Start a session and refresh.",
+                            "선택한 조건에 맞는 토큰 기록이 없습니다.",
+                            "No recorded tokens match this selection.",
                         )
                     } else {
-                        self.text("해당 기간에 사용량이 없습니다.", "No usage in this period.")
+                        self.text(
+                            "이 기간에 기록된 토큰이 없습니다. 다른 기간을 선택하세요.",
+                            "No tokens recorded for this period. Try another date range.",
+                        )
                     }
                     .into(),
                 ));
-                if report.chart_partial {
-                    card.content.push(Item::Warning(
-                        self.text(
-                            "일부 기록은 읽을 수 없습니다.",
-                            "Some usage could not be read.",
-                        )
-                        .into(),
-                    ));
-                }
-            } else {
-                self.chart_contents(&mut card, report, detail.is_some());
-            }
-            if provider
-                .local_usage
-                .as_ref()
-                .is_some_and(|l| l.stale || l.state == State::Stale)
-            {
-                card.content.push(Item::Warning(
+            } else if empty && list && report.stats.events == 0 {
+                card.content.push(Item::Text(
                     self.text(
-                        "마지막으로 확인한 사용량입니다.",
-                        "Showing the last available usage.",
+                        "기기에 토큰이 기록되면 사용량 차트가 표시됩니다.",
+                        "Usage charts appear once tokens are recorded on this Mac.",
                     )
                     .into(),
                 ));
+            } else if !empty {
+                self.chart_contents(&mut card, report, detail.is_some(), provider, interval);
             }
-            page.sections.push(card);
+            if !card.content.is_empty() || !card.controls.is_empty() {
+                page.sections.push(card);
+            }
+            // Keep the revealed chart immediately below its disclosure.
+            // A long set of index-only chats can otherwise separate them.
+            if detail == Some(Detail::Sessions) || searching_sessions {
+                self.older_chats(page);
+            }
+            if empty {
+                if self.prefs.show_sessions && !list && !searching_sessions {
+                    self.older_chats(page);
+                }
+                if detail.is_none() && report.stats.events > 0 && self.search.is_empty() {
+                    self.calendar_table(page, provider, now);
+                }
+                // Activity can exist before a session writes its first token
+                // event. Preserve those observations even on an empty chart.
+                if (detail.is_none() || detail == Some(Detail::Session))
+                    && self.has_conversation_activity()
+                {
+                    self.activity_cards(page);
+                }
+                return;
+            }
+            if report.selection.bucket.is_some() && report.data.usage.total() == 0 {
+                // The chart still shows the selected interval and the full
+                // range. Period-wide model counts would mislabel an idle day.
+                if detail.is_none() {
+                    self.calendar_table(page, provider, now);
+                }
+                return;
+            }
             if detail.is_some() || report.selection.bucket.is_some() {
-                self.detail_breakdown(page, report);
+                self.detail_breakdown(page, report, provider);
             }
             if detail.is_none() && self.prefs.show_agents {
                 self.role_chart(page, report);
             }
             if self.prefs.show_sessions && !list && !searching_sessions {
-                self.session_table(page, report, detail);
+                page.sections.push(self.session_table(page, report, detail));
                 self.older_chats(page);
             }
             if self.prefs.show_projects
@@ -771,13 +972,13 @@ impl App {
                     Some(Detail::Session | Detail::Sessions | Detail::Project)
                 )
             {
-                self.project_table(page, report, detail == Some(Detail::Projects));
+                page.sections.push(self.project_table(report, false));
             }
             if detail.is_none() || detail == Some(Detail::Session) {
                 self.activity_cards(page);
             }
             if detail.is_none() {
-                self.calendar_table(page, provider);
+                self.calendar_table(page, provider, now);
                 let mut panel = block(
                     self.text("모델 활동", "Model activity"),
                     self.text("이 Mac의 모델별 토큰 추이", "Tokens by model on this Mac"),
@@ -788,30 +989,16 @@ impl App {
                     Some(report.model_order.len() as i64),
                     None,
                 )));
-                if report.chart_tokens > 0 {
-                    let graph = self.usage_chart(report, PlotStyle::Lines);
-                    let series = graph.series.clone();
-                    panel.content.push(Item::Chart(graph));
-                    panel.content.push(Item::Legend(series));
-                    self.model_table(&mut panel, report);
-                }
+                let graph = self.usage_chart(report, PlotStyle::Lines, provider);
+                let series = graph.series.clone();
+                panel.content.push(Item::Chart(graph));
+                panel.content.push(Item::Legend(series));
+                self.model_table(&mut panel, report, provider);
                 page.sections.push(panel);
             }
         } else {
-            let message = if page.busy || page.refreshing {
-                self.text("사용량 읽는 중…", "Reading usage…")
-            } else if unavailable {
-                self.text(
-                    "원본 기록 접근 권한을 확인하고 다시 시도하세요.",
-                    "Check access to the source files and retry.",
-                )
-            } else {
-                self.text(
-                    "사용량을 확인할 수 없습니다. 연결을 확인하고 새로고침하세요.",
-                    "Usage unavailable. Check the connection and refresh.",
-                )
-            };
-            card.content.push(Item::Text(message.into()));
+            card.controls.truncate(1);
+            self.local_guidance(&mut card, provider, true);
             page.sections.push(card);
             if self.prefs.show_sessions {
                 self.older_chats(page);

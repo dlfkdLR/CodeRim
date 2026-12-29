@@ -1,6 +1,6 @@
 use super::*;
 use crate::native::brand;
-use objc2_app_kit::NSControl;
+use objc2_app_kit::{NSControl, NSLineBreakMode};
 
 pub(super) const REFRESH_TAG: isize = -999;
 
@@ -52,25 +52,12 @@ impl Canvas<'_> {
     }
 
     pub(super) fn header(&mut self, page: &UsagePage) {
-        let mut x = self.x;
-        if page.detail.is_some() {
-            let action = DesktopAction::Command("usage/back".into());
-            let back = Button::new(
-                self.p.mtm,
-                "",
-                rect(x, self.p.y, 34., 34.),
-                Click::Send(action),
-                false,
-            );
-            back.icon("chevron.backward", localized(self.p.ko, "뒤로", "Back"));
-            back.setBordered(false);
-            self.p.view.addSubview(&back);
-            x += 38.;
-        }
         if page.providers.is_empty() {
             return;
         }
-        let (y, width) = (self.p.y, self.width - (x - self.x));
+        // Back belongs to the window toolbar. Keep the provider stationary
+        // when opening a detail or restoring its parent.
+        let (x, y, width) = (self.x, self.p.y, self.width);
         let provider = self.popup(&page.providers, true);
         let preferred = if !self.p.ko
             && self.p.scale <= 1.
@@ -86,6 +73,7 @@ impl Canvas<'_> {
         let popup_w = preferred.min((width - 88.).max(95.));
         let height = provider.frame().size.height.max(34.);
         provider.setFrame(rect(x, y, popup_w, height));
+        self.p.y += height;
         self.bind(
             &provider,
             localized(self.p.ko, "사용량 제공업체", "Usage provider"),
@@ -108,6 +96,12 @@ impl Canvas<'_> {
             );
             let caption = if page.refreshing {
                 localized(self.p.ko, "새로고침 중", "Refreshing")
+            } else if !page.can_refresh {
+                localized(
+                    self.p.ko,
+                    "서비스 설정에서 기록 수집 또는 한도 조회를 켜면 새로고침할 수 있습니다.",
+                    "To refresh, enable usage collection or account checks in provider settings.",
+                )
             } else {
                 localized(
                     self.p.ko,
@@ -123,8 +117,12 @@ impl Canvas<'_> {
         }
         if let Some(choice) = &page.account {
             let space = (right - x - popup_w - 8.).max(30.);
-            let title = localized(self.p.ko, "전환", "Switch");
-            let caption = format!("{} · {title}", choice.title);
+            let title = localized(self.p.ko, "계정", "Accounts");
+            let caption = format!(
+                "{} · {}",
+                localized(self.p.ko, "계정 관리", "Manage accounts"),
+                choice.title,
+            );
             let button = Button::new(
                 self.p.mtm,
                 title,
@@ -135,9 +133,7 @@ impl Canvas<'_> {
             button.setBordered(false);
             let font = NSFont::systemFontOfSize((13. * self.p.scale).min(17.));
             button.setFont(Some(&font));
-            button.icon("arrow.left.arrow.right", &caption);
-            button.setToolTip(Some(&NSString::from_str(&caption)));
-            button.setAccessibilityHelp(Some(&NSString::from_str(&choice.title)));
+            button.icon("person.crop.circle", &caption);
             button.setImagePosition(NSCellImagePosition::ImageLeading);
             button.sizeToFit();
             let w = if button.frame().size.width + 8. <= space {
@@ -153,6 +149,9 @@ impl Canvas<'_> {
                 &NSColor::secondaryLabelColor(),
             );
             account.sizeToFit();
+            account.setToolTip(Some(&NSString::from_str(&choice.title)));
+            // The Accounts button already announces this full name.
+            account.setAccessibilityElement(false);
             let size = account.frame().size;
             if size.width + w + 10. <= space {
                 account.setFrame(rect(
@@ -161,12 +160,46 @@ impl Canvas<'_> {
                     size.width,
                     size.height,
                 ));
-                self.p.view.addSubview(&account);
+            } else {
+                // Keep both ends of an address visible, even if a long
+                // workspace or plan follows it. The full label remains
+                // available via either tooltip or the Accounts button.
+                let top = self.p.y + 3.;
+                let mut primary = width;
+                if size.width > width
+                    && let Some((identity, context)) = choice.title.split_once(" · ")
+                {
+                    account.setStringValue(&NSString::from_str(identity));
+                    account.sizeToFit();
+                    let suffix = label(
+                        self.p.mtm,
+                        &format!("· {context}"),
+                        &font,
+                        &NSColor::secondaryLabelColor(),
+                    );
+                    suffix.sizeToFit();
+                    let room = (width - 4.).max(1.);
+                    primary = account
+                        .frame()
+                        .size
+                        .width
+                        .min(room - suffix.frame().size.width.min(room * 0.4));
+                    suffix.setLineBreakMode(NSLineBreakMode::ByTruncatingMiddle);
+                    suffix.setFrame(rect(x + primary + 4., top, room - primary, size.height));
+                    suffix.setToolTip(Some(&NSString::from_str(&choice.title)));
+                    suffix.setAccessibilityElement(false);
+                    self.p.view.addSubview(&suffix);
+                }
+                account.setLineBreakMode(NSLineBreakMode::ByTruncatingMiddle);
+                account.setFrame(rect(x, top, primary, size.height));
+                self.p.y = top + size.height;
             }
+            self.p.view.addSubview(&account);
             button.setFrame(rect(right - w, y, w, height));
             self.p.view.addSubview(&button);
         }
-        self.p.y += height + 10.;
+        let narrow = width < 430.;
+        self.p.y += if narrow { 5. } else { 7. };
         if page.detail.is_some() {
             self.line();
             self.p.y += 10.;
@@ -177,26 +210,36 @@ impl Canvas<'_> {
         let step = width / n as f64;
         let mut tab_widths = vec![];
         let mut labels = vec![];
-        let mut h = 36_f64;
+        let mut h: f64 = if narrow { 32. } else { 36. };
         let mut total = 0.;
         for tab in &page.tabs {
-            let font = NSFont::systemFontOfSize_weight(self.p.scale * 13., 0.3);
-            let field = label(self.p.mtm, &tab.title, &font, &NSColor::labelColor());
-            field.sizeToFit();
-            let w = field.frame().size.width.ceil() + 24.;
+            let w = label_width(self.p.mtm, &tab.title, self.p.scale * 13., 0.3) + 24.;
             tab_widths.push(w);
             total += w;
         }
         let mut left = x;
         for (tab, w) in page.tabs.iter().zip(tab_widths) {
-            let w = if total > width { step } else { w };
+            let compact = total > width;
+            let w = if compact { step } else { w };
+            // Match the Go menu at large text sizes. The key belongs to the
+            // destination, not its index (Analytics can be unavailable).
+            let (brief, shortcut) = match &tab.action {
+                DesktopAction::Command(id) if id == "usage/overview" => (tab.title.as_str(), "⌘1"),
+                DesktopAction::Command(id) if id == "usage/analytics" => {
+                    (localized(self.p.ko, "분석", "Analytics"), "⌘2")
+                }
+                DesktopAction::Command(id) if id == "usage/limits" => {
+                    (localized(self.p.ko, "한도", "Limits"), "⌘3")
+                }
+                _ => (tab.title.as_str(), ""),
+            };
             let tint = if tab.selected {
                 NSColor::labelColor()
             } else {
                 NSColor::secondaryLabelColor()
             };
             let field = self.p.wrapped(
-                &tab.title,
+                if compact { brief } else { &tab.title },
                 13.,
                 if tab.selected { 0.30 } else { 0. },
                 &tint,
@@ -204,13 +247,13 @@ impl Canvas<'_> {
             );
             field.setAlignment(NSTextAlignment::Center);
             field.setAccessibilityElement(false);
-            h = h.max(field.frame().size.height + 16.);
-            labels.push((tab, left, w, field));
+            h = h.max(field.frame().size.height + 12.);
+            labels.push((tab, left, w, field, shortcut));
             left += w;
         }
         self.p.y = start + h;
         self.line();
-        for (tab, left, w, field) in labels {
+        for (tab, left, w, field, shortcut) in labels {
             field.setFrameOrigin(NSPoint::new(
                 left + 4.,
                 start + (h - field.frame().size.height) * 0.5,
@@ -222,29 +265,35 @@ impl Canvas<'_> {
                     1.,
                 );
             }
-            self.overlay(
+            let button = self.overlay(
                 &tab.action,
                 &tab.title,
                 rect(left, start, w, h),
                 tab.selected,
             );
+            if !shortcut.is_empty() {
+                let caption = format!("{}  {shortcut}", tab.title);
+                button.setToolTip(Some(&NSString::from_str(&caption)));
+            }
         }
-        self.p.y += 20.;
+        self.p.y += if narrow { 12. } else { 16. };
     }
 
-    fn picker(&self, options: &Picker) -> Retained<NSControl> {
+    fn picker(&self, options: &Picker, available: f64) -> Retained<NSControl> {
         if !options.popup && self.p.scale < 1.35 {
             let segmented = NSSegmentedControl::new(self.p.mtm);
             segmented.setSegmentCount(options.choices.len() as isize);
             segmented.setFont(Some(&NSFont::systemFontOfSize(12. * self.p.scale)));
             for (i, item) in options.choices.iter().enumerate() {
                 segmented.setLabel_forSegment(&NSString::from_str(&item.title), i as isize);
+                let hint = format!("{} · {}", options.title, item.title);
+                segmented.setToolTip_forSegment(Some(&NSString::from_str(&hint)), i as isize);
                 if item.selected {
                     segmented.setSelectedSegment(i as isize);
                 }
             }
             segmented.sizeToFit();
-            if segmented.frame().size.width + 10. <= self.width {
+            if segmented.frame().size.width + 6. <= available {
                 return segmented.into_super();
             }
         }
@@ -255,14 +304,16 @@ impl Canvas<'_> {
 
     /// Return room for the heading alongside the controls. On narrow pages
     /// keep the heading and each wrapped set of pickers on separate lines.
-    pub(super) fn controls(&mut self, options: &[Picker]) -> Option<f64> {
+    pub(super) fn controls(&mut self, options: &[Picker], has_heading: bool) -> Option<f64> {
         if options.is_empty() {
             return Some(self.width);
         }
         let mut editors = vec![];
         let mut total = 0.;
-        for picker in options {
-            let control = self.picker(picker);
+        // Reserve the menus first. A shorter date popup can keep all the
+        // filters on one line without losing any ranges or changing tab order.
+        for picker in options.iter().rev() {
+            let control = self.picker(picker, self.width - total);
             let size = control.frame().size;
             let w = (size.width + 6.).min(self.width).max(65.);
             let h = size.height.max(24.);
@@ -270,10 +321,10 @@ impl Canvas<'_> {
             editors.push((picker, control, w, h));
         }
         let room = self.width - total;
-        let inline = room > 165. * self.p.scale;
+        let inline = has_heading && room > 165. * self.p.scale;
         let mut offset = if inline { room + 6. } else { 0. };
         let mut bottom = self.p.y;
-        for (picker, control, w, h) in editors {
+        for (picker, control, w, h) in editors.into_iter().rev() {
             if offset + w > self.width + 1. {
                 offset = 0.;
                 self.p.y = bottom + 5.;
@@ -283,7 +334,7 @@ impl Canvas<'_> {
             bottom = bottom.max(self.p.y + h);
             offset += w + 6.;
         }
-        self.p.y = bottom + if inline { 0. } else { 12. };
+        self.p.y = bottom + if !inline && has_heading { 9. } else { 0. };
         inline.then_some(room - 8.)
     }
 
@@ -321,26 +372,72 @@ impl Canvas<'_> {
         self.p.y += h;
     }
 
+    pub(super) fn disclosure(&mut self, choice: &Choice) {
+        let field = self.p.wrapped(
+            &choice.title,
+            13.,
+            0.2,
+            &NSColor::labelColor(),
+            rect(self.x + 19., self.p.y, self.width - 19., 18. * self.p.scale),
+        );
+        field.setAccessibilityElement(false);
+        let h = (field.frame().size.height + 8.).max(28.);
+        field.setFrameOrigin(NSPoint::new(
+            self.x + 19.,
+            self.p.y + (h - field.frame().size.height) * 0.5,
+        ));
+        self.symbol(
+            if choice.selected {
+                "chevron.down"
+            } else {
+                "chevron.right"
+            },
+            rect(self.x, self.p.y + h * 0.5 - 8., 14., 16.),
+            &NSColor::secondaryLabelColor(),
+        );
+        self.disclosure_button(
+            &choice.action,
+            &choice.title,
+            rect(self.x, self.p.y, self.width, h),
+            choice.selected,
+        );
+        self.p.y += h;
+    }
+
+    pub(super) fn disclosure_button(
+        &self,
+        action: &DesktopAction,
+        label: &str,
+        frame: NSRect,
+        expanded: bool,
+    ) {
+        let button = self.overlay(action, label, frame, false);
+        button.disclosure(expanded);
+    }
+
     pub(super) fn links(&mut self, items: &[Choice]) {
         if items.is_empty() {
             return;
         }
-        let columns = if self.width / (items.len() as f64) < 145. * self.p.scale {
-            1
-        } else {
-            items.len()
-        };
-        let step = (self.width + 10.) / columns as f64;
+        let gap = 8.;
+        let available = (self.width + gap) / items.len() as f64 - gap;
+        let fit = items.iter().all(|item| {
+            let title = label_width(self.p.mtm, &item.title, 13. * self.p.scale, 0.2);
+            let padding = if item.symbol.is_some() { 50. } else { 31. };
+            title + padding <= available
+        });
+        let columns = if fit { items.len() } else { 1 };
+        let step = (self.width + gap) / columns as f64;
         for (i, row) in items.chunks(columns).enumerate() {
             if i > 0 {
                 self.p.y += 8.;
             }
             let mut cells = vec![];
-            let mut h = 38_f64;
+            let mut h = 34_f64;
             for (i, item) in row.iter().enumerate() {
                 let left = self.x + i as f64 * step;
                 let box_view = self.backdrop(8., 0.045);
-                let pad = if item.symbol.is_some() { 34. } else { 12. };
+                let pad = if item.symbol.is_some() { 29. } else { 10. };
                 let label = self.p.wrapped(
                     &item.title,
                     13.,
@@ -349,16 +446,16 @@ impl Canvas<'_> {
                     rect(
                         left + pad,
                         self.p.y,
-                        step - 10. - pad - 25.,
+                        step - gap - pad - 21.,
                         18. * self.p.scale,
                     ),
                 );
                 label.setAccessibilityElement(false);
-                h = h.max(label.frame().size.height + 16.);
+                h = h.max(label.frame().size.height + 14.);
                 cells.push((item, left, box_view, label));
             }
             for (item, left, box_view, label) in cells {
-                let frame = rect(left, self.p.y, step - 10., h);
+                let frame = rect(left, self.p.y, step - gap, h);
                 box_view.setFrame(frame);
                 label.setFrameOrigin(NSPoint::new(
                     label.frame().origin.x,
@@ -368,13 +465,13 @@ impl Canvas<'_> {
                 if let Some(icon) = &item.symbol {
                     self.symbol(
                         icon,
-                        rect(left + 10., y, 16., 16.),
+                        rect(left + 8., y, 16., 16.),
                         &NSColor::controlAccentColor(),
                     );
                 }
                 self.symbol(
                     "chevron.right",
-                    rect(left + step - 32., y, 14., 16.),
+                    rect(left + step - gap - 19., y, 14., 16.),
                     &NSColor::tertiaryLabelColor(),
                 );
                 self.overlay(&item.action, &item.title, frame, item.selected);

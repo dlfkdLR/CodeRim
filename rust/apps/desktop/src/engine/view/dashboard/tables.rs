@@ -98,7 +98,14 @@ impl App {
         }
     }
 
-    fn rank(&self, report: &Report, group: &Group, dimension: Dimension, i: usize) -> Rank {
+    fn rank(
+        &self,
+        report: &Report,
+        group: &Group,
+        dimension: Dimension,
+        i: usize,
+        change: Option<&analytics::Comparison>,
+    ) -> Rank {
         let key = match dimension {
             Dimension::Model => "model",
             Dimension::Project => "project",
@@ -113,7 +120,15 @@ impl App {
         }
         if dimension == Dimension::Session {
             if self.prefs.show_time {
-                pieces.push(self.time(Timestamp::from_millisecond(group.latest_ms).ok()));
+                let stamp = Timestamp::from_millisecond(group.latest_ms).ok();
+                // The fallback session title already includes the local date.
+                let dated =
+                    group.key != "unknown" && (group.label == group.key || group.label.is_empty());
+                pieces.push(if dated && let Some(t) = stamp {
+                    t.to_zoned(self.zone.clone()).strftime("%H:%M").to_string()
+                } else {
+                    self.time(stamp)
+                });
             }
         } else if self.prefs.show_sessions {
             pieces.push(format!(
@@ -133,19 +148,14 @@ impl App {
             && self.source == Source::Codex
             && self.prefs.show_cost
         {
-            pieces.push(self.estimated_cost(&group.cost));
+            pieces.push(format!(
+                "{} {}",
+                self.text("API 추정", "API est."),
+                self.estimated_cost(&group.cost)
+            ));
         }
-        if dimension == Dimension::Model
-            && let Some(diff) = report.model_changes.get(&group.key)
-        {
-            let mut text = analysis::change(diff);
-            if diff.incomplete {
-                text += self.text(
-                    " · 잠정치 (기록 불완전)",
-                    " · provisional (incomplete history)",
-                );
-            }
-            pieces.push(text);
+        if let Some(diff) = change {
+            pieces.push(analysis::change(diff));
         }
         let mut title = self.group_name(group, dimension);
         if dimension == Dimension::Session && self.prefs.show_agents && group.parent_id.is_some() {
@@ -178,11 +188,15 @@ impl App {
         }
     }
 
-    pub(super) fn model_table(&self, panel: &mut Block, report: &Report) {
+    pub(super) fn model_table(&self, panel: &mut Block, report: &Report, provider: &Provider) {
         let groups = report.groups(Dimension::Model);
         if groups.is_empty() {
             return;
         }
+        // A model delta needs the same verified baseline as the chart.
+        let changes = self
+            .comparable_change(report, provider)
+            .map(|_| &report.model_changes);
         let offset = start(self.usage.current.model_page, groups.len());
         panel
             .content
@@ -193,13 +207,21 @@ impl App {
                 .enumerate()
                 .skip(offset)
                 .take(PER_PAGE)
-                .map(|(i, g)| self.rank(report, g, Dimension::Model, i))
+                .map(|(i, g)| {
+                    self.rank(
+                        report,
+                        g,
+                        Dimension::Model,
+                        i,
+                        changes.and_then(|deltas| deltas.get(&g.key)),
+                    )
+                })
                 .collect(),
         ));
         self.pagination(panel, "models", offset, groups.len());
     }
 
-    pub(super) fn project_table(&self, page: &mut UsagePage, report: &Report, all: bool) {
+    pub(super) fn project_table(&self, report: &Report, all: bool) -> Block {
         let groups = report.groups(Dimension::Project);
         let mut panel = block(
             if all {
@@ -214,7 +236,7 @@ impl App {
             true,
         );
         if all {
-            panel.subtitle = self.list_total(report);
+            panel.subtitle = self.list_summary(report);
         }
 
         let offset = if all {
@@ -225,8 +247,8 @@ impl App {
         if groups.is_empty() {
             panel.content.push(Item::Text(
                 self.text(
-                    "해당 기간에 프로젝트가 없습니다.",
-                    "No projects in this period.",
+                    "이 기간에 토큰이 기록된 프로젝트가 없습니다.",
+                    "No projects with recorded tokens for this period.",
                 )
                 .into(),
             ));
@@ -238,7 +260,7 @@ impl App {
                     .skip(offset)
                     .take(if all { PER_PAGE } else { 5 })
                     .map(|(i, g)| {
-                        let mut row = self.rank(report, g, Dimension::Project, i);
+                        let mut row = self.rank(report, g, Dimension::Project, i, None);
                         if self.usage.lists.projects.get(i) == Some(&true) {
                             row.title.push_str(&format!(" · #{}", i + 1));
                         }
@@ -256,13 +278,32 @@ impl App {
                 )]));
             }
         }
-        page.sections.push(panel);
+        panel
+    }
+
+    fn list_summary(&self, report: &Report) -> String {
+        // Standalone lists show the monitored account in the toolbar. The
+        // token totals include other accounts recorded on this Mac as well.
+        if report.selection.bucket.is_some() {
+            return self.report_scope().into();
+        }
+        let total = self.list_total(report);
+        if total.is_empty() {
+            return total;
+        }
+        format!("{} · {total}", self.report_scope())
     }
 
     fn list_total(&self, report: &Report) -> String {
+        if report.data.usage.total() == 0 {
+            return if report.data.partial {
+                self.text("일부 기록만 확인됨", "Incomplete records").into()
+            } else {
+                String::new()
+            };
+        }
         let mut label = format!(
-            "{} {} {}",
-            self.text("합계", "Total"),
+            "{} {}",
             count(report.data.usage.total(), false),
             self.text("토큰", "tokens")
         );
@@ -417,10 +458,10 @@ impl App {
 
     pub(super) fn session_table(
         &self,
-        page: &mut UsagePage,
+        page: &UsagePage,
         report: &Report,
         detail: Option<Detail>,
-    ) {
+    ) -> Block {
         let screen = &self.usage.current;
         let sessions = report.groups(Dimension::Session);
         let matches = self.usage.lists.matches.as_deref();
@@ -449,15 +490,23 @@ impl App {
             )
         };
         let mut panel = block(title, subtitle, true);
-        if detail == Some(Detail::Sessions) {
-            panel.subtitle = self.list_total(report);
+        if matches.is_some() && !sessions.is_empty() {
+            let total = self.list_total(report);
+            let all = sessions.len();
+            panel.subtitle = if self.prefs.ko {
+                format!("{all}개 중 {length}개 일치 · 전체 세션 {total}")
+            } else {
+                format!("Showing {length} of {all} · {total} across all sessions")
+            };
+        } else if detail == Some(Detail::Sessions) {
+            panel.subtitle = self.list_summary(report);
         }
         if length == 0 {
             panel.content.push(Item::Text(
                 if self.search.is_empty() {
                     self.text(
-                        "이 기간에 세션이 없습니다. 다른 기간을 선택하세요.",
-                        "No sessions in this period. Try a different date range.",
+                        "이 기간에 토큰이 기록된 세션이 없습니다.",
+                        "No sessions with recorded tokens for this period.",
                     )
                 } else {
                     self.text(
@@ -480,7 +529,7 @@ impl App {
                 .map(|position| {
                     let i = matches.map_or(position, |ids| ids[position]);
                     let g = &sessions[i];
-                    let mut row = self.rank(report, g, Dimension::Session, i);
+                    let mut row = self.rank(report, g, Dimension::Session, i, None);
                     if self.usage.lists.sessions.get(i) == Some(&true) {
                         row.title.push_str(&format!(" · #{}", i + 1));
                     }
@@ -502,21 +551,21 @@ impl App {
                 .collect();
             panel.content.push(Item::Ranking(rows));
             if length > 5 && !full {
-                panel.content.push(Item::Links(vec![link(
+                panel.content.push(Item::Disclosure(Choice::command(
                     if all {
                         self.text("접기", "Show less")
                     } else {
                         self.text("더 보기", "Show more")
                     },
-                    cmd("usage/more"),
-                    if all { "chevron.up" } else { "chevron.down" },
-                )]));
+                    "usage/more",
+                    all,
+                )));
             }
             if all {
                 self.pagination(&mut panel, "sessions", offset, length);
             }
         }
-        page.sections.push(panel);
+        panel
     }
 
     pub(super) fn older_chats(&self, page: &mut UsagePage) {
@@ -576,16 +625,15 @@ impl App {
         page.sections.push(panel);
     }
 
-    pub(super) fn calendar_table(&self, page: &mut UsagePage, provider: &Provider) {
+    pub(super) fn calendar_table(&self, page: &mut UsagePage, provider: &Provider, now: Timestamp) {
         let mut panel = block(
             self.text("토큰 이력", "Token history"),
             self.text("이 Mac · 달력 기준", "This Mac · calendar periods"),
             true,
         );
-        let local = provider.local_usage.as_ref().filter(|s| s.state.readable());
         let mut rows = Vec::new();
         for (i, period) in Period::ALL.into_iter().enumerate() {
-            let totals = local.and_then(|l| l.totals.get(&period));
+            let totals = self.local_period(provider, period, now);
             let key = if period == Period::AllTime {
                 "all"
             } else {
