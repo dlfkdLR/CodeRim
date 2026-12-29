@@ -12,8 +12,8 @@ private func require(_ ok: Bool, _ detail: String) {
     }
 }
 
-// A test-only driver with no windows. The host stops in didDownloadUpdate,
-// before Sparkle can submit its installer or progress agent to launchd.
+// No windows or credentials. The optional installer scenario is restricted
+// to a unique synthetic bundle ID, an isolated cache and a loopback feed.
 @MainActor
 private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
     let mode: String
@@ -31,20 +31,21 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
         self.service = service
     }
 
-    var scheduled: Bool { mode == "auto" || mode == "install" }
+    var silent: Bool { mode == "install" || mode == "installer" }
+    var scheduled: Bool { mode == "auto" || silent }
     func feedURLString(for updater: SPUUpdater) -> String? { address }
     func allowedChannels(for updater: SPUUpdater) -> Set<String> { service.allowedChannels(for: updater) }
 
     func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
         require(updateCheck.rawValue == (scheduled ? 1 : 0), "Wrong update check path")
         require(updater.updateCheckInterval == 86_400, "Expected a daily update interval")
-        require(updater.automaticallyDownloadsUpdates == (mode == "install"), "Wrong download policy")
+        require(updater.automaticallyDownloadsUpdates == silent, "Wrong download policy")
         try service.updater(updater, mayPerform: updateCheck)
         entered = true
     }
 
     func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
-        require(entered && ["auto", "manual", "download", "install"].contains(mode), "Unexpected accepted update")
+        require(entered && ["auto", "manual", "download", "install", "installer"].contains(mode), "Unexpected accepted update")
         let enclosure = URL(string: address)?.deletingLastPathComponent().appending(path: "CodeRim-Preview-4.0.0-rust.1-macOS-universal.zip")
         require(item.signingValidationStatus == .succeeded && item.versionString == "40000"
                 && item.channel == "rust-preview" && item.fileURL == enclosure, "Unexpected signature or enclosure")
@@ -78,6 +79,7 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
     }
 
     func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor check: SPUUpdateCheck, error: (any Error)?) {
+        if mode == "installer", error == nil { return }
         require(responded && (mode == "auto" || mode == "manual") && error == nil,
                 "Unexpected end of check")
         if mode == "auto" { return } // Wait for the actual rescheduling callback.
@@ -86,6 +88,7 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
     }
 
     func updater(_ updater: SPUUpdater, willScheduleUpdateCheckAfterDelay delay: TimeInterval) {
+        if mode == "installer" { return }
         require(mode == "auto" && responded && delay == 86_400, "Unexpected automatic schedule")
         print("PASS Sparkle scheduled signed check, dismissed and rescheduled for 86400 seconds")
         exit(0)
@@ -94,13 +97,14 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
     func updater(_ updater: SPUUpdater, willDownloadUpdate item: SUAppcastItem,
                  with request: NSMutableURLRequest) {
         require(inspected && found && !requested && request.url == item.fileURL &&
-                ((responded && mode == "download") || (!responded && mode == "install")),
+                ((responded && mode == "download") || (!responded && silent)),
                 "Download did not follow the requested policy")
         requested = true
     }
 
     func updater(_ updater: SPUUpdater, didDownloadUpdate item: SUAppcastItem) {
         require(requested && !service.pendingRestart, "Unexpected download")
+        if mode == "installer" { return }
         // Python verifies the exact downloaded bytes, then keeps or swaps
         // the disposable bundle while this old executable is still running.
         FileHandle.standardOutput.write(Data("downloaded\n".utf8))
@@ -110,7 +114,7 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
         let error = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.relaunchError.rawValue))
         require(service.pendingRestart == replaced
                 && service.requiresRestart(after: .updates, error: error) == replaced
-                && service.perform(5) == (replaced ? -1 : (mode == "install" ? 2 : 0)), "Replacement detection or restart policy")
+                && service.perform(5) == (replaced ? -1 : (silent ? 2 : 0)), "Replacement detection or restart policy")
         do {
             try service.updater(updater, mayPerform: .updates)
             require(!replaced, "Old executable accepted another check")
@@ -121,7 +125,19 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
     }
 
     func updater(_ updater: SPUUpdater, willExtractUpdate item: SUAppcastItem) {
-        require(false, "Unexpected installer handoff")
+        require(mode == "installer" && requested, "Unexpected installer handoff")
+    }
+
+    func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
+                 immediateInstallationBlock: @escaping () -> Void) -> Bool {
+        require(mode == "installer" && requested && !responded, "Unexpected silent installation")
+        // Allow the updater to finish staging, then quit naturally. Only
+        // Sparkle's own installer may write the replacement in this scenario.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            print("PASS signed update scheduled to install on quit")
+            NSApp.terminate(nil)
+        }
+        return false
     }
 
     func showUpdateNotFoundWithError(_ error: any Error, acknowledgement: @escaping () -> Void) {
@@ -154,8 +170,8 @@ private final class Check: NSObject, SPUUpdaterDelegate, SPUUserDriver {
     func showDownloadInitiated(cancellation: @escaping () -> Void) {}
     func showDownloadDidReceiveExpectedContentLength(_ expectedContentLength: UInt64) {}
     func showDownloadDidReceiveData(ofLength length: UInt64) {}
-    func showDownloadDidStartExtractingUpdate() { require(false, "Unexpected extraction") }
-    func showExtractionReceivedProgress(_ progress: Double) { require(false, "Unexpected extraction") }
+    func showDownloadDidStartExtractingUpdate() { require(mode == "installer", "Unexpected extraction") }
+    func showExtractionReceivedProgress(_ progress: Double) { require(mode == "installer", "Unexpected extraction") }
     func showReady(toInstallAndRelaunch reply: @escaping (SPUUserUpdateChoice) -> Void) {
         require(false, "Unexpected installation")
     }
@@ -222,7 +238,7 @@ private struct HostSmoke {
         try service.start(driver: monitor, delegate: monitor)
         require(service.responds(to: NSSelectorFromString("updater:shouldProceedWithUpdate:updateCheck:error:")),
                 "Missing preview-only admission check")
-        let initial: Int32 = mode == "install" ? 2 : (mode == "auto" ? 1 : 0)
+        let initial: Int32 = monitor.silent ? 2 : (mode == "auto" ? 1 : 0)
         require(service.perform(5) == initial, "Initial update preference")
         if !monitor.scheduled {
             require(service.perform(9) == 2 && service.perform(5) == 2 && service.perform(6) == 1

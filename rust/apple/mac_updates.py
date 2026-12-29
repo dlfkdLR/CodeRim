@@ -17,14 +17,14 @@ from mac_appcast import release_url, sign_feed
 APPLE = Path(__file__).resolve().parent
 
 
-def service_smoke(work, framework, signer, archive=None):
+def service_smoke(work, framework, signer, archive=None, *, test_installer=False):
     # No real app is served, extracted, replaced or launched. Only a fresh
-    # synthetic host can download an enclosure. Stop before installer handoff.
+    # synthetic host can download an enclosure. CI stops before installer handoff.
     with tempfile.TemporaryDirectory(prefix="updater-smoke-", dir=work) as directory:
-        _check_updates(Path(directory).resolve(), framework.resolve(), signer.resolve(), archive)
+        _check_updates(Path(directory).resolve(), framework.resolve(), signer.resolve(), archive, test_installer)
 
 
-def _check_updates(base, framework, signer, archive):
+def _check_updates(base, framework, signer, archive, test_installer):
     tool = base / "HostSmoke"
     subprocess.run([
         "xcrun", "--sdk", "macosx", "swiftc", "-O", "-parse-as-library",
@@ -195,6 +195,29 @@ def _check_updates(base, framework, signer, archive):
             print("PASS automatic signed download without user input, isolated replacement and restart guard")
             run("restart")
             verify(base / "previous.app", "1")
+            if test_installer:
+                import time
+                identifier, current, payload, good = pair("installer", True)
+                appcast = payload.parent / "appcast.xml"
+                sign_feed(appcast, "4.0.0-rust.1", "40000", origin + enclosure, payload, invoke)
+                responses.update({feed: appcast.read_bytes(), enclosure: good})
+                paths.clear()
+                subprocess.run([current / "Contents/MacOS/HostSmoke", "installer", origin + feed],
+                               env=minimal_environment(home, home), cwd=home, check=True, timeout=45)
+                if paths != [feed, enclosure]:
+                    raise RuntimeError("Unexpected requests in the real installer test")
+                deadline = time.monotonic() + 35
+                while time.monotonic() < deadline:
+                    try:
+                        data = (current / "Contents/Info.plist").read_bytes()
+                        if plistlib.loads(data)["CFBundleVersion"] == "40000":
+                            break
+                    except FileNotFoundError:
+                        pass
+                    time.sleep(0.25)
+                verify(current, "40000")
+                run("restart")
+                print("PASS Sparkle installer replaced the synthetic app on quit and restart verified the new build")
         finally:
             server.shutdown()
             thread.join()
@@ -203,11 +226,16 @@ def _check_updates(base, framework, signer, archive):
 
 if __name__ == "__main__":
     # Standalone local check. Never fall back to downloading a missing SDK.
+    import argparse
     from mac_resources import ROOT, sparkle
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--test-installer", action="store_true", help="Run the real Sparkle installer against a temporary app")
+    args = parser.parse_args()
 
     package = ROOT / ".build/coderim-build/artifacts/sparkle/Sparkle"
     os.environ["CODERIM_SPARKLE_PACKAGE"] = os.environ.get("CODERIM_SPARKLE_PACKAGE") or str(package)
     scratch = ROOT / ".build/rust-rewrite"
     scratch.mkdir(exist_ok=True, parents=True)
     framework, signer, _ = sparkle(scratch)
-    service_smoke(scratch, framework, signer)
+    service_smoke(scratch, framework, signer, test_installer=args.test_installer)
