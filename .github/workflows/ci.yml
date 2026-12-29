@@ -79,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phase: ${{ fromJSON(github.event_name == 'pull_request' && '["lint","tests"]' || '["full"]') }}
+        phase: ${{ fromJSON(github.event_name == 'pull_request' && '["app","data"]' || '["full"]') }}
     # Keep PRs off the congested Apple Silicon pool. Full tests still run on arm64.
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 60

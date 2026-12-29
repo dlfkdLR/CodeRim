@@ -77,7 +77,7 @@ class SimulatorTests(unittest.TestCase):
 
 class ValidationTests(unittest.TestCase):
     def test_pr_jobs_cover_every_workspace_package_once(self):
-        for part in (None, "all", "tests"):
+        for part in (None, "all"):
             self.assertEqual(test_scope(part), ["--workspace"])
         app = test_scope("app")
         data = test_scope("data")

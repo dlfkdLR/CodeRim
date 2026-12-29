@@ -46,10 +46,10 @@ class AppleChangesTests(unittest.TestCase):
     def test_unchanged_checkout_skips_apple_jobs(self):
         self.expect(False)
 
-    def test_mac_pr_requires_both_lint_and_tests(self):
+    def test_mac_pr_requires_both_app_and_data_jobs(self):
         workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')
         job = workflow.split('\n  apple-tests:\n', 1)[1].split('\n  swift-tests:\n', 1)[0]
-        self.assertIn("""github.event_name == 'pull_request' && '["lint","tests"]' || '["full"]'""", job)
+        self.assertIn("""github.event_name == 'pull_request' && '["app","data"]' || '["full"]'""", job)
         self.assertIn("format('--pr {0}', matrix.phase)", job)
         self.assertIn('fail-fast: false', job)
         self.assertNotIn('continue-on-error', job)

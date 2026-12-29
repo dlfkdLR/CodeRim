@@ -44,7 +44,7 @@ def verify_dependencies(packages):
 
 
 def test_scope(part):
-    # Keep the two Windows jobs complementary as new crates join the workspace.
+    # Keep the two PR jobs complementary as new crates join the workspace.
     if part == "data":
         return [arg for package in DATA_PACKAGES for arg in ("-p", package)]
     options = ["--workspace"]
@@ -56,8 +56,8 @@ def test_scope(part):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pr", nargs="?", const="all", choices=["all", "lint", "tests", "app", "data"],
-                        help="Check a debug build. CI pairs lint + tests on macOS and app + data on Windows.")
+    parser.add_argument("--pr", nargs="?", const="all", choices=["all", "app", "data"],
+                        help="Check a debug build, or run one of the complementary app and data jobs.")
     args = parser.parse_args()
 
     def run(*args, **kwargs):
@@ -66,13 +66,13 @@ def main():
 
     data = json.loads(run("metadata", "--locked", "--format-version=1", "--no-deps",
                           stdout=subprocess.PIPE).stdout)
-    if args.pr not in ("tests", "data"):
+    # The smaller data build leaves room to check every target with Clippy
+    # while the other runner compiles the desktop and CLI.
+    if args.pr != "app":
         verify_dependencies(data["packages"])
         run("fmt", "--all", "--", "--check")
         subprocess.run([sys.executable, "-B", ROOT / "dependencies.py"], check=True)
         run("clippy", "--locked", "--workspace", "--all-features", "--all-targets", "--", "-D", "warnings")
-    if args.pr == "lint":
-        return
     with subprocess.Popen(["cargo", "test", "--locked", *test_scope(args.pr), "--all-features", "--no-fail-fast"],
                           cwd=ROOT, stdout=subprocess.PIPE, text=True, encoding="utf-8") as tests:
         results = []
