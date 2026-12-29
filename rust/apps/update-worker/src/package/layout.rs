@@ -96,10 +96,19 @@ pub(super) fn wix_payload(inventory: &Inventory, channel: Channel) -> BuildResul
         } else {
             &id
         };
+        // ZIP extraction can give unversioned files different creation and
+        // modification times. During portable adoption, install these assets
+        // with the versioned GUI instead of retaining stale bootstrap hashes.
+        // The registry value remains the key path for every component.
+        let companion = match (channel, path.as_str()) {
+            (_, "CodeRim.exe" | "CodeRim.UpdateWorker.exe" | "CodeRim.install.json") => "",
+            (Channel::Preview, _) => r#" CompanionFile="AppExecutable""#,
+            (Channel::MigrationLab, _) => "",
+        };
         let source = escape(&path.replace('/', "\\"));
         let guid = Uuid::new_v5(&components, path.as_bytes());
         entries.push_str(&format!(r#"      <Component Id="{id}" Directory="{dir}" Guid="{guid}">
-        <File Id="{file_id}" Source="$(var.PublishRoot)\{source}" />
+        <File Id="{file_id}" Source="$(var.PublishRoot)\{source}"{companion} />
         <RegistryValue Root="HKCU" Key="{registry}" Name="{id}" Value="1" Type="integer" KeyPath="yes" />
 "#));
         if dir != "INSTALLFOLDER" && dir != "CliBinDirectory" {
@@ -190,11 +199,24 @@ mod tests {
             product: "CodeRim".into(),
             version: Version::current().to_string(),
             architecture: Architecture::X64,
-            files: vec![entry("CodeRim.exe"), entry("Assets/ProviderLogos/C.svg")],
+            files: vec![
+                entry("CodeRim.exe"),
+                entry("CodeRim.UpdateWorker.exe"),
+                entry("CodeRim.bootstrap.json"),
+                entry("CodeRim.install.json"),
+                entry("CodeRimCLI.exe"),
+                entry("Assets/ProviderLogos/C.svg"),
+            ],
         };
         let preview = wix_payload(&inventory, Channel::Preview).unwrap();
         let migration = wix_payload(&inventory, Channel::MigrationLab).unwrap();
         assert!(preview.contains("AppExecutable"));
+        let companion = r#" CompanionFile="AppExecutable""#;
+        assert_eq!(preview.matches(companion).count(), 3);
+        for file in ["CodeRim.bootstrap.json", "CodeRimCLI.exe", "C.svg"] {
+            assert!(preview.contains(&format!(r#"\{file}"{companion}"#)));
+        }
+        assert!(!migration.contains("CompanionFile"));
         assert!(preview.contains(r"Software\CodeRim\RustPreview\Installer\Files"));
         assert!(!preview.contains(r"Software\CodeRim\Installer\Files"));
         let existing = Uuid::new_v5(
