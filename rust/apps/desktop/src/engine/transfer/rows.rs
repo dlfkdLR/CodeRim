@@ -424,8 +424,8 @@ impl App {
                     "새로 시작",
                     "Start fresh",
                     self.text(
-                        "기록이나 서비스 없이 시작합니다. 나중에 제공업체에서 추가하세요.",
-                        "Start empty. Add services later in Providers.",
+                        "Swift 기록을 가져오지 않고 사용량을 엽니다.",
+                        "Open Usage without importing Swift history.",
                     ),
                     "import-start",
                 );

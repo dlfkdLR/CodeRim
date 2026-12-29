@@ -71,6 +71,7 @@ fn seed(root: PathBuf, profile: Profile) -> Result<Paths> {
         helpers: home.join("empty"),
         codex: home.join("codex"),
         claude: home.join("claude"),
+        claude_override: false,
         home,
         profile,
         root,
@@ -100,6 +101,9 @@ fn seed(root: PathBuf, profile: Profile) -> Result<Paths> {
 fn settle(app: &mut App) -> Result<()> {
     let deadline = Instant::now() + Duration::from_secs(15);
     while app.query_job.busy()
+        || app.local_profiles.first_use.busy()
+        || app.local_profiles.checking("codex")
+        || app.local_profiles.checking("claude")
         || app.activity.job.busy()
         || app
             .services
@@ -193,6 +197,7 @@ pub(crate) fn exercise(
     // a user sees. The active source is deliberately changed twice.
     let usage_steps: &[&str] = if profile == Profile::Mac {
         &[
+            "usage/analytics",
             "source/codex",
             "usage/group/model",
             "usage/group/tokens",

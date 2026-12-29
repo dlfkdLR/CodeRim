@@ -12,6 +12,7 @@ use coderim_presentation::usage::{
 use coderim_storage::Group;
 
 mod charts;
+mod local;
 mod tables;
 
 fn cmd(value: impl Into<String>) -> Action {

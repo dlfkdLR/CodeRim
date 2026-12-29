@@ -7,11 +7,26 @@ pub(super) enum Operation {
     Rebuild,
 }
 
+/// Per-source calendar work. A read of cached totals can yield to collection,
+/// but a day change must never cancel a scan or a rebuild.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum CalendarRead {
+    Queued(Timestamp),
+    Running,
+    AfterJob { rescan: bool },
+    At(i64),
+}
+
+// Use the same window as the file-change watcher for bursts of cached events.
+pub(super) const CALENDAR_BATCH_MS: u64 = 650;
+
 pub(super) struct LocalResult {
     row: Provider,
+    coverage: Option<history::LocalCoverage>,
     stats: Statistics,
+    next_event: Option<i64>,
     // Keep the same store handle until the owner accepts this exact ticket.
-    confirmation: Option<(Store, coderim_storage::Version)>,
+    confirmation: Option<(Store, coderim_storage::Version, i64)>,
 }
 
 fn local_work(
@@ -27,7 +42,7 @@ fn local_work(
     history
         .store
         .select_conversation_profile(paths.conversation_root(source));
-    let version = if matches!(op, Operation::Scan | Operation::Rebuild) {
+    let confirmation = if matches!(op, Operation::Scan | Operation::Rebuild) {
         let mut folders = Vec::new();
         for dir in paths.folders(source) {
             // Missing optional roots are normal. Access errors are surfaced
@@ -47,17 +62,30 @@ fn local_work(
                 || job.active(),
             )?
             .1
+            // The result may sit in the queue through sleep or midnight.
+            .map(|version| (version, Timestamp::now().as_millisecond()))
     } else {
         None
     };
-    if op == Operation::Rebuild && paths.profile == Profile::Mac && version.is_none() {
+    if op == Operation::Rebuild && paths.profile == Profile::Mac && confirmation.is_none() {
         return Err("No verified sources for the requested rebuild".into());
     }
-    let bounds = Bounds::at(now.as_millisecond(), zone.clone(), week)?;
+    let through = now.as_millisecond();
+    let bounds = Bounds::at(through, zone.clone(), week)?;
+    let (row, coverage) = history.project_with_coverage(bounds, zone)?;
+    let stats = history.store.statistics()?;
+    // A later gap can change coverage even when no token event follows.
+    let next_event = if paths.profile == Profile::Mac {
+        history.store.next_event_ms(through)?
+    } else {
+        None
+    };
     Ok(LocalResult {
-        row: history.project(bounds, zone)?,
-        stats: history.store.statistics()?,
-        confirmation: version.map(|v| (history.store, v)),
+        row,
+        coverage,
+        stats,
+        next_event,
+        confirmation: confirmation.map(|(version, checked)| (history.store, version, checked)),
     })
 }
 
@@ -121,8 +149,26 @@ impl App {
         Timestamp::from_millisecond(first + ticks * interval).ok()
     }
 
+    pub(super) fn refresh_all(&mut self, reason: Reason) {
+        // Schedule account measurements first. A single discovery pass then
+        // covers both existing and first-time services without double sampling.
+        for id in self.prefs.ordered.clone() {
+            self.schedule_refresh(&id, reason, false);
+        }
+        if reason == Reason::User {
+            self.detect_now();
+        } else {
+            self.discover_local(Duration::from_secs(5));
+        }
+    }
+
     pub(super) fn refresh(&mut self, id: &str, reason: Reason) {
         self.schedule_refresh(id, reason, false);
+        if reason == Reason::User
+            && let Some(source) = local_source(id)
+        {
+            self.recheck_profile(source);
+        }
     }
 
     pub(super) fn check_paid_once(&mut self, id: &str) {
@@ -134,20 +180,20 @@ impl App {
         }
     }
 
-    fn schedule_refresh(&mut self, id: &str, reason: Reason, paid_once: bool) {
-        if self.prefs.monitors.get(id).is_some_and(|m| m.paused) {
-            return;
-        }
-        let cadence = self.prefs.cadence;
-        if self.accounts.job.busy()
+    fn reviewing_account(&self, id: &str) -> bool {
+        self.accounts.job.busy()
             && self
                 .accounts
                 .review
                 .as_ref()
                 .is_some_and(|r| r.provider == id)
-        {
+    }
+
+    fn schedule_refresh(&mut self, id: &str, reason: Reason, paid_once: bool) {
+        if self.prefs.monitors.get(id).is_some_and(|m| m.paused) || self.reviewing_account(id) {
             return;
         }
+        let cadence = self.prefs.cadence;
         if cadence == Cadence::Manual && reason != Reason::User {
             return;
         }
@@ -165,8 +211,21 @@ impl App {
             }
             return;
         }
-        if local_source(id).is_some() && (!service.local_job.busy() || reason == Reason::User) {
-            self.local(id, Operation::Scan);
+        if local_source(id).is_some() && self.prefs.collects(id) {
+            if !service.local_job.busy() || reason == Reason::User || self.calendar_read_only(id) {
+                self.local(id, Operation::Scan);
+            } else if self.paths.profile == Profile::Mac
+                && (reason == Reason::Wake
+                    || matches!(
+                        self.calendar_reads.get(id),
+                        Some(CalendarRead::AfterJob { .. })
+                    ))
+            {
+                // The pending result may predate sleep even on the same day.
+                // Multiple wake, timer and file events need only one follow-up.
+                self.calendar_reads
+                    .insert(id.to_owned(), CalendarRead::AfterJob { rescan: true });
+            }
         }
         if self.login_cleanup.pauses(id) {
             return;
@@ -210,6 +269,9 @@ impl App {
             self.account_history(reason);
         }
         let monitor = self.prefs.monitors[id].clone();
+        if monitor.selected.is_none() {
+            self.local_profiles.measuring_default(id);
+        }
         let mut request = providers::Request::new(id, self.paths.profile, &self.paths.root);
         // Background refresh and diagnostics cannot initiate billable requests.
         request.allow_paid = paid_once;
@@ -237,7 +299,17 @@ impl App {
                 });
             if ticket.active() {
                 let ticket = ticket.with_measured_account(request.measured_account());
-                post.send(Completed::Limit(request.id, ticket, Box::new(result)));
+                let identity = if result.is_ok() && monitor.selected.is_none() {
+                    request.take_measured_identity()
+                } else {
+                    None
+                };
+                post.send(Completed::Limit(
+                    request.id,
+                    ticket,
+                    Box::new(result),
+                    identity,
+                ));
             }
         });
     }
@@ -316,7 +388,12 @@ impl App {
         let Some(service) = self.services.get_mut(id) else {
             return;
         };
-        let now = Timestamp::now();
+        // Use the instant that triggered this calendar read. A sample taken
+        // later in the worker would look like a clock rollback on a repeat.
+        let now = match (op, self.calendar_reads.remove(id)) {
+            (Operation::Reopen, Some(CalendarRead::Queued(at))) => at,
+            _ => Timestamp::now(),
+        };
         let job = service.local_job.begin();
         let post = self.post.clone();
         let observed = self.observed_paths(source);
@@ -353,14 +430,73 @@ impl App {
         }
     }
 
+    pub(super) fn calendar_read_only(&self, id: &str) -> bool {
+        matches!(
+            self.calendar_reads.get(id),
+            Some(CalendarRead::Queued(_) | CalendarRead::Running)
+        )
+    }
+
+    fn calendar_usage(&self, id: &str) -> Option<&contract::LocalUsage> {
+        let service = self.services.get(id)?;
+        if service.local_job.busy() || self.failed.contains(id) || self.clear_pending(id) {
+            return None;
+        }
+        service.provider.local_usage.as_ref()
+    }
+
+    pub(super) fn next_calendar_event_ms(&self) -> Option<i64> {
+        self.calendar_reads
+            .iter()
+            .filter_map(|(id, read)| match read {
+                CalendarRead::At(at) if self.calendar_usage(id).is_some() => Some(*at),
+                _ => None,
+            })
+            .min()
+    }
+
+    fn calendar_due(&self, id: &str, now: Timestamp) -> bool {
+        self.calendar_usage(id).is_some_and(|usage| {
+            usage.periods_as_of > now
+                || matches!(self.calendar_reads.get(id), Some(CalendarRead::At(at)) if *at <= now.as_millisecond())
+        })
+    }
+
+    pub(super) fn calendar_changed(&self, now: Timestamp) -> bool {
+        self.zone.to_datetime(now).date() != self.calendar_day
+            || ["codex", "claude"]
+                .iter()
+                .any(|id| self.calendar_due(id, now))
+    }
+
     pub(super) fn sync_calendar(&mut self, now: Timestamp, zone: TimeZone) -> bool {
+        let changed = self.queue_calendar(now, zone);
+        self.start_calendar_reads();
+        changed
+    }
+
+    /// Queue projections before scheduling authorized scans. A scan creates
+    /// its own up-to-date projection and consumes the queued read.
+    pub(super) fn queue_calendar(&mut self, now: Timestamp, zone: TimeZone) -> bool {
         let current = now.to_zoned(zone.clone());
         if current.date() == self.calendar_day && zone == self.zone {
-            return false;
+            let mut changed = false;
+            if self.paths.profile == Profile::Mac {
+                for id in ["codex", "claude"] {
+                    if self.calendar_due(id, now) {
+                        if self.source.as_str() == id {
+                            changed = true;
+                            self.invalidate_query();
+                        }
+                        self.queue_calendar_read(id, now);
+                    }
+                }
+            }
+            return changed;
         }
         self.calendar_day = current.date();
         self.zone = zone;
-        self.recompute_periods(&current);
+        self.queue_periods(&current);
         true
     }
 
@@ -369,6 +505,11 @@ impl App {
     }
 
     pub(super) fn recompute_periods(&mut self, current: &jiff::Zoned) {
+        self.queue_periods(current);
+        self.start_calendar_reads();
+    }
+
+    fn queue_periods(&mut self, current: &jiff::Zoned) {
         self.invalidate_query();
         if let Some(service) = self.services.get_mut("codex") {
             service.account_job.cancel();
@@ -381,11 +522,59 @@ impl App {
         }
         // Calendar changes and wake do not authorize a new scan or API call.
         for id in self.prefs.ordered.clone() {
-            if local_source(&id).is_some_and(|s| self.paths.db(s).is_file()) {
-                self.local(&id, Operation::Reopen);
+            if let Some(source) = local_source(&id)
+                && (self.paths.db(source).is_file()
+                    || self.paths.profile == Profile::Mac
+                        && self.services.get(&id).is_some_and(|s| s.local_job.busy()))
+            {
+                self.queue_calendar_read(&id, current.timestamp());
             }
         }
     }
+
+    fn queue_calendar_read(&mut self, id: &str, now: Timestamp) {
+        if self.paths.profile != Profile::Mac {
+            self.local(id, Operation::Reopen);
+        } else if self.services.get(id).is_some_and(|s| s.local_job.busy())
+            && !self.calendar_read_only(id)
+        {
+            self.calendar_reads
+                .entry(id.to_owned())
+                .or_insert(CalendarRead::AfterJob { rescan: false });
+        } else {
+            self.calendar_reads
+                .insert(id.to_owned(), CalendarRead::Queued(now));
+        }
+    }
+
+    pub(super) fn start_calendar_reads(&mut self) {
+        for id in ["codex", "claude"] {
+            if matches!(self.calendar_reads.get(id), Some(CalendarRead::Queued(_))) {
+                self.local(id, Operation::Reopen);
+                if self.services.get(id).is_some_and(|s| s.local_job.busy()) {
+                    self.calendar_reads
+                        .insert(id.to_owned(), CalendarRead::Running);
+                } else {
+                    self.calendar_reads.remove(id);
+                }
+            }
+        }
+    }
+
+    fn finish_calendar_job(&mut self, id: &str, success: bool) -> bool {
+        let Some(CalendarRead::AfterJob { rescan }) = self.calendar_reads.remove(id) else {
+            return false;
+        };
+        if rescan && self.prefs.cadence != Cadence::Manual && !self.reviewing_account(id) {
+            self.local(id, Operation::Scan);
+        }
+        if success && !self.services[id].local_job.busy() {
+            self.queue_calendar_read(id, Timestamp::now());
+            self.start_calendar_reads();
+        }
+        self.services[id].local_job.busy()
+    }
+
     pub(super) fn invalidate_query(&mut self) {
         self.query_job.cancel();
         self.usage.generation = self.usage.generation.wrapping_add(1);
@@ -520,39 +709,6 @@ impl App {
 
     /// Explicit account, removal, migration and erasure actions revoke values
     /// from the previous timeline even when the visible quota is unchanged.
-    pub(super) fn publish(&mut self) -> Result<()> {
-        self.publish_update(true)
-    }
-
-    fn publish_update(&mut self, invalidate: bool) -> Result<()> {
-        let now = Timestamp::now();
-        let values = self
-            .prefs
-            .ordered
-            .iter()
-            .filter_map(|id| self.services.get(id).map(|s| s.provider.clone()))
-            .collect();
-        if let Err(error) = history::publish(&self.paths.snapshot, self.paths.profile, values, now)
-        {
-            self.diagnose(diagnostics::Event::SnapshotUnavailable, None);
-            return Err(error.into());
-        }
-        self.published = Some(now);
-        let revision = &mut self.widget_revision;
-        revision.publication = revision.publication.wrapping_add(1);
-        if invalidate {
-            revision.invalidation = revision.publication;
-        }
-        Ok(())
-    }
-
-    pub(super) fn remember(&self) -> Result<()> {
-        write_atomic(
-            &self.paths.root.join("notifications.json"),
-            &serde_json::to_vec(&self.alerts)?,
-        )?;
-        Ok(())
-    }
     fn announce(&mut self, id: &str, alert: Alert) {
         let Some(desc) = contract::provider(id) else {
             return;
@@ -594,6 +750,7 @@ impl App {
             Alert::Recovered => self.recovery_message(id),
         };
         self.serial += 1;
+        self.link_limit_alert(id, alert);
         self.notice = Some(Notification {
             task: false,
             activity: None,
@@ -610,6 +767,8 @@ impl App {
     }
     pub(super) fn complete(&mut self, event: Completed) -> Result<()> {
         match event {
+            Completed::Detected(found) => self.detected(found)?,
+            Completed::FirstUse(ticket, sources) => self.noticed_first_use(ticket, sources),
             Completed::SignIn(update) => self.sign_in_result(update)?,
             Completed::OpenedTool(ticket, id, scope, ok) => {
                 if !self.launch_job.complete(&ticket)
@@ -677,7 +836,7 @@ impl App {
             }
             Completed::Transfer(ticket, outcome) => self.transfer_done(ticket, *outcome)?,
             Completed::Phone(done, epoch) => self.mobile_result(*done, epoch)?,
-            Completed::Limit(id, ticket, result) => {
+            Completed::Limit(id, ticket, result, identity) => {
                 let Some(service) = self.services.get_mut(&id) else {
                     return Ok(());
                 };
@@ -700,6 +859,11 @@ impl App {
                     }
                     let account_changed = &previous != service.measured_account()
                         && (mismatch || previous != providers::MeasuredAccount::Unreported);
+                    // An anonymous reading cannot establish continuity with a
+                    // previous measurement, including another anonymous one.
+                    if !service.can_identify_account() || account_changed {
+                        self.limit_links.retain(|_, target| target.provider != id);
+                    }
                     let event = diagnostics::Event::quota(service.failure);
                     if self.paths.profile == Profile::Mac
                         && service.failure.is_none()
@@ -711,6 +875,8 @@ impl App {
                             .reports
                             .insert(id.clone(), (service.scope().to_owned(), Timestamp::now()));
                     }
+                    // A discarded ticket may not change the displayed identity.
+                    self.observed_measurement(&id, identity, account_changed);
                     if account_changed {
                         if id == "codex" {
                             self.profile_retry = None;
@@ -721,9 +887,9 @@ impl App {
                         }
                         self.mobile.invalidate();
                     }
+                    self.retire_limit_alerts();
                     self.diagnose(event, Some(&id));
-                    self.publish_update(account_changed)?;
-                    self.remember()?;
+                    self.save_outputs(account_changed)?;
                     if let Some(alert) = alert {
                         self.announce(&id, alert);
                     }
@@ -751,17 +917,18 @@ impl App {
                 if let Some(result) = output {
                     let LocalResult {
                         row,
+                        coverage,
                         stats,
+                        next_event,
                         confirmation,
                     } = *result;
-                    if service.apply_local(&ticket, row) {
-                        if let Some((mut store, version)) = confirmation
+                    if service.apply_local_with_coverage(&ticket, row, coverage) {
+                        if let Some((mut store, version, checked)) = confirmation
                             && let Some(local) = &mut service.provider.local_usage
                         {
                             // Never refresh the clock for a superseded worker, a
                             // period-only recalculation, or an inaccessible root.
-                            let now =
-                                Timestamp::from_millisecond(Timestamp::now().as_millisecond())?;
+                            let now = Timestamp::from_millisecond(checked)?;
                             local.updated_at = Some(now);
                             let post = self.post.clone();
                             let id = id.clone();
@@ -789,6 +956,21 @@ impl App {
                                 "로컬 기록을 다시 집계했습니다.",
                                 "Local history rebuilt.",
                             );
+                        }
+                        if self.finish_calendar_job(&id, true) {
+                            return Ok(());
+                        }
+                        if let Some(at) = next_event {
+                            // A burst may have become eligible while projecting a large
+                            // history. Batch overdue events instead of polling the store.
+                            let now = Timestamp::now().as_millisecond();
+                            let due = if at <= now {
+                                now + CALENDAR_BATCH_MS as i64
+                            } else {
+                                at
+                            };
+                            self.calendar_reads
+                                .insert(id.clone(), CalendarRead::At(due));
                         }
                         self.schedule_activity(true);
                         self.publish_update(false)?;
@@ -818,6 +1000,7 @@ impl App {
                             "Could not read local history. Check access.",
                         );
                     }
+                    self.finish_calendar_job(&id, false);
                 }
             }
             Completed::Analysis(id, ticket, result) => {
@@ -845,6 +1028,11 @@ impl App {
                             }
                             s.account = None;
                             if !s.permits_history(&scope)
+                                || (self.prefs.monitors["codex"].selected.is_none()
+                                    && self
+                                        .local_profiles
+                                        .identity("codex")
+                                        .is_some_and(|i| i.scope != scope))
                                 || !self.prefs.matches_saved(&self.paths.root)?
                             {
                                 return Ok(());
@@ -924,7 +1112,7 @@ impl App {
             .monitors
             .get("claude")
             .is_some_and(|m| m.selected.is_some())
-            && paths.claude != self.paths.home.join(".claude");
+            && !self.paths.default_claude_folder(&paths.claude);
         self.hook_busy = true;
         let post = self.post.clone();
         self.writer.submit(move || {

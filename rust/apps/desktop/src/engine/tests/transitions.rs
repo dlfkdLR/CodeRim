@@ -938,6 +938,15 @@ fn imported_monitors_do_not_read_logs_or_account_history_before_resuming() {
         command(&mut app, "resume");
         pump(&mut app);
         assert!(!app.prefs.monitors["codex"].paused);
+        if profile == Profile::Mac {
+            assert!(
+                app.render()
+                    .rows
+                    .iter()
+                    .any(|r| r.action == Some(Action::Command("expand/history".into())))
+            );
+            command(&mut app, "expand/history");
+        }
         assert!(rendered(&app).contains("Read ChatGPT account history"));
         assert!(app.stats["codex"].events > events);
         assert!(app.stop());

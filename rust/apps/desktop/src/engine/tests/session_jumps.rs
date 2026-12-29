@@ -80,6 +80,18 @@ fn explicit_owner_jump_rechecks_its_session_and_has_a_local_fallback_on_both_pla
         assert_eq!(app.selection.session.as_deref(), Some("chosen"));
         assert_eq!(app.render().rows[0].detail, "Private chosen");
         assert_eq!(app.render().request.unwrap().effect, Effect::ShowSettings);
+        if profile == Profile::Mac {
+            let page = app.render().usage.unwrap();
+            assert_eq!(page.detail.as_deref(), Some("Session details"));
+            assert!(page.can_go_back);
+            assert!(
+                page.sections
+                    .iter()
+                    .any(|s| s.subtitle == "This Mac · selected session")
+            );
+        } else {
+            assert!(app.render().usage.is_none() && !app.usage.can_go_back());
+        }
 
         app.dispatch(click).unwrap();
         let delayed = app.render().request.unwrap();
@@ -105,6 +117,82 @@ fn explicit_owner_jump_rechecks_its_session_and_has_a_local_fallback_on_both_pla
         assert!(!rendered(&app).contains("Private chosen"));
         assert!(app.stop());
     }
+}
+
+#[test]
+fn mac_task_click_scopes_the_visible_report_and_back_returns_to_its_own_overview() {
+    use coderim_ingest::{Platform, session_key};
+    use coderim_presentation::usage::Item;
+    let dir = tempfile::tempdir().unwrap();
+    let fixture = paths(&dir, Profile::Mac);
+    analysis::install_index(&fixture);
+    let mut app = analysis::open_usage(fixture);
+    app.dispatch(Action::Connect("claude".into())).unwrap();
+    pump(&mut app);
+    command(&mut app, "source/claude");
+    command(&mut app, "time");
+    assert!(!app.prefs.show_time);
+    let saved = app.prefs.clone();
+    app.fetch = |_| panic!("A task link cannot initiate a quota check");
+
+    for (id, expected) in [("detailed-aa", 1200), ("only-entry", 0)] {
+        command(&mut app, "usage/open/sessions");
+        app.dispatch(Action::Search("prior query".into())).unwrap();
+        let key = session_key(Source::Codex, id, Platform::Mac);
+        let item = Session {
+            id: id.into(),
+            key: key.clone(),
+            provider: "codex",
+            phase: Phase::Running,
+            ..Session::default()
+        };
+        app.activity.current.sessions = vec![item];
+        let click = app.render().activity[0].action.clone().unwrap();
+        app.dispatch(click).unwrap();
+        let show = app.render().request.unwrap();
+        assert_eq!(show.effect, Effect::ShowSettings);
+        app.dispatch(Action::Reply(show.serial, Reply::Success))
+            .unwrap();
+        pump(&mut app);
+        let state = app.render();
+        let back = state.settings_back().unwrap();
+        let page = state.usage.unwrap();
+        assert_eq!(app.source, Source::Codex);
+        assert!(state.search.is_empty() && state.selected_provider.is_none());
+        assert_eq!(app.selection.session.as_deref(), Some(key.as_str()));
+        assert_eq!(app.selection.range, analytics::Range::All);
+        assert_eq!(page.detail.as_deref(), Some("Session details"));
+        assert_eq!(page.sections[0].subtitle, "This Mac · selected session");
+        assert_eq!(app.analysis.as_ref().unwrap().data.usage.total(), expected);
+        let selected = page.sections.iter().find(|s| s.title == "Selected session");
+        if expected > 0 {
+            let Item::Ranking(rows) = &selected.unwrap().content[0] else {
+                panic!("Missing the selected session");
+            };
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].count, expected);
+            assert_eq!(rows[0].title, "Unique Detailed");
+            assert!(!rows[0].detail.iter().any(|i| {
+                matches!(i, Item::Row(r) if matches!(r.title.as_str(), "Started" | "Last active"))
+            }));
+        } else {
+            assert!(selected.is_none());
+            assert!(
+                !page.sections.iter().flat_map(|s| &s.content).any(|i| {
+                    matches!(i, Item::Chart(_) | Item::Ranking(_) | Item::Identifier(_))
+                })
+            );
+        }
+        app.dispatch(back).unwrap();
+        pump(&mut app);
+        let root = app.render().usage.unwrap();
+        assert!(root.tabs[0].selected && !root.can_go_back && root.detail.is_none());
+        assert_eq!(app.source, Source::Codex);
+        assert_eq!(app.selection, Selection::default());
+        assert_eq!(app.analysis.as_ref().unwrap().data.usage.total(), 1950);
+        assert!(app.prefs == saved && Settings::existing(&app.paths.root).unwrap() == saved);
+    }
+    assert!(app.stop());
 }
 
 #[test]

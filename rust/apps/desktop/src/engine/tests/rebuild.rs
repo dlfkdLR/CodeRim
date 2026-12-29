@@ -38,6 +38,8 @@ fn port_rebuild_from_diagnostics_requires_explicit_collection() {
         app.dispatch(Action::Connect(id.into())).unwrap();
         pump(&mut app);
         app.dispatch(Action::SelectProvider(id.into())).unwrap();
+        assert!(has(&app, "expand/storage") && !has(&app, &rebuild));
+        command(&mut app, "expand/storage");
         assert!(has(&app, &pause) && has(&app, &rebuild));
         command(&mut app, &pause);
         pump(&mut app);

@@ -277,6 +277,7 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
     rows.push(choice("Sign in", "Official CLI", "account-new"));
     rows.push(choice("Add profile", "CODEX_HOME", "account-add"));
     sample.accounts = Some(coderim_presentation::AccountPanel {
+        local: None,
         provider: "codex".into(),
         rows,
         busy: false,

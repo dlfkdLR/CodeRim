@@ -109,6 +109,7 @@ impl App {
         self.commit_field(&next, id, key, None)?;
         self.prefs = next;
         self.accounts.names.remove(key);
+        self.accounts.saved_scopes.remove(key);
         self.accounts.viewed = None;
         self.accounts.job.cancel();
         Ok(())
@@ -231,15 +232,19 @@ impl App {
                 self.services.insert(id.into(), original);
                 self.alerts = before_alerts;
                 // Try both independent restorations even after an I/O failure.
-                let snapshot = self.publish();
-                let alerts = self.remember();
-                snapshot?;
-                alerts?;
+                self.save_outputs(true)?;
             }
             return Err(error);
         }
         let previous_profile = self.prefs.monitors.get(id);
         let next_profile = next.monitors.get(id);
+        // The default tool (including a configured executable) can change
+        // without a new selection. Invalidate only after the commit succeeds.
+        if local_source(id).is_some()
+            && previous_profile.map(|m| m.scope()) != next_profile.map(|m| m.scope())
+        {
+            self.local_profiles.forget(id);
+        }
         if self.source.as_str() == id
             && previous_profile.map(|m| (&m.selected, &m.profile_binding))
                 != next_profile.map(|m| (&m.selected, &m.profile_binding))
@@ -351,6 +356,11 @@ impl App {
             }
             Ok(())
         })?;
+        if self.services.contains_key(id)
+            && let Some(source) = local_source(id)
+        {
+            self.discover_profile(source, Duration::ZERO);
+        }
         self.connection_saved(id);
         Ok(())
     }

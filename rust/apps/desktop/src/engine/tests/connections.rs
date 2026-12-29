@@ -57,6 +57,9 @@ fn mac_file_pickers_stay_available_without_exposing_the_stored_value() {
             ("deepseek", "cost_file"),
         ] {
             app.dispatch(Action::SelectProvider(id.into())).unwrap();
+            if field == "codex_path" {
+                command(&mut app, "expand/connection");
+            }
             if field == "quota_file" {
                 enter(&mut app, field, &sample_input(id, field));
             }

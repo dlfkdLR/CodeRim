@@ -5,7 +5,8 @@ use coderim_presentation::provider::{Choice, Status};
 
 #[derive(Default)]
 pub(in crate::engine) struct CatalogState {
-    pub(in crate::engine) from_notch_settings: bool,
+    pub(in crate::engine) parent: Option<Section>,
+    pub(in crate::engine) focus_history: bool,
     // No file path, login, or profile lookup on the presentation path.
     pub(in crate::engine) names: BTreeMap<String, (String, String)>,
     pub(in crate::engine) reports: BTreeMap<String, (String, Timestamp)>,
@@ -35,6 +36,16 @@ impl App {
             && !self.transfer.showing()
     }
 
+    pub(in crate::engine) fn new_local_source(&self, id: &str) -> bool {
+        self.paths.profile == Profile::Mac
+            && local_source(id).is_some()
+            && !self.prefs.monitors.contains_key(id)
+    }
+
+    pub(in crate::engine) fn offer_device_only(&self, id: &str) -> bool {
+        self.new_local_source(id) && self.prefs.collects(id) && self.prefs.allows_limits(id)
+    }
+
     pub(in crate::engine) fn can_register(&self, id: &str) -> bool {
         if contract::provider(id).is_none_or(|p| p.paid)
             || self.services.contains_key(id)
@@ -43,7 +54,7 @@ impl App {
         {
             return false;
         }
-        if matches!(id, "codex" | "ollama-local" | "wayfinder") {
+        if local_source(id).is_some() || matches!(id, "ollama-local" | "wayfinder") {
             return true;
         }
         let Some(m) = self.prefs.monitors.get(id) else {
@@ -81,6 +92,34 @@ impl App {
             || d.display_name().to_lowercase().contains(needle)
             || (d.id == "gemini" && "antigravity gemini".contains(needle))
             || guide.to_lowercase().contains(needle)
+    }
+
+    // Account-wide history is a separate opt-in. A disabled limit check
+    // alone cannot tell us that only local data is being collected.
+    pub(super) fn history_enabled(&self, id: &str) -> bool {
+        id == "codex"
+            && self.paths.profile == Profile::Mac
+            && self.services.get(id).is_some_and(|s| s.account_consent)
+    }
+
+    pub(in crate::engine) fn focus_history_settings(&self, id: &str) -> bool {
+        if id != "codex"
+            || self.paths.profile != Profile::Mac
+            || !self.services.contains_key(id)
+            || self.prefs.monitors.get(id).is_none_or(|m| m.paused)
+            || self.login_cleanup.pauses(id)
+        {
+            return false;
+        }
+        if self.history_enabled(id) && !self.prefs.collects(id) && !self.prefs.allows_limits(id) {
+            return true;
+        }
+        self.section == Section::General && {
+            let query = self.search.to_lowercase();
+            ["이력", "history", "chatgpt"]
+                .iter()
+                .any(|key| query.contains(key))
+        }
     }
 
     /// A drag moves one visible item to another visible slot. Hidden slots

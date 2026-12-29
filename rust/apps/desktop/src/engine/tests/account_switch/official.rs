@@ -99,6 +99,11 @@ fn setup(id: &str, running: bool, refuse: bool, identity: &'static str) -> (Tria
     (trial, driver)
 }
 fn review(trial: &mut Trial) {
+    if !can(&trial.app, &trial.switch) {
+        let more = trial.switch.replace("account-login", "account-more");
+        assert!(can(&trial.app, &more));
+        command(&mut trial.app, &more);
+    }
     assert!(can(&trial.app, &trial.switch));
     command(&mut trial.app, &trial.switch);
     pump(&mut trial.app);

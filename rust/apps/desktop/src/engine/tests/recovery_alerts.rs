@@ -3,7 +3,7 @@ use super::*;
 use coderim_providers::MeasuredAccount;
 use coderim_runtime::refresh::AccountHistory;
 
-fn quota(id: &str, at: i64, five: f64, week: f64) -> Provider {
+pub(super) fn quota(id: &str, at: i64, five: f64, week: f64) -> Provider {
     let mut row = Provider::new(id, true).unwrap();
     row.limits.state = State::Ready;
     row.limits.updated_at = Timestamp::from_millisecond(at).ok();
@@ -38,7 +38,7 @@ fn send(
         .request(Reason::User, Cadence::Manual, 0)
         .unwrap()
         .with_measured_account(owner);
-    app.complete(Completed::Limit(id.into(), ticket, Box::new(value)))
+    app.complete(Completed::Limit(id.into(), ticket, Box::new(value), None))
         .unwrap();
 }
 fn toggle(app: &App, label: &str, state: &str) -> Action {

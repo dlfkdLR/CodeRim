@@ -7,8 +7,50 @@ use jobs::Operation;
 
 const PROJECT: &str = "https://github.com/dlfkdLR/CodeRim";
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Registration {
+    Connect,
+    DeviceOnly,
+    Picker,
+}
+
+/// Derived files may fail independently of preferences. Always try to save
+/// a revocation and clear both outputs before reporting an export error.
+enum Publication {
+    Unchanged,
+    Retry,
+    Snapshot,
+    Limits { refresh: Option<String> },
+}
+
 impl App {
     pub(super) fn dispatch(&mut self, action: Action) -> Result<()> {
+        // Retire stale serials before another command can reconnect the same
+        // provider or restore the same preference values.
+        self.retire_limit_alerts();
+        // Once Usage has shown a service, keep it and its filters together
+        // even if another startup probe finishes after the user navigates away.
+        if self.section == Section::Usage && self.services.contains_key(self.source.as_str()) {
+            self.local_profiles.preserve_order();
+        }
+        // A queued refresh must not dismiss an inline profile review.
+        // Other prompts, including one-use billing approval, still expire
+        // on a refresh so they cannot authorize a later request.
+        if self.paths.profile == Profile::Mac
+            && self.accounts.visible
+            && matches!(
+                self.pending,
+                Some(Pending::RemoveAccount(..) | Pending::OpenTool(_))
+            )
+            && (action == Action::Refresh
+                || matches!(&action, Action::Command(key)
+                if matches!(key.split('/').next(), Some(
+                    "ring-refresh" | "usage-refresh" | "detect-local"
+                    | "account-detect" | "retry" | "history-refresh"
+                ))))
+        {
+            return Ok(());
+        }
         // An obsolete or duplicated notification click must not dismiss a
         // confirmation or cancel a newer focus request while it is in flight.
         if let Action::FocusSession(serial) = &action
@@ -24,9 +66,14 @@ impl App {
         {
             return Ok(());
         }
-        // URL events are external. They cannot dismiss an in-flight prompt
+        if let Action::OpenLimitAlert(serial) = &action
+            && (self.accounts.visible || !self.limit_links.contains_key(serial))
+        {
+            return Ok(());
+        }
+        // URL and notification events cannot dismiss an in-flight prompt
         // or interrupt a reviewed operation, sign-in or phone pairing.
-        if matches!(action, Action::OpenWidget(_))
+        if matches!(action, Action::OpenWidget(_) | Action::OpenLimitAlert(_))
             && (self.paths.profile != Profile::Mac
                 || self.pending.is_some()
                 || self
@@ -43,6 +90,13 @@ impl App {
         // pending focus request or cancel a provider sign-in.
         if let Action::SystemStatus(status) = &action {
             if self.paths.profile == Profile::Mac && !self.transfer.showing() {
+                self.sync_calendar(Timestamp::now(), TimeZone::system());
+                // The native host reports status on foreground activation.
+                // Recheck sign-ins without routing away from the current page,
+                // clearing the search field, or requesting account limits.
+                if self.prefs.cadence != Cadence::Manual {
+                    self.revisit_profiles();
+                }
                 self.inspection.notifications = status.notifications;
                 self.automatic_updates = status.automatic_updates;
                 if let Some(enabled) = status.login {
@@ -118,11 +172,12 @@ impl App {
             self.usage.expanded_limits.clear();
         }
         let previous = self.prefs.clone();
-        let mut projection = Ok(());
+        let mut projection = Publication::Unchanged;
         if matches!(
             action,
             Action::OpenSection(_)
                 | Action::OpenWidget(_)
+                | Action::OpenLimitAlert(_)
                 | Action::OpenAccounts(_)
                 | Action::Connect(_)
                 | Action::Search(_)
@@ -137,11 +192,37 @@ impl App {
         }
         match action {
             Action::OpenWidget(route) => self.open_widget(route),
+            Action::OpenLimitAlert(serial) => self.open_limit_alert(serial),
             Action::OpenSection(section) => {
-                self.catalog.from_notch_settings = false;
-                let back = section == Section::Providers
-                    && self.section == section
-                    && self.selected.is_some();
+                if matches!(
+                    section,
+                    Section::General | Section::Providers | Section::Usage
+                ) {
+                    self.revisit_profiles();
+                }
+                if section == Section::Diagnostics && self.paths.profile == Profile::Mac {
+                    let inspect = match self.section {
+                        Section::Providers if self.expanded_settings.contains("storage") => {
+                            self.selected.as_deref().filter(|id| {
+                                local_source(id).is_some() && self.services.contains_key(*id)
+                            })
+                        }
+                        Section::Usage => self
+                            .services
+                            .get(self.source.as_str())
+                            .filter(|s| self.source_needs_access(&s.provider))
+                            .map(|_| self.source.as_str()),
+                        _ => None,
+                    };
+                    if let Some(id) = inspect {
+                        self.inspection.expanded.insert(id.into());
+                    }
+                }
+                let parent = self.catalog.parent.take().unwrap_or(Section::Providers);
+                self.catalog.focus_history = false;
+                let back = self.section == Section::Providers
+                    && self.selected.is_some()
+                    && section == parent;
                 #[cfg(target_os = "macos")]
                 if section == Section::Notch {
                     self.chimes = coderim_macos::chime::names(&self.paths.home);
@@ -154,8 +235,10 @@ impl App {
                     self.provider_search.clear();
                     String::new()
                 };
-                self.selection.search.clear();
-                self.usage.clear_search();
+                if !(back && section == Section::Usage) {
+                    self.selection.search.clear();
+                    self.usage.clear_search();
+                }
                 self.analyze();
             }
             Action::FocusSession(serial) => self.focus_session(serial),
@@ -174,28 +257,18 @@ impl App {
                 self.request(Effect::ShowSettings, Response::Native);
             }
             Action::SelectProvider(id) if contract::provider(&id).is_some() => {
-                self.catalog.from_notch_settings = self.paths.profile == Profile::Mac
-                    && self.section == Section::Notch
-                    && id == "ollama";
-                if self.section == Section::Providers && self.selected.is_none() {
-                    self.provider_search = std::mem::take(&mut self.search);
-                }
-                self.section = Section::Providers;
-                self.selected = Some(id);
-                self.search.clear();
-                self.invalidate_query();
+                self.open_provider(id);
             }
             Action::Search(needle)
                 if self.section == Section::Providers
+                    || (self.section == Section::General && self.paths.profile == Profile::Mac)
                     || (self.section == Section::Usage && self.prefs.show_detail) =>
             {
                 self.activity.page = 0;
-                let query = needle
-                    .chars()
-                    .filter(|c| !c.is_control())
-                    .take(180)
-                    .collect();
-                if self.section == Section::Providers {
+                let query = coderim_presentation::search_query(&needle);
+                if self.section == Section::General {
+                    self.search = query;
+                } else if self.section == Section::Providers {
                     self.search = query;
                     self.selected = None;
                 } else if self.paths.profile == Profile::Mac {
@@ -230,14 +303,13 @@ impl App {
                 self.prefs.windows_position = position;
             }
             Action::SetSize(value) => self.prefs.size = value,
-            Action::Connect(id) => self.register(&id, true)?,
-            // Persist the opt-out even if exporting the smaller list fails.
-            Action::Disconnect(id) => projection = self.disconnect(&id),
-            Action::Command(command) => self.command(&command)?,
+            Action::Connect(id) => self.register(&id, Registration::Connect)?,
+            Action::Disconnect(id) => projection = self.disconnect(&id)?,
+            Action::Command(command) => projection = self.command(&command)?,
             Action::CheckUpdates => self.request(Effect::CheckUpdates, Response::Native),
             Action::Reply(serial, reply) => self.response(serial, reply)?,
             Action::Wake | Action::Refresh => {
-                let changed = self.sync_calendar(Timestamp::now(), TimeZone::system());
+                let changed = self.queue_calendar(Timestamp::now(), TimeZone::system());
                 if !changed && action == Action::Wake && self.analysis.is_some() {
                     self.analyze();
                 }
@@ -248,9 +320,9 @@ impl App {
                 } else {
                     Reason::User
                 };
-                for id in self.prefs.ordered.clone() {
-                    self.refresh(&id, reason);
-                }
+                self.refresh_all(reason);
+                projection = Publication::Retry;
+                self.start_calendar_reads();
             }
             _ => {}
         }
@@ -259,10 +331,30 @@ impl App {
             self.mobile.invalidate();
         }
         self.schedule_activity(false);
-        if self.prefs != previous {
-            self.prefs.save_user_change(&self.paths.root, &previous)?;
-        }
-        projection
+        let saved = if self.prefs != previous {
+            self.retire_limit_alerts();
+            self.prefs.save_user_change(&self.paths.root, &previous)
+        } else {
+            Ok(())
+        };
+        let published = match projection {
+            Publication::Unchanged => Ok(()),
+            Publication::Retry => self.retry_writes(),
+            Publication::Snapshot => self.publish(),
+            Publication::Limits { refresh } => {
+                let result = self.save_outputs(true);
+                if let Some(id) = refresh
+                    && saved.is_ok()
+                    && result.is_ok()
+                {
+                    self.refresh(&id, Reason::User);
+                }
+                result
+            }
+        };
+        saved?;
+        self.resume_registration();
+        published
     }
 
     /// Persist consent before scheduling work that relies on it. A stale
@@ -273,9 +365,43 @@ impl App {
         Ok(())
     }
 
-    fn register(&mut self, id: &str, select: bool) -> Result<()> {
+    fn open_provider(&mut self, id: String) {
+        if let Some(source) = local_source(&id) {
+            self.discover_profile(source, Duration::from_secs(15));
+        }
+        if self.selected.as_deref() != Some(&id) {
+            self.expanded_settings
+                .retain(|key| matches!(key.as_str(), "phone" | "display" | "advanced"));
+        }
+        self.catalog.parent = (self.paths.profile == Profile::Mac
+            && matches!(
+                self.section,
+                Section::Usage | Section::General | Section::Notch | Section::Diagnostics
+            ))
+        .then_some(self.section);
+        self.catalog.focus_history = self.focus_history_settings(&id);
+        if self.catalog.parent.is_some()
+            || (self.section == Section::Providers && self.selected.is_none())
+        {
+            self.provider_search = std::mem::take(&mut self.search);
+        }
+        self.section = Section::Providers;
+        self.selected = Some(id);
+        self.search.clear();
+        self.invalidate_query();
+    }
+
+    fn register(&mut self, id: &str, route: Registration) -> Result<()> {
         let mut next = self.prefs.clone();
         next.connect(id)?;
+        // The picker has a single Add action. On a first connection it
+        // matches automatic setup. Reconnecting keeps the reviewed choices.
+        if (route == Registration::DeviceOnly
+            || route == Registration::Picker && self.new_local_source(id))
+            && next.allows_limits(id)
+        {
+            next.limits_disabled.push(id.into());
+        }
         self.apply_preferences(next)?;
         self.resolve_profile(id);
         let monitor = &self.prefs.monitors[id];
@@ -284,18 +410,20 @@ impl App {
                 Service::new(id, &monitor.scope(), self.paths.profile).ok_or("Unknown provider")?;
             self.services.insert(id.into(), service);
         }
-        if select {
-            if let Some(source) = local_source(id)
-                && source != self.source
-            {
-                self.select_source(source);
-            }
+        if let Some(source) = local_source(id)
+            && source != self.source
+            && (route != Registration::Picker || !self.services.contains_key(self.source.as_str()))
+        {
+            self.select_source(source);
+        }
+        if route != Registration::Picker {
             self.selected = Some(id.into());
         }
         if self.usage.failed_add.as_deref() == Some(id) {
             self.usage.failed_add = None;
         }
         self.configure_watches();
+        self.local_profiles.forget(id);
         self.refresh(id, Reason::User);
         Ok(())
     }
@@ -312,10 +440,12 @@ impl App {
         self.analyze();
     }
 
-    fn disconnect(&mut self, id: &str) -> Result<()> {
+    fn disconnect(&mut self, id: &str) -> Result<Publication> {
+        self.local_profiles.forget(id);
         if let Some(mut service) = self.services.remove(id) {
             service.invalidate("", &mut self.alerts);
             self.prefs.disconnect(id)?;
+            self.inspection.expanded.remove(id);
             self.profile_roots.remove(id);
             self.catalog.names.remove(id);
             self.catalog.reports.remove(id);
@@ -324,7 +454,9 @@ impl App {
             self.failed.remove(id);
             if self.source.as_str() == id {
                 self.usage.reset();
-                self.prefs.usage_provider = None;
+                if self.catalog.parent == Some(Section::Usage) {
+                    self.provider_search.clear();
+                }
                 self.source = self
                     .prefs
                     .ordered
@@ -338,15 +470,14 @@ impl App {
             }
             self.analyze();
             self.mobile.invalidate();
-            self.publish()?;
-            self.remember()?;
             self.configure_watches();
             self.message(
                 "모니터링을 중지했습니다. 로그인과 로컬 기록은 유지됩니다.",
                 "Monitoring stopped. Your login and local history are preserved.",
             );
+            return Ok(Publication::Limits { refresh: None });
         }
-        Ok(())
+        Ok(Publication::Unchanged)
     }
 
     fn response(&mut self, serial: u64, reply: Reply) -> Result<()> {
@@ -355,6 +486,16 @@ impl App {
         }
         let Some((_, purpose)) = self.effect.take() else {
             return Ok(());
+        };
+        // Saving a CLI path can create the monitor before the first Connect.
+        // That setting alone must not make Add look like a quota opt-in.
+        let initial_setup = match &purpose {
+            Response::Connection(id, None) | Response::Setting(id, _, None)
+                if self.new_local_source(id) =>
+            {
+                Some(id.clone())
+            }
+            _ => None,
         };
         match (purpose, reply) {
             (Response::SignIn, Reply::Success) => {}
@@ -374,7 +515,12 @@ impl App {
             (Response::Folder(id), Reply::Text(text))
                 if self.accounts.owner.as_ref() == Some(&id) =>
             {
-                self.probe_account(id, PathBuf::from(text.trim()), false, accounts::Work::Save)?;
+                self.probe_account(
+                    id,
+                    PathBuf::from(text.trim()),
+                    false,
+                    accounts::Work::Save(None),
+                )?;
             }
             (Response::Qr, Reply::Cancel | Reply::Failed) => self.cancel_pairing(),
             (target @ (Response::Computer | Response::Relay), Reply::Text(value)) => {
@@ -447,10 +593,18 @@ impl App {
             ),
             _ => {}
         }
+        if let Some(id) = initial_setup
+            && self.prefs.monitors.contains_key(&id)
+            && self.prefs.allows_limits(&id)
+        {
+            let mut next = self.prefs.clone();
+            next.limits_disabled.push(id);
+            self.apply_preferences(next)?;
+        }
         Ok(())
     }
 
-    fn command(&mut self, id: &str) -> Result<()> {
+    fn command(&mut self, id: &str) -> Result<Publication> {
         let prefs = &mut self.prefs;
         match id {
             cmd if cmd == "import" || cmd.starts_with("import-") => self.transfer_action(cmd)?,
@@ -458,7 +612,13 @@ impl App {
             "focus-retry" | "focus-usage" => self.retry_focus(id == "focus-usage"),
             "debug-log" => self.toggle_logging()?,
             "open-log" => self.reveal_diagnostics()?,
+            "retry-exports"
+                if self.section == Section::Diagnostics && self.pending_writes.any() =>
+            {
+                return Ok(Publication::Retry);
+            }
             "language" => prefs.ko = !prefs.ko,
+            "detect-local" if self.paths.profile == Profile::Mac => self.detect_now(),
             "login-settings" if self.paths.profile == Profile::Mac && self.login_pending => self
                 .request(
                     Effect::Open(
@@ -498,10 +658,7 @@ impl App {
                 if self.paths.profile == Profile::Mac {
                     if !prefs.show_time {
                         self.usage.reset();
-                        self.selection.search.clear();
-                        if self.section == Section::Usage {
-                            self.search.clear();
-                        }
+                        self.reset_usage_filters();
                     }
                     self.analyze();
                 }
@@ -590,20 +747,21 @@ impl App {
                 *flag = !*flag;
                 if !*flag {
                     self.usage.reset();
-                    if self.selection.dimension == dim {
-                        self.selection.dimension = Dimension::Model;
-                    }
-                    if matches!(dim, Dimension::Project | Dimension::Session) {
-                        // A nested model or date view can still be restricted
-                        // by a project or session selected several steps ago.
+                    if self.paths.profile == Profile::Mac {
+                        self.reset_usage_filters();
+                    } else if matches!(dim, Dimension::Project | Dimension::Session) {
                         self.selection = Selection {
                             range: self.selection.range,
                             ..Selection::default()
                         };
-                        self.activity.page = 0;
                         if self.section == Section::Usage {
                             self.search.clear();
                         }
+                    } else if self.selection.dimension == dim {
+                        self.selection.dimension = Dimension::Model;
+                    }
+                    if matches!(dim, Dimension::Project | Dimension::Session) {
+                        self.activity.page = 0;
                         if dim == Dimension::Session {
                             self.activity.show_chats = false;
                         }
@@ -654,13 +812,14 @@ impl App {
                         if self.paths.profile == Profile::Mac
                             && self.section == Section::Usage
                             && self.source.as_str() == arg
-                            && self
-                                .services
-                                .get(arg)
-                                .is_some_and(|s| !s.busy() && !s.local_job.busy())
+                            && self.services.get(arg).is_some_and(|s| {
+                                !s.busy() && (!s.local_job.busy() || self.calendar_read_only(arg))
+                            })
                             && self.prefs.ordered.iter().any(|id| id == arg) =>
                     {
+                        self.queue_calendar(Timestamp::now(), TimeZone::system());
                         self.refresh(arg, Reason::User);
+                        self.start_calendar_reads();
                     }
                     "list-mute"
                         if self.paths.profile == Profile::Mac
@@ -673,9 +832,38 @@ impl App {
                         let monitor = self.prefs.monitor(arg)?;
                         monitor.muted = !monitor.muted;
                     }
+                    "expand" | "collapse"
+                        if matches!(
+                            arg,
+                            "phone"
+                                | "display"
+                                | "advanced"
+                                | "history"
+                                | "storage"
+                                | "connection"
+                                | "statusline"
+                                | "statusline-management"
+                        ) =>
+                    {
+                        if cmd == "expand" {
+                            self.expanded_settings.insert(arg.into());
+                        } else {
+                            self.expanded_settings.remove(arg);
+                        }
+                    }
                     "expand-limits" => self.toggle_extra_limits(arg),
+                    "auto-detect" => self.toggle_discovery(arg)?,
+                    "connect-device"
+                        if self.section == Section::Providers
+                            && self.selected.as_deref() == Some(arg)
+                            && self.offer_device_only(arg) =>
+                    {
+                        self.register(arg, Registration::DeviceOnly)?;
+                    }
                     "picker-add" if self.provider_list_active() => {
-                        if self.can_register(arg) && self.register(arg, false).is_err() {
+                        if self.can_register(arg)
+                            && self.register(arg, Registration::Picker).is_err()
+                        {
                             self.usage.failed_add = Some(arg.to_owned());
                             self.message(
                                 "저장하지 못했습니다. 다시 시도하세요.",
@@ -694,11 +882,25 @@ impl App {
                         if let Some((id, to)) = arg.split_once('/')
                             && self.reorder_filtered(id, to)
                         {
-                            self.publish()?;
+                            return Ok(Publication::Snapshot);
                         }
                     }
                     "choose" => self.choose_option(arg)?,
                     "remote" => self.open_remote(arg),
+                    "overview-history"
+                        if arg == "setup"
+                            && self.paths.profile == Profile::Mac
+                            && self.section == Section::Usage
+                            && self.source == Source::Codex
+                            && self.usage_tab() == usage::Tab::Overview
+                            && self.usage.current.detail.is_none()
+                            && self.services.contains_key("codex")
+                            && self.prefs.monitors.get("codex").is_some_and(|m| !m.paused)
+                            && !self.login_cleanup.pauses("codex") =>
+                    {
+                        self.open_provider("codex".into());
+                        self.catalog.focus_history = true;
+                    }
                     "overview-history"
                         if self.paths.profile == Profile::Mac
                             && self.section == Section::Usage
@@ -722,7 +924,9 @@ impl App {
                             if self.paths.profile == Profile::Mac {
                                 self.prefs.usage_provider = Some(arg.to_owned());
                             }
-                            self.select_source(source);
+                            if source != self.source || self.paths.profile != Profile::Mac {
+                                self.select_source(source);
+                            }
                         }
                     }
                     "range" | "dimension" | "bucket" | "drill" | "reset-filter" => {
@@ -731,7 +935,7 @@ impl App {
                     "pause" | "local-limits"
                         if local_source(arg).is_some() && self.services.contains_key(arg) =>
                     {
-                        self.toggle_source(arg, cmd == "local-limits")?;
+                        return self.toggle_source(arg, cmd == "local-limits");
                     }
                     "rebuild" => self.local(arg, Operation::Rebuild),
                     "rebuild-settings" | "reconnect" if self.services.contains_key(arg) => {
@@ -741,12 +945,15 @@ impl App {
                         self.invalidate_query();
                     }
                     "records-expand" | "records-collapse"
-                        if self.section == Section::Diagnostics && local_source(arg).is_some() =>
+                        if self.section == Section::Diagnostics
+                            && local_source(arg).is_some()
+                            && self.services.contains_key(arg)
+                            && !self.clear_pending(arg) =>
                     {
                         if cmd == "records-expand" {
-                            self.inspection.collapsed.remove(arg);
+                            self.inspection.expanded.insert(arg.to_owned());
                         } else {
-                            self.inspection.collapsed.insert(arg.to_owned());
+                            self.inspection.expanded.remove(arg);
                         }
                     }
                     "clear" if self.services.contains_key(arg) => {
@@ -761,11 +968,11 @@ impl App {
                 }
             }
         }
-        Ok(())
+        Ok(Publication::Unchanged)
     }
-    fn toggle_source(&mut self, id: &str, limits: bool) -> Result<()> {
+    fn toggle_source(&mut self, id: &str, limits: bool) -> Result<Publication> {
         if self.prefs.monitors[id].paused {
-            return Ok(());
+            return Ok(Publication::Unchanged);
         }
         let mut next = self.prefs.clone();
         let disabled = if limits {
@@ -775,7 +982,7 @@ impl App {
         };
         let turning_on = disabled.iter().any(|v| v == id);
         if limits && turning_on && self.login_cleanup.pauses(id) {
-            return Ok(());
+            return Ok(Publication::Unchanged);
         }
         if turning_on {
             disabled.retain(|v| v != id);
@@ -788,6 +995,13 @@ impl App {
             self.apply_preferences(next)?;
         } else {
             self.prefs = next;
+        }
+        if let Some(source) = local_source(id) {
+            if !self.prefs.collects(id) && !self.prefs.allows_limits(id) {
+                self.local_profiles.forget(id);
+            } else if turning_on && !limits {
+                self.discover_profile(source, Duration::ZERO);
+            }
         }
         if limits {
             if id == "codex" && !turning_on {
@@ -804,23 +1018,18 @@ impl App {
                 .clear_limits(&mut self.alerts);
             self.notice = None;
             self.mobile.invalidate();
-            let alerts = self.remember();
-            let snapshot = self.publish();
-            alerts?;
-            snapshot?;
-            if turning_on {
-                self.refresh(id, Reason::User);
-            }
-        } else {
-            self.services.get_mut(id).unwrap().local_job.cancel();
-            self.configure_watches();
-            self.reset_activity();
-            self.mobile.invalidate();
-            if turning_on {
-                self.local(id, Operation::Scan);
-            }
+            return Ok(Publication::Limits {
+                refresh: turning_on.then(|| id.to_owned()),
+            });
         }
-        Ok(())
+        self.services.get_mut(id).unwrap().local_job.cancel();
+        self.configure_watches();
+        self.reset_activity();
+        self.mobile.invalidate();
+        if turning_on {
+            self.local(id, Operation::Scan);
+        }
+        Ok(Publication::Unchanged)
     }
 
     fn set_history_consent(&mut self, enable: bool) -> Result<()> {
@@ -893,18 +1102,31 @@ impl App {
                     })
                     .collect();
                 let title = schema.display_name().to_owned();
-                let detail=if schema.fields.iter().any(|key|providers::connection::destination(&id,key)){
-                    self.text("대상을 변경하면 이전 키는 삭제됩니다. 새 대상에 사용할 키만 함께 입력하세요. 나머지 설정은 빈칸으로 두면 유지됩니다.",
-                        "Changing the destination clears old keys. Enter only keys for the new destination. Leave other fields blank to keep them.")
-                }else{
-                    self.text("변경할 항목만 입력하세요. 빈칸은 기존 값을 유지합니다. 이 기기의 보관소에 함께 저장됩니다.",
-                        "Fill only the fields to change. Blank fields keep their values. Settings are saved together on this device.")
-                }.into();
+                let detail = if id == "codex" && schema.fields.as_slice() == ["codex_path"] {
+                    self.text(
+                        "Codex CLI 실행 파일의 전체 경로를 입력하세요. 비워 두면 기존 설정이 유지됩니다.",
+                        "Enter the full path to the Codex CLI executable. Leave it blank to keep the current setting.",
+                    )
+                } else if schema
+                    .fields
+                    .iter()
+                    .any(|key| providers::connection::destination(&id, key))
+                {
+                    self.text(
+                        "대상을 변경하면 이전 키는 삭제됩니다. 새 대상에 사용할 키만 함께 입력하세요. 나머지 설정은 빈칸으로 두면 유지됩니다.",
+                        "Changing the destination clears old keys. Enter only keys for the new destination. Leave other fields blank to keep them.",
+                    )
+                } else {
+                    self.text(
+                        "변경할 항목만 입력하세요. 빈칸은 기존 값을 유지합니다. 이 기기의 보관소에 함께 저장됩니다.",
+                        "Fill only the fields to change. Blank fields keep their values. Settings are saved together on this device.",
+                    )
+                };
                 let scope = monitor.map(|m| m.scope());
                 self.request(
                     Effect::Connection {
                         title,
-                        detail,
+                        detail: detail.into(),
                         fields,
                     },
                     Response::Connection(id, scope),
@@ -955,11 +1177,8 @@ impl App {
                     && let Some(row) = self.snapshot(now).providers.iter().find(|p| p.id == id)
                 {
                     let before = self.alerts.clone();
-                    if self.alerts.change_recovery(s, row, now, arg)
-                        && let Err(error) = self.remember()
-                    {
-                        self.alerts = before;
-                        return Err(error);
+                    if self.alerts.change_recovery(s, row, now, arg) {
+                        self.remember_or_revert(before)?;
                     }
                 }
             }
@@ -1147,15 +1366,7 @@ impl App {
                     Dimension::Role => return,
                 }
             }
-            "reset-filter" => {
-                *selection = Selection {
-                    intervals: selection.intervals,
-                    range: selection.range,
-                    ..Selection::default()
-                };
-                self.search.clear();
-                self.usage.clear_search();
-            }
+            "reset-filter" => self.reset_usage_filters(),
             _ => return,
         }
         self.analyze();

@@ -128,7 +128,9 @@ impl Check {
             _ => return None,
         };
         // A shell override does not establish which login the desktop uses.
-        (actual == &self.paths.home.join(leaf)).then(|| actual.clone())
+        (actual == &self.paths.home.join(leaf)
+            && (self.id != "claude" || !self.paths.claude_override))
+            .then(|| actual.clone())
     }
     fn identify(&self, folder: &Path, require_id: bool) -> Option<Account> {
         let mut request = self.request()?;
@@ -136,7 +138,7 @@ impl Check {
         accounts::identify(
             request,
             folder.to_owned(),
-            self.id == "claude" && folder == self.paths.home.join(".claude"),
+            self.id == "claude" && self.paths.default_claude_folder(folder),
             self.probe,
         )
         .ok()
@@ -458,6 +460,9 @@ impl App {
         {
             return Ok(());
         }
+        if finalizing {
+            self.local_profiles.forget(&id);
+        }
         match result{
             Some(Outcome::Preview(mut plan))=>{
                 if sampled.elapsed()>=activity::SCAN_INTERVAL{plan.idle=false;}
@@ -488,6 +493,7 @@ impl App {
                     self.mobile.invalidate();
                 }
                 self.start_official(id,Step::SignIn(plan,resume))?;
+                return Ok(());
             }
             Some(Outcome::Added(account))=>self.save_profile(&id,account)?,
             Some(Outcome::Completed{verified,unchanged,resume,reopened,prior})=>{
@@ -515,6 +521,9 @@ impl App {
             }
             None=>self.message("공식 CLI, 계정 또는 작업 상태를 확인할 수 없어 중단했습니다. 공식 도구에서 로그인 상태를 확인하세요.",
                 "Could not verify the CLI, profile or session state. Check sign-in in the official tool."),
+        }
+        if finalizing && let Some(source) = local_source(&id) {
+            self.discover_profile(source, Duration::ZERO);
         }
         Ok(())
     }

@@ -55,6 +55,14 @@ pub(super) fn open_usage(paths: Paths) -> App {
     pump(&mut app);
     app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
     pump(&mut app);
+    if app.paths.profile == Profile::Mac {
+        let page = app.render().usage.unwrap();
+        assert!(page.tabs[0].selected, "Mac opens the overview");
+        let analytics = Action::Command("usage/analytics".into());
+        assert!(page.contains(&analytics));
+        app.dispatch(analytics).unwrap();
+        pump(&mut app);
+    }
     app
 }
 

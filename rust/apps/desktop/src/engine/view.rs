@@ -188,6 +188,21 @@ impl App {
             {
                 self.launch_rows(&mut rows, launch);
             }
+            if let Pending::RemoveAccount(id, key) = pending {
+                let name = self.accounts.names.get(key).cloned().unwrap_or_else(|| {
+                    let position = self
+                        .prefs
+                        .monitors
+                        .get(id)
+                        .and_then(|m| m.accounts.iter().position(|k| k == key))
+                        .map_or(String::new(), |n| format!(" {}", n + 1));
+                    format!(
+                        "{id} · {}{position}",
+                        self.text("저장된 프로필", "Saved profile")
+                    )
+                });
+                rows.info("목록에서 제거할 프로필", "Profile to forget", name);
+            }
             let detail=match pending{
                 Pending::SignIn(_)=>self.text("기본 브라우저에서 권한을 확인하세요. 승인하면 이 서비스의 액세스 토큰을 OS 보관소에 저장하고 기존 토큰을 대체합니다.","Review access in your browser. Approval replaces this provider’s access token in your OS credential store."),
                 Pending::OpenTool(_)=>self.text("프로필을 다시 확인한 뒤 새 터미널에서 CLI를 실행합니다. 감시 프로필, 기존 세션과 기본 로그인은 그대로입니다.","Recheck the profile and open a new terminal. Monitoring, existing sessions and the default login stay unchanged."),
@@ -227,6 +242,9 @@ impl App {
                 rows.cmd("취소", "Cancel", "", "cancel");
             } else if matches!(pending, Pending::Pair(_)) {
                 self.phone_preview(&mut rows, false, Some(&detail));
+            } else if matches!(pending, Pending::RemoveAccount(..)) {
+                rows.cmd("목록에서 제거", "Forget profile", detail, "confirm");
+                rows.cmd("취소", "Cancel", "", "cancel");
             } else {
                 rows.cmd("확인", "Confirm", detail, "confirm");
                 rows.cmd("취소", "Cancel", "", "cancel");
@@ -243,14 +261,22 @@ impl App {
             } else {
                 self.account_rows(&mut panel, id);
             }
+            let busy = self.accounts.job.busy() || self.login_cleanup.busy();
+            let reviewing = account_prompt
+                || self.accounts.login.is_some()
+                || self.accounts.review.is_some()
+                || self.accounts.viewed.is_some();
+            let local = if busy || reviewing {
+                None
+            } else {
+                self.local_login(id)
+            };
             coderim_presentation::AccountPanel {
                 provider: id.into(),
+                local,
                 rows: panel.list,
-                busy: self.accounts.job.busy() || self.login_cleanup.busy(),
-                reviewing: account_prompt
-                    || self.accounts.login.is_some()
-                    || self.accounts.review.is_some()
-                    || self.accounts.viewed.is_some(),
+                busy,
+                reviewing,
             }
         });
         if !self.transfer.showing() && (self.pending.is_none() || account_prompt) {
@@ -292,12 +318,34 @@ impl App {
         };
         let status = if !self.banner.is_empty() {
             self.banner.clone()
+        } else if self.pending_writes.any() {
+            self.text(
+                "저장 대기 중 · 진단에서 다시 시도",
+                "Save pending · Retry in Diagnostics",
+            )
+            .into()
         } else if self
             .services
             .values()
             .any(|s| s.busy() || s.local_job.busy())
         {
             self.text("사용량 갱신 중…", "Refreshing usage…").to_owned()
+        } else if self.services.is_empty()
+            && (self.local_profiles.checking("codex") || self.local_profiles.checking("claude"))
+        {
+            self.text("이 Mac 확인 중…", "Checking this Mac…").into()
+        } else if self.services.is_empty() && self.local_profiles.enabled() {
+            let ids = ["codex", "claude"];
+            if ids.iter().any(|id| self.local_profiles.available(id)) {
+                self.text("서비스 연결 대기 중", "Review detected services")
+            } else if !ids.iter().any(|id| self.may_detect_new(id)) {
+                self.text("자동 감지 꺼짐", "Automatic detection off")
+            } else if self.prefs.cadence == Cadence::Manual {
+                self.text("새로고침 · 수동", "Refresh · Manual")
+            } else {
+                self.text("로컬 서비스 자동 감지 켜짐", "Automatic detection on")
+            }
+            .to_owned()
         } else if self.services.is_empty() {
             self.text(
                 "서비스를 선택해 시작하세요.",
@@ -352,6 +400,7 @@ impl App {
             folded_arcs: p.folded_arcs,
             expand_serial: self.activity.expand,
             task_revision: self.activity.revision,
+            limit_alerts: self.live_limit_alerts(now),
             activity: self.activity_rows(now),
             edge: p.edge,
             size: p.size,
@@ -1126,7 +1175,7 @@ impl App {
         };
         let id = &desc.id;
         let prefs = self.prefs.monitors.get(id);
-        if self.catalog.from_notch_settings && id == "ollama" {
+        if self.catalog.parent == Some(Section::Notch) && id == "ollama" {
             r.row(
                 self.text("노치 설정", "Notch settings"),
                 "Ollama Cloud",
@@ -1939,7 +1988,7 @@ impl App {
                 continue;
             };
             if self.paths.profile == Profile::Mac {
-                let expanded = !self.inspection.collapsed.contains(id) || self.clear_pending(id);
+                let expanded = self.inspection.expanded.contains(id) || self.clear_pending(id);
                 let cmd = if expanded {
                     "records-collapse"
                 } else {

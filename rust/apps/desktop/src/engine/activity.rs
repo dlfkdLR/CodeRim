@@ -1017,30 +1017,36 @@ impl App {
         if !self.services.contains_key(item.provider) {
             return;
         }
-        self.section = Section::Usage;
-        if let Some(source) = local_source(item.provider) {
-            // A delayed focus reply may arrive after the user has disabled
-            // session analytics. The fallback must not restore its filter.
-            let select = self.chat_enabled(item.provider);
-            self.activity.local_target = select.then(|| item.clone());
-            self.usage.reset();
+        self.begin_usage_route();
+        let source = local_source(item.provider);
+        if let Some(source) = source {
             self.source = source;
-            self.selection = if select {
-                Selection {
-                    session: Some(item.key.clone()),
-                    range: analytics::Range::All,
-                    ..Selection::default()
-                }
-            } else {
-                Selection::default()
+        }
+        // A delayed focus reply may arrive after the user has disabled
+        // session analytics. Never restore the filter in that case.
+        let mac = self.paths.profile == Profile::Mac;
+        let select = source.is_some()
+            && self.chat_enabled(item.provider)
+            && (!mac
+                || (!self.clear_pending(item.provider)
+                    && !matches!(item.key.as_str(), "" | "unknown")
+                    && (self.prefs.show_agents || item.parent.is_none())));
+        self.activity.local_target = select.then(|| item.clone());
+        if select {
+            let selection = Selection {
+                session: Some(item.key.clone()),
+                range: analytics::Range::All,
+                ..Selection::default()
             };
-            self.search.clear();
-            self.analyze();
+            if mac {
+                // The Mac overview always shows device totals. Use the same
+                // session detail and Back path as a selection in the list.
+                self.push_usage(usage::Detail::Session, selection);
+            } else {
+                self.selection = selection;
+                self.analyze();
+            }
         } else {
-            self.activity.local_target = None;
-            self.usage.reset();
-            self.selection = Selection::default();
-            self.search.clear();
             self.analyze();
         }
         self.request(Effect::ShowSettings, Response::Native);
@@ -1132,6 +1138,10 @@ fn chat_rows_page_after_search_and_hide_cached_entries_when_protected() {
             app.open_local_session(&target);
             assert!(app.selection.session.is_none());
             assert!(app.activity.local_target.is_none());
+            if profile == Profile::Mac {
+                let page = app.render().usage.unwrap();
+                assert!(page.detail.is_none() && !page.can_go_back && page.tabs[0].selected);
+            }
             app.effect = None;
             app.source = Source::Codex;
         }
@@ -1139,6 +1149,25 @@ fn chat_rows_page_after_search_and_hide_cached_entries_when_protected() {
         app.prefs.show_sessions = true;
         app.source = Source::Claude;
         hidden(&mut app);
+        if profile == Profile::Mac {
+            app.prefs.show_agents = false;
+            for (key, parent) in [("child", Some("parent")), ("unknown", None), ("", None)] {
+                let protected = Session {
+                    parent: parent.map(str::to_owned),
+                    key: key.into(),
+                    ..target.clone()
+                };
+                app.open_local_session(&protected);
+                assert!(app.activity.local_target.is_none() && app.selection.session.is_none());
+                assert!(app.render().usage.unwrap().detail.is_none());
+                app.effect = None;
+            }
+            app.incomplete_clear.insert("claude".into());
+            app.open_local_session(&target);
+            assert!(app.selection.session.is_none() && app.activity.local_target.is_none());
+            app.incomplete_clear.remove("claude");
+            app.effect = None;
+        }
         app.open_local_session(&target);
         assert_eq!(app.chat_rows().len(), 1);
         assert_eq!(app.chat_rows()[0].detail, "Claude task");

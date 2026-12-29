@@ -242,10 +242,14 @@ impl App {
                 self.section = Section::Usage;
                 self.selected = None;
                 self.search.clear();
-                self.message(
-                    "서비스를 추가하려면 제공업체를 여세요.",
-                    "Open Providers when you want to add a service.",
-                );
+                // The Mac Usage page already explains discovery, pairing or
+                // reconnecting according to the user's actual settings.
+                if self.paths.profile != Profile::Mac {
+                    self.message(
+                        "서비스를 추가하려면 제공업체를 여세요.",
+                        "Open Providers when you want to add a service.",
+                    );
+                }
             }
             "import-cancel" => self.transfer.cancel(),
             "import-apply" => self.activate_review(),

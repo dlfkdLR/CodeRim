@@ -8,6 +8,7 @@ mod connections;
 mod conversation;
 mod deletion;
 mod fresh_accounts;
+mod local_discovery;
 mod monitoring;
 mod phone_preview;
 mod restoration;
@@ -89,6 +90,7 @@ fn paths_at(home: PathBuf, profile: Profile) -> Paths {
         root,
         codex: home.join("codex"),
         claude: home.join("claude"),
+        claude_override: false,
         helpers: home.join("helpers"),
         home,
         profile,
@@ -97,6 +99,9 @@ fn paths_at(home: PathBuf, profile: Profile) -> Paths {
 fn pump(app: &mut App) {
     let started = Instant::now();
     while !app.clearing.is_empty()
+        || app.local_profiles.first_use.busy()
+        || app.local_profiles.checking("codex")
+        || app.local_profiles.checking("claude")
         || app.query_job.busy()
         || app.signin.job.busy()
         || app.transfer.job.busy()
@@ -118,11 +123,12 @@ fn pump(app: &mut App) {
 fn rendered(app: &App) -> String {
     let frame = app.render();
     let mut output = format!("{frame:?}");
-    for row in frame
-        .rows
-        .into_iter()
-        .chain(frame.accounts.into_iter().flat_map(|a| a.rows))
-    {
+    for row in frame.rows.into_iter().chain(
+        frame
+            .accounts
+            .into_iter()
+            .flat_map(|a| a.local.into_iter().map(|login| login.profile).chain(a.rows)),
+    ) {
         output.push_str(&row.title);
         output.push_str(&row.detail);
     }
@@ -388,8 +394,13 @@ fn notification_memory_survives_restart_and_does_not_need_a_visible_notch() {
         let ticket = service.request(Reason::User, Cadence::Manual, 0).unwrap();
         let mut row = sample(&providers::Request::new("codex", Profile::Mac, &paths.root)).unwrap();
         row.limits.windows[0].used_percent = Some(100.);
-        app.complete(Completed::Limit("codex".into(), ticket, Box::new(Ok(row))))
-            .unwrap();
+        app.complete(Completed::Limit(
+            "codex".into(),
+            ticket,
+            Box::new(Ok(row)),
+            None,
+        ))
+        .unwrap();
         let state = app.render();
         assert!(!state.visible);
         assert_eq!(
@@ -544,6 +555,14 @@ fn relay_event(app: &mut App) {
 fn offer(app: &mut App, relay: Arc<TestRelay>) {
     app.mobile.transport = Some(relay);
     app.dispatch(Action::OpenSection(Section::General)).unwrap();
+    if let Some(open) = app
+        .render()
+        .rows
+        .into_iter()
+        .find(|r| r.action == Some(Action::Command("expand/phone".into())))
+    {
+        app.dispatch(open.action.unwrap()).unwrap();
+    }
     let begin = app
         .render()
         .rows
@@ -691,8 +710,13 @@ fn revoke_invalidates_an_already_queued_phone_projection_before_transport() {
             .unwrap();
         app.dispatch(Action::Disconnect("codex".into())).unwrap();
         let stale = sample(&providers::Request::new("codex", profile, &paths.home)).unwrap();
-        app.complete(Completed::Limit("codex".into(), old, Box::new(Ok(stale))))
-            .unwrap();
+        app.complete(Completed::Limit(
+            "codex".into(),
+            old,
+            Box::new(Ok(stale)),
+            None,
+        ))
+        .unwrap();
         tx.send(()).unwrap();
         relay_event(&mut app);
         relay_event(&mut app);
@@ -1217,12 +1241,20 @@ fn every_catalog_setting_reaches_the_vault_with_sensitive_input_masked() {
         for provider in contract::catalog() {
             let id = &provider.id;
             app.dispatch(Action::SelectProvider(id.clone())).unwrap();
+            if profile == Profile::Mac && id == "codex" {
+                command(&mut app, "expand/connection");
+            }
             let screen = app.render();
+            // The local setup guide describes quota prerequisites only.
+            // Device-only collection must be reachable without following it.
+            let local = profile == Profile::Mac && local_source(id).is_some();
             assert!(
-                screen
-                    .rows
-                    .iter()
-                    .any(|row| row.title == provider.display_name() && row.detail == provider.guide),
+                screen.rows.iter().any(|row| row.detail == provider.guide
+                    && if local {
+                        row.action == Some(Action::Connect(id.clone()))
+                    } else {
+                        row.title == provider.display_name()
+                    }),
                 "{id}"
             );
             let mut fields = provider.fields.iter().collect::<Vec<_>>();

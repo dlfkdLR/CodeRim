@@ -7,10 +7,21 @@ pub use activity::{ActivityArc, RingActivity};
 mod color;
 pub use color::{RingAccent, RingGradient, RingSample};
 pub mod focus;
+
+/// Use the same bounded query to render results and route keyboard focus.
+pub fn search_query(value: &str) -> String {
+    value
+        .chars()
+        .filter(|ch| !ch.is_control())
+        .take(180)
+        .collect()
+}
+
 /// Describes the native editors for corresponding rows. Indices are local
 /// to one frame only. Changes are dispatched by stable command identifiers.
 #[derive(Clone, Default, PartialEq)]
 pub struct Form {
+    pub searchable_settings: bool,
     pub muted_providers: std::collections::BTreeSet<String>,
     pub switches: std::collections::BTreeMap<usize, bool>,
     pub menus: std::collections::BTreeMap<usize, Options>,
@@ -149,6 +160,8 @@ pub enum DesktopAction {
     SelectProvider(String),
     OpenAccounts(String),
     FocusSession(u64),
+    /// Notification Center supplies only the opaque serial of a live alert.
+    OpenLimitAlert(u64),
     Connect(String),
     Disconnect(String),
     SetEdge(Edge),
@@ -189,8 +202,8 @@ impl std::fmt::Debug for Row {
 }
 
 impl Row {
-    /// Use the same action verb in the two native settings panels. Only the
-    /// command name is considered, never an account label or user value.
+    /// Use the same action verb in the two native settings panels. A few
+    /// diagnostic actions share a command and have distinct static titles.
     pub fn button_title(&self, ko: bool) -> &'static str {
         use DesktopAction as A;
         let Some(action) = self.action.as_ref() else {
@@ -199,6 +212,15 @@ impl Row {
         let (korean, english) = match action {
             A::OpenAccounts(_) => ("관리", "Manage"),
             A::OpenSection(Section::Providers) => ("목록 보기", "View list"),
+            A::Connect(id)
+                if matches!(id.as_str(), "codex" | "claude")
+                    && matches!(
+                        self.title.as_str(),
+                        "기기 사용량과 계정 한도" | "Device usage and account limits"
+                    ) =>
+            {
+                ("한도도 조회", "Include limits")
+            }
             A::Connect(_) => ("연결", "Connect"),
             A::Disconnect(_) => ("연결 해제", "Disconnect"),
             A::CheckUpdates => ("확인", "Check"),
@@ -212,12 +234,35 @@ impl Row {
                     ("취소", "Cancel")
                 }
                 "retry" => ("새로고침", "Refresh"),
+                "detect-local" => ("다시 확인", "Check again"),
+                "retry-exports" => ("다시 저장", "Retry save"),
                 "focus-retry" => ("다시 시도", "Retry"),
-                "records-expand" => ("펼치기", "Expand"),
-                "records-collapse" => ("접기", "Collapse"),
+                "expand" | "records-expand" => ("펼치기", "Expand"),
+                "collapse" | "records-collapse" => ("접기", "Collapse"),
                 "resume" => ("재개", "Resume"),
                 "rebuild" => ("재집계", "Rebuild"),
+                "cli" => match self.title.as_str() {
+                    "CLI 설치" | "Install CLI" => ("설치", "Install"),
+                    "CLI 링크 해제" | "Unlink CLI" => ("링크 해제", "Unlink"),
+                    _ => ("관리", "Manage"),
+                },
+                "clear"
+                    if matches!(
+                        self.title.as_str(),
+                        "중단된 기록 삭제 재시도" | "Retry interrupted deletion"
+                    ) =>
+                {
+                    ("재시도", "Retry")
+                }
                 "provider-picker" => ("추가", "Add"),
+                "edit-connection"
+                    if matches!(
+                        self.title.as_str(),
+                        "절대 경로 직접 입력" | "Enter an absolute path"
+                    ) =>
+                {
+                    ("입력…", "Enter…")
+                }
                 "edit-connection" => ("편집", "Edit"),
                 "local-limits" | "pause" => ("전환", "Toggle"),
                 "account-add" => ("추가", "Add"),
@@ -241,10 +286,13 @@ impl Row {
                 "phone-restore" => ("다시 연결", "Reconnect"),
                 "phone-disconnect" | "claude-remove" => ("연결 해제", "Disconnect"),
                 "claude-replace" => ("교체", "Replace"),
+                "connect-device" => ("기록만 사용", "Use logs only"),
                 "claude-hook" => ("연결", "Connect"),
                 "import-start" => ("시작", "Start"),
                 "notification-request" => ("승인 요청", "Request access"),
                 "import-apply" => ("활성화", "Activate"),
+                "import-restore" => ("비교", "Compare"),
+                "import-discard" => ("삭제…", "Delete…"),
                 "import-rollback" => ("되돌리기", "Revert"),
                 "import-close" => ("닫기", "Close"),
                 "chats-next" | "detail-next" => ("다음", "Next"),
@@ -374,9 +422,17 @@ pub struct WidgetRevision {
     pub invalidation: u64,
 }
 
+/// Ephemeral view of this Mac's default login. Row redacts the text in debug output.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LocalLogin {
+    pub profile: Row,
+    pub verified: bool,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct AccountPanel {
     pub provider: String,
+    pub local: Option<LocalLogin>,
     pub rows: Vec<Row>,
     pub busy: bool,
     pub reviewing: bool,
@@ -388,6 +444,8 @@ pub struct DesktopState {
     pub provider_choices: Vec<provider::Choice>,
     /// Invalidates notifications and focus targets surviving a scope change.
     pub task_revision: u64,
+    /// Only these quota/recovery banners may be posted or activated.
+    pub limit_alerts: std::collections::BTreeSet<u64>,
     pub widget_revision: WidgetRevision,
     pub rings: Vec<Ring>,
     pub chart: Option<Chart>,
@@ -478,6 +536,7 @@ impl Default for DesktopState {
             accounts: None,
             provider_choices: Vec::new(),
             task_revision: 0,
+            limit_alerts: Default::default(),
             widget_revision: WidgetRevision::default(),
             rings: Vec::new(),
             chart: None,
@@ -520,9 +579,31 @@ impl Default for DesktopState {
 }
 
 impl DesktopState {
+    /// Keep toolbar, keyboard shortcut, and the source screen in agreement.
+    pub fn settings_back(&self) -> Option<DesktopAction> {
+        if self.reviewing {
+            return None;
+        }
+        match self.section {
+            Section::Providers if self.selected_provider.is_some() => {
+                match self.rows.first().and_then(|row| row.action.as_ref()) {
+                    Some(DesktopAction::OpenSection(section)) => {
+                        Some(DesktopAction::OpenSection(*section))
+                    }
+                    _ => Some(DesktopAction::OpenSection(Section::Providers)),
+                }
+            }
+            Section::Usage if self.usage.as_ref().is_some_and(|p| p.can_go_back) => {
+                Some(DesktopAction::Command("usage/back".into()))
+            }
+            _ => None,
+        }
+    }
+
     pub fn can_search(&self) -> bool {
         !self.reviewing
-            && ((self.section == Section::Providers && self.selected_provider.is_none())
+            && ((self.section == Section::General && self.form.searchable_settings)
+                || (self.section == Section::Providers && self.selected_provider.is_none())
                 || (self.section == Section::Usage
                     && self.usage_details
                     && self.usage.as_ref().is_none_or(|page| page.search_enabled)))
@@ -636,6 +717,13 @@ impl std::fmt::Debug for Effect {
 mod tests {
     use super::*;
     #[test]
+    fn desktop_search_and_keyboard_compare_the_same_visible_query() {
+        assert_eq!(search_query("한\t글\n 🌙"), "한글 🌙");
+        let long = "한🌙".repeat(90);
+        assert_eq!(search_query(&format!("\n{long}z")), long);
+    }
+
+    #[test]
     fn model_metrics_preserve_the_visible_number_without_ocr() {
         let rows = [(100_000, 10_000), (200_000, 20_000), (300_000, 30_000)];
         assert_eq!(
@@ -669,6 +757,8 @@ mod action_labels {
             ("clear/codex", "untrusted", "삭제", "Delete"),
             ("set/token", "On", "편집", "Edit"),
             ("import-rollback", "", "되돌리기", "Revert"),
+            ("import-restore/fixture", "", "비교", "Compare"),
+            ("import-discard/fixture", "", "삭제…", "Delete…"),
             ("mute", "Off", "켜기", "Turn on"),
             ("login", "켬", "끄기", "Turn off"),
             ("account-switch/private", "", "미리보기", "Review"),
@@ -682,6 +772,24 @@ mod action_labels {
             assert_eq!(row.button_title(false), en);
         }
         assert_eq!(Row::default().button_title(true), "");
+    }
+
+    #[test]
+    fn diagnostic_cli_actions_describe_the_effect_of_the_next_click() {
+        for (titles, ko, en) in [
+            (["CLI 설치", "Install CLI"], "설치", "Install"),
+            (["CLI 링크 해제", "Unlink CLI"], "링크 해제", "Unlink"),
+        ] {
+            for title in titles {
+                let row = Row {
+                    title: title.into(),
+                    detail: "~/.local/bin/coderim-preview".into(),
+                    action: Some(DesktopAction::Command("cli".into())),
+                };
+                assert_eq!(row.button_title(true), ko);
+                assert_eq!(row.button_title(false), en);
+            }
+        }
     }
 }
 

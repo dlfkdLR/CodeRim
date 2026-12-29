@@ -111,6 +111,59 @@ fn phone_preview_matches_published_payload_without_a_preflight_request() {
 }
 
 #[test]
+fn phone_preview_distinguishes_unavailable_stale_and_current_local_usage() {
+    for ko in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut app, relay) = review_fixture(paths(&dir, Profile::Mac));
+        app.prefs.ko = ko;
+        command(&mut app, "phone-pair");
+        for (state, korean, english) in [
+            (State::Unavailable, "오늘 토큰 —", "Today’s tokens —"),
+            (
+                State::Stale,
+                "마지막 토큰 수 1,200",
+                "Last known tokens 1,200",
+            ),
+            (
+                State::Partial,
+                "오늘 토큰 (일부) 1,200",
+                "Today’s tokens (partial) 1,200",
+            ),
+            (State::Ready, "오늘 토큰 1,200", "Today’s tokens 1,200"),
+        ] {
+            let row = &mut app.services.get_mut("codex").unwrap().provider;
+            row.local_usage.as_mut().unwrap().state = state;
+            if state == State::Unavailable {
+                row.limits.state = State::Stale;
+            } else {
+                row.limits = Default::default();
+            }
+            let detail = app
+                .render()
+                .rows
+                .into_iter()
+                .find(|r| r.title == "Codex")
+                .unwrap()
+                .detail;
+            assert!(
+                detail.contains(if ko { korean } else { english }),
+                "{detail}"
+            );
+            assert_eq!(
+                detail.contains(if ko {
+                    "(마지막 값)"
+                } else {
+                    "(last known)"
+                }),
+                state == State::Unavailable
+            );
+        }
+        assert!(relay.snapshots.lock().unwrap().is_empty());
+        assert!(app.stop());
+    }
+}
+
+#[test]
 fn changing_scope_cancels_confirmation_and_revokes_a_late_approval() {
     let dir = tempfile::tempdir().unwrap();
     let (mut app, relay) = review_fixture(paths(&dir, Profile::Mac));

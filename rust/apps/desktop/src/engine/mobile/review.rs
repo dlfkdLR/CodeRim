@@ -141,19 +141,26 @@ impl App {
             rows.cmd("확인", "Confirm", detail, "confirm");
             rows.cmd("취소", "Cancel", "", "cancel");
         }
+        let mac = self.paths.profile == Profile::Mac;
         for provider in share.providers {
             let tokens = provider
                 .today_tokens
                 .map_or_else(|| "—".into(), |v| count(v, false));
-            let mut parts = vec![format!(
-                "{} {tokens}",
-                self.text("오늘 토큰", "Today’s tokens")
-            )];
+            let label = match provider.local_state {
+                State::Stale if mac => self.text("마지막 토큰 수", "Last known tokens"),
+                State::Partial if mac => self.text("오늘 토큰 (일부)", "Today’s tokens (partial)"),
+                _ => self.text("오늘 토큰", "Today’s tokens"),
+            };
+            let mut parts = vec![format!("{label} {tokens}")];
+            let last_known = mac && !provider.limits_current(share.generated_at);
             for w in provider.windows {
                 let value = w
                     .remaining_percent
                     .map_or_else(|| "—".into(), |v| percent(100. - v, true));
                 let mut line = format!("{} · {} {value}", w.name, self.text("남음", "remaining"));
+                if last_known && w.remaining_percent.is_some() {
+                    line.push_str(self.text(" (마지막 값)", " (last known)"));
+                }
                 if let Some(seconds) = w.resets_at {
                     line.push_str(" · ");
                     line.push_str(&self.time(Timestamp::from_second(seconds as i64).ok()));
