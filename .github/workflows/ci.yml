@@ -205,25 +205,38 @@ jobs:
     # Both Universal builds still compile and validate both architectures.
     needs: apple-changes
     if: needs.apple-changes.outputs.release == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [rust, swift]
     runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/swift-cache
+        if: matrix.client == 'swift'
         with:
           variant: release
       - uses: ./.github/actions/cargo-cache
+        if: matrix.client == 'rust'
       - name: Verify independent Rust Universal preview and widgets
+        if: matrix.client == 'rust'
         working-directory: rust
+        env:
+          CARGO_PROFILE_TEST_DEBUG: '0'
+          CARGO_PROFILE_DEV_DEBUG: '0'
+          CARGO_INCREMENTAL: '0'
         run: |
           rustup target add aarch64-apple-darwin x86_64-apple-darwin
           cargo fetch --locked
           python3 -B apple/macos.py
       - name: Universal release build
+        if: matrix.client == 'swift'
         env:
           CODERIM_SWIFT_SCRATCH_PATH: ${{ github.workspace }}/.build/coderim-build
         run: Scripts/build_release.sh
       - name: Verify architectures
+        if: matrix.client == 'swift'
         run: |
           product_directory=$(python3 Scripts/prepare_swift_dependencies.py --show-bin-path -c release --arch arm64 --arch x86_64)
           architectures=$(lipo -archs "${product_directory}/CodeRim")
@@ -231,4 +244,5 @@ jobs:
           grep -q arm64 <<< "$architectures"
           grep -q x86_64 <<< "$architectures"
       - name: Save source timestamps for incremental builds
+        if: matrix.client == 'swift'
         run: python3 Scripts/ci_source_mtimes.py save

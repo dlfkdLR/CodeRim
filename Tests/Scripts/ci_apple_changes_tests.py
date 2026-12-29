@@ -54,6 +54,19 @@ class AppleChangesTests(unittest.TestCase):
         self.assertIn('fail-fast: false', job)
         self.assertNotIn('continue-on-error', job)
 
+    def test_release_checks_build_both_clients_independently(self):
+        workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')
+        job = workflow.split('\n  release-build:\n', 1)[1]
+        self.assertIn('client: [rust, swift]', job)
+        self.assertIn('fail-fast: false', job)
+        self.assertNotIn('continue-on-error', job)
+        steps = job.split('\n      - ')
+        for client, command in [('rust', 'python3 -B apple/macos.py'), ('swift', 'Scripts/build_release.sh'),
+                                ('swift', 'lipo -archs')]:
+            with self.subTest(command=command):
+                step, = [s for s in steps if command in s]
+                self.assertIn(f"if: matrix.client == '{client}'", step)
+
     def test_pull_request_scopes_keep_legacy_checks_for_changed_inputs(self):
         def scopes(event):
             output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
