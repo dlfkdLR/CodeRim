@@ -4,15 +4,15 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
   <channel>
     <title>CodeRim Preview</title>
     <item>
-      <title>CodeRim Preview 2.1.41-rust.2</title>
+      <title>CodeRim Preview 2.1.41-rust.3</title>
       <sparkle:channel>rust-preview</sparkle:channel>
-      <sparkle:version>20141.2</sparkle:version>
-      <sparkle:shortVersionString>2.1.41-rust.2</sparkle:shortVersionString>
+      <sparkle:version>20141.3</sparkle:version>
+      <sparkle:shortVersionString>2.1.41-rust.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.41-rust.2/CodeRim-Preview-2.1.41-rust.2-macOS-universal.zip" sparkle:edSignature="Xk8Bw3X5aVhyy3OMvEKzzWC/Fgl/AResu6rfWdPEg9J4hlutqqcG87EuSC3VjgNliV9RdO4nqx9vcvpPJlMCDg==" length="24842234" type="application/octet-stream"></enclosure>
+      <enclosure url="https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.41-rust.3/CodeRim-Preview-2.1.41-rust.3-macOS-universal.zip" sparkle:edSignature="zk94dIIsqqAjR1WbsXQXfvG4LlMME9KylODmbS8JqivNyaWRxOsq6tuKOYZMqQ42j7pdI2nKrWlHljgEpJ2vCQ==" length="24858782" type="application/octet-stream"></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: peA9n2rCGJEA1m3pv/ziKXkuK7vAF0Fvq1W0XGRAH4H8gb+sTAaYO8Oz/hbizekEisGSc0jGmcVNOe1Am11dAw==
+edSignature: nRk4/Zf0RU1cjGgT0fLYD8+KSQM09nf+FJQ+ZSyODPxkWs5/6o3ko+E24XmLGN1TfkigcxIumKB210b7bEFmBw==
 length: 1086
 -->
