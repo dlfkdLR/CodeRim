@@ -5,6 +5,7 @@ use coderim_domain::{
     Usage, UsageEvent,
     pricing::{Estimate, Estimator},
 };
+use coderim_ingest::{OVERSIZED_RECORD, UNRESOLVED_BASELINE};
 use jiff::{Timestamp, tz::TimeZone};
 use rusqlite::{OptionalExtension, Row, params};
 use serde::Serialize;
@@ -124,6 +125,20 @@ pub struct Group {
     pub overflow: bool,
 }
 
+/// The primary reason a token total may be incomplete. Record-specific
+/// causes describe the latest evidence within the selected time window.
+/// Only aggregate flags are exposed, without source identifiers or diagnostics.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PartialCause {
+    Overflow,
+    Unreadable,
+    HistoryCleared,
+    Legacy,
+    OversizedRecord,
+    UnresolvedBaseline,
+    IncompleteRecords,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Analysis {
     pub version: Version,
@@ -133,6 +148,7 @@ pub struct Analysis {
     pub images: i64,
     pub selected_project: Option<String>,
     pub partial: bool,
+    pub partial_cause: Option<PartialCause>,
     /// The primary dimension stays in groups, preserving the existing CLI path.
     pub breakdowns: BTreeMap<Dimension, Vec<Group>>,
     /// In-range descendants, independent of a project or session filter.
@@ -313,7 +329,7 @@ impl Store {
         bounds: coderim_domain::periods::Bounds,
     ) -> Result<[bool; 4]> {
         self.read_consistently(|view| {
-            let (undated, through, backfill) = view.legacy_quality()?;
+            let quality = view.history_quality()?;
             let last: Option<i64> = view.db.query_row(
                 &format!(
                     "SELECT max(at) FROM evidence WHERE at<=?1 AND (at<>?1 OR {}=0)",
@@ -323,11 +339,11 @@ impl Store {
                 |row| row.get(0),
             )?;
             let cutoff = version(&view.db)?.cutoff_ms;
-            let latest = last.max(through).max(cutoff);
+            let latest = last.max(quality.through).max(cutoff);
             Ok(
                 [bounds.today, bounds.week, bounds.month, i64::MIN].map(|start| {
-                    undated
-                        || (backfill && start == i64::MIN)
+                    quality.undated()
+                        || (quality.backfill && start == i64::MIN)
                         || latest.is_some_and(|at| at >= start)
                 }),
             )
@@ -351,12 +367,12 @@ impl Store {
             return Err(Error::Invalid);
         }
         self.read_consistently(|view| {
-            let (undated, through, backfill) = view.legacy_quality()?;
+            let quality = view.history_quality()?;
             let cutoff = version(&view.db)?.cutoff_ms;
-            let mut partial = intervals.iter().map(|&(start, _)| {
-                start <= as_of_ms && (undated || backfill || through.is_some_and(|t| t >= start)
-                        || cutoff.is_some_and(|t| t >= start))
-            }).collect::<Vec<_>>();
+            let mut partial = intervals
+                .iter()
+                .map(|&(start, _)| start <= as_of_ms && quality.interval_cause(start, cutoff).is_some())
+                .collect::<Vec<_>>();
             let mut statement = view.db.prepare_cached(&format!(
                 "SELECT at FROM evidence WHERE at BETWEEN ?1 AND ?2 AND (at<>?2 OR {}=0) ORDER BY at",
                 view.fraction()
@@ -603,17 +619,39 @@ impl Store {
                 }
             }
         }
-        let (undated, through, backfill) = self.legacy_quality()?;
-        let partial = total.overflow
-            || undated
-            || backfill
-            || through.is_some_and(|t| t >= query.from_ms)
-            || tx.query_row(
-                &format!("SELECT EXISTS(SELECT 1 FROM evidence WHERE at BETWEEN ?1 AND ?2 AND (at<>?2 OR {fraction}<=?3))"),
-                params![query.from_ms, query.through_ms, end_ns],
-                |r| r.get::<_, bool>(0),
-            )?
-            || version.cutoff_ms.is_some_and(|t| query.from_ms <= t);
+        let quality = self.history_quality()?;
+        let mut partial_cause = if total.overflow {
+            Some(PartialCause::Overflow)
+        } else {
+            quality.interval_cause(query.from_ms, version.cutoff_ms)
+        };
+        if partial_cause.is_none() {
+            // Walk the evidence_time index backwards. Only a fixed numeric
+            // category leaves SQLite, even for unfamiliar imported reasons.
+            partial_cause = tx
+                .prepare_cached(&format!(
+                    "SELECT CASE reason WHEN ?4 THEN 1 WHEN ?5 THEN 2 ELSE 0 END
+                     FROM evidence WHERE at BETWEEN ?1 AND ?2 AND (at<>?2 OR {fraction}<=?3)
+                     ORDER BY at DESC LIMIT 1"
+                ))?
+                .query_row(
+                    params![
+                        query.from_ms,
+                        query.through_ms,
+                        end_ns,
+                        OVERSIZED_RECORD,
+                        UNRESOLVED_BASELINE
+                    ],
+                    |row| {
+                        Ok(match row.get::<_, i64>(0)? {
+                            1 => PartialCause::OversizedRecord,
+                            2 => PartialCause::UnresolvedBaseline,
+                            _ => PartialCause::IncompleteRecords,
+                        })
+                    },
+                )
+                .optional()?;
+        }
         let mut images = 0_i64;
         {
             // A v18 session has a total, not a date per image. Assign only
@@ -677,7 +715,8 @@ impl Store {
             cost,
             images,
             selected_project,
-            partial,
+            partial: partial_cause.is_some(),
+            partial_cause,
         })
     }
 }
@@ -746,6 +785,28 @@ impl Store {
 }
 
 impl Store {
+    /// First whole millisecond at which tokens or coverage may change.
+    /// Merge both timestamp indexes, preferring a whole-millisecond record
+    /// to a fractional one at the same timestamp.
+    pub fn next_event_ms(&self, through: i64) -> Result<Option<i64>> {
+        let sql = format!(
+            "SELECT at,({0}>0) FROM events
+             WHERE at>=?1 AND (at>?1 OR {0}>0)
+             UNION ALL
+             SELECT at,({0}>0) FROM evidence
+             WHERE at>=?1 AND (at>?1 OR {0}>0)
+             ORDER BY 1,2 LIMIT 1",
+            self.fraction()
+        );
+        Ok(self
+            .db
+            .query_row(&sql, [through], |row| {
+                let at: i64 = row.get(0)?;
+                Ok(at.saturating_add(row.get::<_, i64>(1)?))
+            })
+            .optional()?)
+    }
+
     pub fn statistics(&self) -> Result<Statistics> {
         self.read_consistently(Self::read_statistics)
     }

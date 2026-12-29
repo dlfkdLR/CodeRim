@@ -16,7 +16,9 @@ pub use collect::{
     Collector, Progress, Scan, discover, discover_available, discover_while, has_session_log,
     open as open_input,
 };
-pub use query::{Analysis, Dimension, Group, Query, SessionLabels, SessionTotal, Statistics};
+pub use query::{
+    Analysis, Dimension, Group, PartialCause, Query, SessionLabels, SessionTotal, Statistics,
+};
 pub use search::DisplaySearch;
 pub use write::{Cursor, Session, Writer};
 
@@ -79,6 +81,34 @@ struct Cached {
     bounds: Bounds,
     version: Version,
     summary: Summary,
+}
+
+#[derive(Default)]
+struct HistoryQuality {
+    unreadable: bool,
+    legacy_undated: bool,
+    through: Option<i64>,
+    backfill: bool,
+}
+
+impl HistoryQuality {
+    fn undated(&self) -> bool {
+        self.unreadable || self.legacy_undated
+    }
+
+    // The same boundaries apply to each chart bucket and its drill-down.
+    // Summary periods retain their separate legacy backfill policy.
+    fn interval_cause(&self, start: i64, cutoff: Option<i64>) -> Option<PartialCause> {
+        if self.unreadable {
+            Some(PartialCause::Unreadable)
+        } else if cutoff.is_some_and(|t| start <= t) {
+            Some(PartialCause::HistoryCleared)
+        } else if self.legacy_undated || self.backfill || self.through.is_some_and(|t| start <= t) {
+            Some(PartialCause::Legacy)
+        } else {
+            None
+        }
+    }
 }
 
 pub struct Store {
@@ -288,11 +318,11 @@ impl Store {
         Ok(())
     }
 
-    fn legacy_quality(&self) -> Result<(bool, Option<i64>, bool)> {
+    fn history_quality(&self) -> Result<HistoryQuality> {
         if self.legacy_v1 {
-            return Ok((false, None, false));
+            return Ok(HistoryQuality::default());
         }
-        let incomplete_scan = self.inventory()?.is_some_and(|(_, failed)| failed > 0);
+        let unreadable = self.inventory()?.is_some_and(|(_, failed)| failed > 0);
         Ok(self
             .db
             .prepare_cached(
@@ -300,11 +330,12 @@ impl Store {
             EXISTS(SELECT 1 FROM legacy_sources WHERE backfill=1) FROM metadata",
             )?
             .query_row([], |row| {
-                Ok((
-                    incomplete_scan || row.get::<_, bool>(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                ))
+                Ok(HistoryQuality {
+                    unreadable,
+                    legacy_undated: row.get(0)?,
+                    through: row.get(1)?,
+                    backfill: row.get(2)?,
+                })
             })?)
     }
 
@@ -388,11 +419,11 @@ impl Store {
         if let Some(at) = last {
             result.repair(bounds, at)
         }
-        let (undated, through, backfill) = self.legacy_quality()?;
-        result.legacy_quality(bounds, undated, through, backfill);
+        let quality = self.history_quality()?;
+        result.legacy_quality(bounds, quality.undated(), quality.through, quality.backfill);
         // With no events we must still mark the history incomplete. An
         // unreadable input is not evidence of a measured zero.
-        result.has_evidence |= undated;
+        result.has_evidence |= quality.undated();
         *self.cached.borrow_mut() = Some(Cached {
             version,
             bounds,

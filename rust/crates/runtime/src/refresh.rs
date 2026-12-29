@@ -1,5 +1,6 @@
 //! Single-owner refresh policy. Workers own only tickets and input data.
 //! All observable outputs, including notifications, descend from accepted results.
+use crate::history::LocalCoverage;
 use coderim_contracts::{Limits, Profile, Provider, Snapshot, State, Timestamp, Window};
 use coderim_domain::limits::{Alert, Cadence, Crossing, Measurement};
 use coderim_providers::{Failure, MeasuredAccount};
@@ -377,6 +378,8 @@ pub struct Service {
     recovered: Vec<usize>,
     limit_job: Job,
     pub local_job: Job,
+    // Kept in memory with the accepted history, outside the CLI/widget schema.
+    local_coverage: Option<(Timestamp, LocalCoverage)>,
     pub account_job: Job,
     pub account: Option<AccountHistory>,
     pub account_consent: bool,
@@ -412,6 +415,7 @@ impl Service {
             recovered: Vec::new(),
             limit_job: Job::default(),
             local_job: Job::default(),
+            local_coverage: None,
             account_job: Job::default(),
             account: None,
             account_consent: false,
@@ -500,14 +504,33 @@ impl Service {
         self.local_job.cancel();
         self.provider.local_usage = None;
         self.provider.history = None;
+        self.local_coverage = None;
     }
     pub fn apply_local(&mut self, ticket: &Ticket, row: Provider) -> bool {
+        self.apply_local_with_coverage(ticket, row, None)
+    }
+    /// Only a completed read of this provider may replace the period and daily flags.
+    pub fn apply_local_with_coverage(
+        &mut self,
+        ticket: &Ticket,
+        row: Provider,
+        coverage: Option<LocalCoverage>,
+    ) -> bool {
         if self.provider.id != row.id || !self.local_job.complete(ticket) {
             return false;
         }
+        self.local_coverage = row
+            .history
+            .as_ref()
+            .and_then(|history| coverage.map(|flags| (history.updated_at, flags)));
         self.provider.local_usage = row.local_usage;
         self.provider.history = row.history;
         true
+    }
+
+    pub fn coverage_at(&self, as_of: Timestamp) -> Option<LocalCoverage> {
+        let (stamp, coverage) = self.local_coverage?;
+        (stamp == as_of).then_some(coverage)
     }
 
     pub fn request(&mut self, reason: Reason, cadence: Cadence, at_ms: i64) -> Option<Ticket> {

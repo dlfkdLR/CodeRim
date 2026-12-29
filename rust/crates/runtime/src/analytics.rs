@@ -3,7 +3,9 @@
 use crate::history::Error;
 use coderim_domain::periods::{Bounds, Period, WeekStart, previous};
 use coderim_presentation::{Bar, Chart, count};
-use coderim_storage::{Analysis, Dimension, Group, Query, SessionLabels, Statistics, Store};
+use coderim_storage::{
+    Analysis, Dimension, Group, PartialCause, Query, SessionLabels, Statistics, Store,
+};
 use jiff::{ToSpan, Zoned};
 mod intervals;
 use std::collections::BTreeMap;
@@ -181,7 +183,11 @@ pub struct Report {
     session_search: SessionSearch,
     pub through_ms: i64,
     pub chart_partial: bool,
+    /// Covers the full chart even when `data` is scoped to a selected bucket.
+    pub chart_partial_cause: Option<PartialCause>,
     pub chart_cost: coderim_domain::pricing::Estimate,
+    /// Unfiltered local total covered by today's estimate, including unpriced tokens.
+    pub today_cost_tokens: i64,
     pub today_cost: Option<coderim_domain::pricing::Estimate>,
     pub chart_tokens: i64,
     /// Full chart order, including zero-valued models for a selected date.
@@ -382,9 +388,18 @@ fn report_at(
     let model_order = models.into_iter().map(|(key, _)| key).collect();
     if let Some(key) = &selection.bucket {
         let (first, end) = intervals::bounds(key, now, &series)?;
+        // A pinned hour includes its original UTC offset. After travel an
+        // equivalent hour may have a new label, or split across two bars.
+        // Preserve independent day, month and year filters.
+        if hourly && key.contains(' ') {
+            selection.bucket = series
+                .iter()
+                .find(|b| (b.start_ms, b.end_ms) == (first, end))
+                .map(|b| b.label.clone());
+        }
         let from = start.max(first);
         let until = through.min(end - 1);
-        if from <= until {
+        if from <= until && selection.bucket.is_some() {
             query.from_ms = from;
             query.through_ms = until;
         } else {
@@ -407,15 +422,16 @@ fn report_at(
     let period_partial = store.calendar_incomplete(calendar)?;
     // The overview always describes this Mac today. Its estimate must not
     // inherit a search, selected model or exclusions from older days.
-    let today_cost = if store.provider() == coderim_ingest::Source::Codex {
+    let (today_cost_tokens, today_cost) = if store.provider() == coderim_ingest::Source::Codex {
         let today = Query {
             from_ms: calendar.today,
             ..Query::all(through)
         };
         let measured = store.analyze(&today)?;
-        (measured.usage.total() > 0).then_some(measured.cost)
+        let total = measured.usage.total();
+        (total, (total > 0).then_some(measured.cost))
     } else {
-        None
+        (0, None)
     };
     let mut comparison = None;
     let mut prior_nanos = None;
@@ -478,8 +494,10 @@ fn report_at(
             ..Default::default()
         },
         through_ms: through,
+        today_cost_tokens,
         today_cost,
         chart_partial: days.partial,
+        chart_partial_cause: days.partial_cause,
         chart_cost: days.cost,
         chart_tokens: days.usage.total(),
         model_order,
@@ -558,7 +576,7 @@ mod tests {
     #[test]
     fn chart_keeps_empty_days_and_does_not_assume_complete_history() {
         let dir = tempfile::tempdir().unwrap();
-        let store = Store::open(&dir.path().join("db"), Source::Codex).unwrap();
+        let mut store = Store::open(&dir.path().join("db"), Source::Codex).unwrap();
         let now = "2024-03-01T13:15[Asia/Seoul]".parse::<Zoned>().unwrap();
         let selected = Selection {
             range: Range::Thirty,
@@ -568,5 +586,25 @@ mod tests {
         assert_eq!(result.buckets.len(), 30);
         assert_eq!(result.buckets[28].label, "2024-02-29");
         assert!(result.comparison.unwrap().incomplete);
+        assert_eq!(result.chart_partial_cause, None);
+        assert_eq!(result.data.partial_cause, None);
+        store
+            .record_sources(result.data.version.epoch, 1, 1)
+            .unwrap();
+        let unreadable = report(&store, &now, WeekStart::Monday, result.selection).unwrap();
+        assert_eq!(
+            unreadable.chart_partial_cause,
+            Some(PartialCause::Unreadable)
+        );
+        assert_eq!(
+            unreadable.data.partial_cause,
+            Some(PartialCause::Unreadable)
+        );
+        assert!(
+            unreadable
+                .buckets
+                .iter()
+                .all(|b| b.partial && b.tokens == 0)
+        );
     }
 }
