@@ -56,7 +56,7 @@ SOURCE_EXT = {".rs", ".toml", ".py", ".swift", ".strings", ".command", ".modulem
               ".sh", ".ps1", ".manifest", ".wxs", ".cs", ".csproj", ".mjs", ".sql", ".xml"}
 SOURCE_TREES = ("rust/apps", "rust/crates", "rust/platform", "rust/apple", "rust/compat", "rust/xtask",
                 "MobileRelay/test", "MobileRelay/src")
-RESOURCE_TREES = ("Tests/Fixtures", "website/assets", WIN_ASSETS + "/ProviderLogos", STORE + "/Assets",
+RESOURCE_TREES = ("Assets/GlyphOutlines", "Tests/Fixtures", "website/assets", WIN_ASSETS + "/ProviderLogos", STORE + "/Assets",
                   MAC_ASSETS + "/ProviderLogos", "iOS/CodeRimMobile/Assets.xcassets")
 IGNORED_DIRS = {"target", "dist", "__pycache__", "node_modules", "DerivedData", "obj"}
 

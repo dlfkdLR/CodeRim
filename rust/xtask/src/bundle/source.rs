@@ -63,6 +63,7 @@ pub(super) const TREES: &[&str] = &[
     "MobileRelay/src",
 ];
 pub(super) const RESOURCES: &[&str] = &[
+    "Assets/GlyphOutlines",
     "website/assets",
     "Tests/Fixtures",
     "Windows/src/CodeRim.Windows/Assets/ProviderLogos",
