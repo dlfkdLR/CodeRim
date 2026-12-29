@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -386,10 +387,16 @@ public sealed class ProviderConnectionLadderTests : IDisposable
     {
         using var server = new OAuthLoopbackServer("s"); var url = server.Start();
         var junk = Encoding.ASCII.GetBytes("GET /callback?state=s HTTP/1.1\r\nX: " + new string('a', 200_000));
-        var started = DateTime.UtcNow;
-        var reply = await Task.Run(() => Raw(url.Port, [junk]));
-        Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(2.5));
+        // Keep the blocking client off the server's worker pool. Measure the
+        // exchange itself, excluding time queued to start or resume this test.
+        var (reply, elapsed) = await Task.Factory.StartNew(() =>
+        {
+            var started = Stopwatch.GetTimestamp();
+            var response = Raw(url.Port, [junk]);
+            return (response, Stopwatch.GetElapsedTime(started));
+        }, TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         Assert.StartsWith("HTTP/1.1 431", reply);
+        Assert.True(elapsed < TimeSpan.FromSeconds(2.5), $"Header rejection took {elapsed.TotalMilliseconds:F0} ms.");
     }
 
     [Fact] public async Task L45GarbageNeitherCrashesNorSettles()
