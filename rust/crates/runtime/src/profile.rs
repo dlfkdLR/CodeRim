@@ -164,7 +164,7 @@ pub fn fetch(
         .map(|key| Account::load(vault, "codex", key))
         .transpose()?;
     if let Some(selected) = &expected {
-        selected.apply(&mut request)?;
+        selected.link_request(vault, &mut request)?;
     }
     let identity = probe(&request)?;
     if monitor

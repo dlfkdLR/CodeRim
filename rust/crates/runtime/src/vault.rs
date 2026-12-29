@@ -1,8 +1,10 @@
-//! Preview-only service namespace. User-entered connection details and
-//! profile references are never read from another application's keychain.
+//! The Rust app writes only its own service namespace. The migration API
+//! provides a read-only, explicit path to CodeRim's earlier Keychain items.
 use super::settings::{Monitor, valid_id};
+use crate::legacy_vault::Item;
 use coderim_contracts::provider;
 use std::collections::BTreeMap;
+use zeroize::Zeroizing;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum VaultError {
     #[error("OS credential store unavailable")]
@@ -17,6 +19,17 @@ pub trait Vault: Send + Sync {
     fn load(&self, id: &str, field: &str) -> Result<String, VaultError>;
     fn store(&self, id: &str, field: &str, value: &str) -> Result<(), VaultError>;
     fn remove(&self, id: &str, field: &str) -> Result<(), VaultError>;
+    /// Insert a new reference without replacing the user's existing value.
+    fn create(&self, id: &str, field: &str, value: &str) -> Result<(), VaultError> {
+        match self.load(id, field) {
+            Err(VaultError::Missing) => self.store(id, field, value),
+            _ => Err(VaultError::Unavailable),
+        }
+    }
+    /// Read only a supported CodeRim item. Never enumerate the Keychain.
+    fn previous(&self, _: Item<'_>) -> Result<Zeroizing<Vec<u8>>, VaultError> {
+        Err(VaultError::Missing)
+    }
     fn config(&self, id: &str, monitor: &Monitor) -> Result<BTreeMap<String, String>, VaultError> {
         if !monitor.validate(id) {
             return Err(VaultError::Invalid);
@@ -63,6 +76,32 @@ impl SystemVault {
 }
 #[cfg(any(windows, target_os = "macos"))]
 impl Vault for SystemVault {
+    #[cfg(target_os = "macos")]
+    fn create(&self, id: &str, field: &str, value: &str) -> Result<(), VaultError> {
+        use security_framework::os::macos::keychain::{SecKeychain, SecPreferencesDomain};
+        self.entry(id, field)?;
+        if value.is_empty() || value.len() > 16_384 || value.chars().any(char::is_control) {
+            return Err(VaultError::Invalid);
+        }
+        let keychain = SecKeychain::default_for_domain(SecPreferencesDomain::User)
+            .map_err(|_| VaultError::Unavailable)?;
+        keychain
+            .add_generic_password(&self.ns, &format!("{id}-{field}"), value.as_bytes())
+            .map(|_| ())
+            .map_err(|_| VaultError::Unavailable)
+    }
+    #[cfg(target_os = "macos")]
+    fn previous(&self, item: Item<'_>) -> Result<Zeroizing<Vec<u8>>, VaultError> {
+        let (service, name) = item.address()?;
+        let entry = keyring::Entry::new(service, name).map_err(|_| VaultError::Unavailable)?;
+        entry
+            .get_secret()
+            .map(Zeroizing::new)
+            .map_err(|err| match err {
+                keyring::Error::NoEntry => VaultError::Missing,
+                _ => VaultError::Unavailable,
+            })
+    }
     fn load(&self, id: &str, field: &str) -> Result<String, VaultError> {
         self.entry(id, field)?
             .get_password()
@@ -89,6 +128,32 @@ impl Vault for SystemVault {
 
 #[cfg(not(any(windows, target_os = "macos")))]
 impl Vault for SystemVault {
+    #[cfg(target_os = "macos")]
+    fn create(&self, id: &str, field: &str, value: &str) -> Result<(), VaultError> {
+        use security_framework::os::macos::keychain::{SecKeychain, SecPreferencesDomain};
+        self.entry(id, field)?;
+        if value.is_empty() || value.len() > 16_384 || value.chars().any(char::is_control) {
+            return Err(VaultError::Invalid);
+        }
+        let keychain = SecKeychain::default_for_domain(SecPreferencesDomain::User)
+            .map_err(|_| VaultError::Unavailable)?;
+        keychain
+            .add_generic_password(&self.ns, &format!("{id}-{field}"), value.as_bytes())
+            .map(|_| ())
+            .map_err(|_| VaultError::Unavailable)
+    }
+    #[cfg(target_os = "macos")]
+    fn previous(&self, item: Item<'_>) -> Result<Zeroizing<Vec<u8>>, VaultError> {
+        let (service, name) = item.address()?;
+        let entry = keyring::Entry::new(service, name).map_err(|_| VaultError::Unavailable)?;
+        entry
+            .get_secret()
+            .map(Zeroizing::new)
+            .map_err(|err| match err {
+                keyring::Error::NoEntry => VaultError::Missing,
+                _ => VaultError::Unavailable,
+            })
+    }
     fn load(&self, id: &str, _: &str) -> Result<String, VaultError> {
         let _ = (&self.ns, provider(id));
         Err(VaultError::Unavailable)

@@ -454,6 +454,7 @@ impl App {
         let prefs = &mut self.prefs;
         match id {
             cmd if cmd == "import" || cmd.starts_with("import-") => self.transfer_action(cmd)?,
+            cmd if cmd.starts_with("previous/") => self.request_previous(&cmd["previous/".len()..]),
             cmd if cmd.starts_with("phone-") => self.phone_action(cmd)?,
             "focus-retry" | "focus-usage" => self.retry_focus(id == "focus-usage"),
             "debug-log" => self.toggle_logging()?,
@@ -1049,6 +1050,8 @@ impl App {
             return Ok(());
         };
         match target {
+            Pending::ReadPrevious(id) => self.read_previous(&id),
+            Pending::ApplyPrevious(review) => self.apply_previous(&review)?,
             Pending::SignIn(id) => self.begin_sign_in(&id),
             Pending::Rollback => self.begin_rollback(),
             Pending::PurgeCopies => self.prune_copies(true),

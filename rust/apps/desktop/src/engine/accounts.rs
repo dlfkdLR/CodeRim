@@ -16,6 +16,7 @@ pub(super) struct List {
     pub login: Option<official::Plan>,
     pub signing_in: bool,
     pub names: BTreeMap<String, String>,
+    pub linked: std::collections::BTreeSet<String>,
     pub review: Option<Review>,
     pub job: Job,
     inspection: Option<Inspection>,
@@ -285,12 +286,21 @@ impl App {
                     && !m.paused
                     && self.accounts.names.contains_key(key)
                 {
-                    r.cmd(
-                        "새 CLI 열기…",
-                        "Open new CLI…",
-                        label,
-                        format!("account-launch/{key}"),
-                    );
+                    if self.accounts.linked.contains(key) {
+                        r.info("기존 키체인 계정", "Linked Keychain account", label);
+                        if id == "codex" {
+                            r.info("계정 확인", "Account verification",self.text(
+                                "한도 조회에는 같은 계정으로 로그인된 공식 프로필이 필요합니다. 로그인 폴더를 추가하면 연결됩니다.",
+                                "Limits require a matching official sign-in. Add that profile directory to link it."));
+                        }
+                    } else {
+                        r.cmd(
+                            "새 CLI 열기…",
+                            "Open new CLI…",
+                            label,
+                            format!("account-launch/{key}"),
+                        );
+                    }
                     r.cmd(
                         "기본 로그인 전환…",
                         "Switch default login…",
@@ -329,7 +339,8 @@ impl App {
                 }
             }
         }
-        if monitor.is_none_or(|m| m.accounts.len() < 12) {
+        if monitor.is_none_or(|m| m.accounts.len() < 12) || !self.accounts.linked.is_empty() {
+            self.previous_button(r, id);
             if self.paths.profile == Profile::Mac && monitor.is_some_and(|m| !m.paused) {
                 r.cmd(
                     "공식 도구로 로그인",
@@ -359,15 +370,70 @@ impl App {
             );
         }
     }
-    fn save_profile(&mut self, id: &str, account: Account) -> Result<()> {
+    pub(super) fn save_profile(&mut self, id: &str, account: Account) -> Result<()> {
         let mut next = self.prefs.clone();
-        match account.save(self.vault.as_ref(), id, next.monitor(id)?) {
+        // A verified official profile can replace a link to the same
+        // principal even in a full list. Never match by the displayed email.
+        let monitor = next.monitor(id)?;
+        let link = monitor
+            .accounts
+            .iter()
+            .enumerate()
+            .find_map(|(index, key)| {
+                let old = Account::load(self.vault.as_ref(), id, key).ok()?;
+                (old.previous.is_some() && account.previous.is_none() && old.scope == account.scope)
+                    .then(|| (index, key.clone(), old))
+            });
+        let revision = match &link {
+            Some((_, key, _)) if monitor.selected.as_ref() == Some(key) => {
+                Some(coderim_runtime::settings::opaque_id()?)
+            }
+            _ => None,
+        };
+        if let Some((index, _, _)) = &link {
+            monitor.accounts.remove(*index);
+        }
+        match account.save(self.vault.as_ref(), id, monitor) {
             Ok(key) => {
-                if let Err(error) = next.save_after(&self.paths.root, &self.prefs) {
-                    let _ = self.vault.remove(id, &key);
-                    return Err(error.into());
+                let mut selected = false;
+                if let Some((index, old_key, old)) = &link {
+                    if Account::load(self.vault.as_ref(), id, old_key).as_ref() != Ok(old) {
+                        let _ = self.vault.remove(id, &key);
+                        self.message(
+                            "계정이 변경됐습니다. 다시 확인하세요.",
+                            "The account changed. Review it again.",
+                        );
+                        return Ok(());
+                    }
+                    monitor.accounts.pop();
+                    monitor.accounts.insert(*index, key.clone());
+                    if let Some(revision) = revision {
+                        monitor.selected = Some(key.clone());
+                        monitor.revision = revision;
+                        monitor.profile_binding = None;
+                        monitor.account_history = false;
+                        selected = true;
+                    }
                 }
-                self.prefs = next;
+                let saved = if selected {
+                    self.commit_connection(id, next, None)
+                } else {
+                    next.save_after(&self.paths.root, &self.prefs)
+                        .map(|()| self.prefs = next)
+                        .map_err(Into::into)
+                };
+                if let Err(error) = saved {
+                    let _ = self.vault.remove(id, &key);
+                    return Err(error);
+                }
+                if let Some((_, old, _)) = link {
+                    // Remove only our superseded metadata reference. The
+                    // source Keychain entry and CLI profile are independent.
+                    let _ = self.vault.remove(id, &old);
+                    if selected {
+                        self.resolve_profile(id);
+                    }
+                }
                 self.load_names(id);
                 self.message("확인된 프로필을 저장했습니다.", "Verified profile saved.");
             }
@@ -381,11 +447,15 @@ impl App {
     }
     fn load_names(&mut self, id: &str) {
         self.accounts.names.clear();
+        self.accounts.linked.clear();
         let Some(m) = self.prefs.monitors.get(id) else {
             return;
         };
         for key in &m.accounts {
             if let Ok(profile) = Account::load(self.vault.as_ref(), id, key) {
+                if profile.previous.is_some() {
+                    self.accounts.linked.insert(key.clone());
+                }
                 self.accounts.names.insert(
                     key.clone(),
                     format!("{} · {}", profile.label, profile.workspace),
@@ -443,7 +513,7 @@ impl App {
             "account-new"
                 if self.paths.profile == Profile::Mac
                     && !monitor.paused
-                    && monitor.accounts.len() < 12 =>
+                    && (monitor.accounts.len() < 12 || !self.accounts.linked.is_empty()) =>
             {
                 let title = self
                     .text(
@@ -642,8 +712,37 @@ impl App {
                 // A signed-out default profile must not prevent switching to a
                 // valid one. Never substitute the target's name for an unknown
                 // current identity or infer one from the path.
-                let current = identify(root.clone(), default).ok();
-                let account = identify(folder, default_folder)?;
+                let linked = |key: Option<&str>| -> std::result::Result<Option<Account>, Failure> {
+                    let Some(key) = key else { return Ok(None) };
+                    let saved = Account::load(vault.as_ref(), &id, key)?;
+                    if saved.previous.is_none() {
+                        return Ok(None);
+                    }
+                    coderim_runtime::legacy_vault::resolve(vault.as_ref(), &id, &saved).map(Some)
+                };
+                let current = linked(monitor.selected.as_deref())
+                    .ok()
+                    .flatten()
+                    .or_else(|| identify(root.clone(), default).ok());
+                let target = match &work {
+                    Work::Prepare(key) => key.as_deref(),
+                    Work::Verify(review) => review.target.as_deref(),
+                    Work::Save => None,
+                };
+                let account = if let Some(saved) = linked(target)? {
+                    if saved.folder != folder {
+                        return Err(Failure::Cancelled);
+                    }
+                    if id == "codex" {
+                        let active = identify(paths.codex.clone(), false)?;
+                        if active.scope != saved.scope {
+                            return Err(Failure::NeedsAuth);
+                        }
+                    }
+                    saved
+                } else {
+                    identify(folder, default_folder)?
+                };
                 // Probe activity last, after both potentially slow identity calls.
                 // A second, independent discovery is required on confirmation.
                 let tool = activity::check_switch(&paths, source, &root, &account.folder, &ticket);

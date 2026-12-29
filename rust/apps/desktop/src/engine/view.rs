@@ -154,7 +154,12 @@ impl App {
         let account_prompt = account_id.is_some()
             && matches!(
                 self.pending,
-                Some(Pending::OpenTool(_) | Pending::RemoveAccount(..))
+                Some(
+                    Pending::OpenTool(_)
+                        | Pending::RemoveAccount(..)
+                        | Pending::ReadPrevious(_)
+                        | Pending::ApplyPrevious(_)
+                )
             );
         if self.transfer.showing() {
             self.migration_rows(&mut rows);
@@ -188,7 +193,11 @@ impl App {
             {
                 self.launch_rows(&mut rows, launch);
             }
+            self.previous_rows(&mut rows, pending);
             let detail=match pending{
+                Pending::ReadPrevious(_)=>self.text("이 서비스에 대해 이전 CodeRim이 저장한 키체인 항목을 확인합니다. 먼저 가져올 목록을 보여줍니다.","Read this provider’s previous CodeRim Keychain item and show a preview before saving."),
+                Pending::ApplyPrevious(review) if !review.labels.is_empty()=>self.text("이 계정들을 기존 저장소에 연결합니다. 현재 로그인은 바뀌지 않습니다. 공식 도구에서 본인 확인이 필요할 수 있습니다.","Link these accounts without changing your current login. The official tool may ask you to sign in."),
+                Pending::ApplyPrevious(_)=>self.text("Rust 앱의 키체인에 설정을 저장하고 조회는 일시 중지합니다. 기존 설정과 과금 동의는 가져오지 않습니다.","Save these settings to the Rust app’s Keychain and pause monitoring. Keep existing settings and leave billable requests off."),
                 Pending::SignIn(_)=>self.text("기본 브라우저에서 권한을 확인하세요. 승인하면 이 서비스의 액세스 토큰을 OS 보관소에 저장하고 기존 토큰을 대체합니다.","Review access in your browser. Approval replaces this provider’s access token in your OS credential store."),
                 Pending::OpenTool(_)=>self.text("프로필을 다시 확인한 뒤 새 터미널에서 CLI를 실행합니다. 감시 프로필, 기존 세션과 기본 로그인은 그대로입니다.","Recheck the profile and open a new terminal. Monitoring, existing sessions and the default login stay unchanged."),
                 Pending::DiscardKept(_)=>self.text("선택한 보관본의 모든 서비스 기록을 영구 삭제합니다. 현재 기록, 다른 보관본과 원본은 유지합니다.","Permanently delete all providers in this retained history. Keep active records, other copies and originals."),
@@ -794,6 +803,9 @@ impl App {
                 self.update_channel(),
                 Some(Action::CheckUpdates),
             );
+            r.group("이전 CodeRim 계정", "Previous CodeRim accounts");
+            self.previous_button(r, "codex");
+            self.previous_button(r, "claude");
             r.group("알림", "Notifications");
             r.row(
                 self.text("알림 설정", "Notification settings"),
@@ -1374,7 +1386,9 @@ impl App {
                 }
             }
         }
-        if self.paths.profile != Profile::Mac {
+        if self.paths.profile == Profile::Mac {
+            self.previous_button(r, id);
+        } else {
             self.account_rows(r, id);
         }
         if id == "claude" {

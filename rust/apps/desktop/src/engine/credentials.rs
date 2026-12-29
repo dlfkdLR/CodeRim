@@ -109,6 +109,7 @@ impl App {
         self.commit_field(&next, id, key, None)?;
         self.prefs = next;
         self.accounts.names.remove(key);
+        self.accounts.linked.remove(key);
         self.accounts.viewed = None;
         self.accounts.job.cancel();
         Ok(())

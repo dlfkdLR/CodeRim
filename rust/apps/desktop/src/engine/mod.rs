@@ -43,6 +43,7 @@ pub(super) mod flow;
 mod jobs;
 mod mobile;
 mod options;
+mod previous;
 mod remote;
 mod signin;
 #[cfg(test)]
@@ -166,6 +167,8 @@ enum Completed {
 }
 #[derive(Clone, PartialEq)]
 enum Pending {
+    ReadPrevious(String),
+    ApplyPrevious(Box<coderim_runtime::legacy_vault::Review>),
     SignIn(String),
     Rollback,
     PurgeCopies,

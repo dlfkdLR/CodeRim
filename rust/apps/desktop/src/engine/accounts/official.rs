@@ -146,14 +146,21 @@ impl Check {
         let root = self.home()?;
         if let Some(selected) = &self.monitor.selected {
             let saved = Account::load(self.vault.as_ref(), &self.id, selected).ok()?;
-            if saved.folder.canonicalize().ok()? == root.canonicalize().ok()? {
+            if saved.previous.is_none()
+                && saved.folder.canonicalize().ok()? == root.canonicalize().ok()?
+            {
                 return None;
             }
         }
         let target = Account::load(self.vault.as_ref(), &self.id, &key).ok()?;
         let program = self.driver.tool(&self.request()?, &self.paths.home)?;
         let previous = self.identify(&root)?;
-        if previous.scope == target.scope || self.identify(&target.folder)? != target {
+        let verified_target = if target.previous.is_some() {
+            coderim_runtime::legacy_vault::resolve(self.vault.as_ref(), &self.id, &target).ok()?
+        } else {
+            self.identify(&target.folder)?
+        };
+        if previous.scope == target.scope || verified_target != target {
             return None;
         }
         let desktop = if self.id == "codex" {
@@ -241,7 +248,8 @@ impl Check {
                     && actual.as_ref().is_some_and(|a| {
                         a.scope == plan.target.scope
                             && a.label == plan.target.label
-                            && a.workspace == plan.target.workspace
+                            && (plan.target.previous.is_some()
+                                || a.workspace == plan.target.workspace)
                     })
                     && Account::load(self.vault.as_ref(), &self.id, &plan.key).as_ref()
                         == Ok(&plan.target);

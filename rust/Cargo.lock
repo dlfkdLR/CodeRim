@@ -329,6 +329,7 @@ dependencies = [
  "plist",
  "reqwest",
  "rusqlite",
+ "security-framework 2.11.1",
  "serde",
  "serde_json",
  "sha2",

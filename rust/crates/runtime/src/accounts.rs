@@ -16,6 +16,10 @@ pub struct Account {
     pub scope: String,
     pub folder: PathBuf,
     pub default_folder: bool,
+    /// An opaque binding to a saved CodeRim account. No credential is part
+    /// of this model, the settings file or its backups.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub previous: Option<String>,
 }
 impl Account {
     pub fn new(identity: Identity, folder: PathBuf, default_folder: bool) -> Result<Self, Failure> {
@@ -25,12 +29,15 @@ impl Account {
             scope: identity.scope,
             folder,
             default_folder,
+            previous: None,
         };
         value.check()?;
         Ok(value)
     }
     fn check(&self) -> Result<(), Failure> {
-        if !self.folder.is_absolute()
+        if self.previous.as_ref().is_some_and(|reference| {
+            reference.len() != 64 || !reference.bytes().all(|c| c.is_ascii_hexdigit())
+        }) || !self.folder.is_absolute()
             || self.scope.len() != 64
             || !self.scope.bytes().all(|b| b.is_ascii_hexdigit())
             || [&self.label, &self.workspace]
@@ -69,7 +76,7 @@ impl Account {
         let key = opaque_id().map_err(|_| Failure::Unavailable)?;
         let raw = serde_json::to_string(self).map_err(|_| Failure::Invalid)?;
         vault
-            .store(id, &key, &raw)
+            .create(id, &key, &raw)
             .map_err(|_| Failure::AccessDenied)?;
         if Self::load(vault, id, &key).as_ref() != Ok(self) {
             let _ = vault.remove(id, &key);
@@ -85,8 +92,34 @@ impl Account {
         monitor.accounts.retain(|k| k != key);
         Ok(())
     }
+    /// Some old account stores do not have a permanent CLI directory.
+    /// A linked Claude account selects a status-line scope. Codex must
+    /// additionally match the official tool's authenticated principal.
+    pub fn link_request(&self, vault: &dyn Vault, request: &mut Request) -> Result<(), Failure> {
+        if self.previous.is_none() {
+            return self.apply(request);
+        }
+        if request.profile != coderim_contracts::Profile::Mac {
+            return Err(Failure::Unsupported);
+        }
+        crate::legacy_vault::resolve(vault, &request.id, self)?;
+        match request.id.as_str() {
+            "claude" => {
+                request
+                    .config
+                    .insert("account_scope".into(), self.scope.clone());
+            }
+            "codex" => {}
+            _ => return Err(Failure::Invalid),
+        }
+        Ok(())
+    }
+
     pub fn apply(&self, request: &mut Request) -> Result<(), Failure> {
         self.check()?;
+        if self.previous.is_some() {
+            return Err(Failure::NeedsAuth);
+        }
         select_folder(request, &self.folder, self.default_folder)
     }
 }
@@ -139,8 +172,14 @@ pub fn checked_fetch(
         return fetch(request);
     };
     let selected = Account::load(vault, &request.id, key)?;
-    selected.apply(request)?;
-    if probe(request)?.scope != selected.scope {
+    selected.link_request(vault, request)?;
+    let verify = |request: &Request| -> Result<String, Failure> {
+        if selected.previous.is_some() && request.id == "claude" {
+            return Ok(crate::legacy_vault::resolve(vault, "claude", &selected)?.scope);
+        }
+        Ok(probe(request)?.scope)
+    };
+    if verify(request)? != selected.scope {
         return Err(Failure::NeedsAuth);
     }
     let value = fetch(request);
@@ -151,7 +190,7 @@ pub fn checked_fetch(
     }
     // The refresh policy may retain old readings on a temporary outage.
     // Recheck the identity even when the service failed before returning data.
-    let checked = probe(request);
+    let checked = verify(request);
     if matches!(checked, Err(Failure::Cancelled)) {
         return Err(Failure::Cancelled);
     }
@@ -163,7 +202,9 @@ pub fn checked_fetch(
         MeasuredAccount::Unreported => true,
     };
     if !matches_reading
-        || !checked.is_ok_and(|identity| identity.scope == selected.scope)
+        || !checked.is_ok_and(|scope| scope == selected.scope)
+        || (selected.previous.is_some()
+            && crate::legacy_vault::resolve(vault, &request.id, &selected).is_err())
         || Account::load(vault, &request.id, key).as_ref() != Ok(&selected)
     {
         return Err(Failure::NeedsAuth);
