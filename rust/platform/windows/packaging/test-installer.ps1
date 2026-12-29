@@ -53,7 +53,31 @@ $sentinel = Join-Path $qa 'preserve.txt'
 [IO.File]::WriteAllText($sentinel, 'synthetic settings and history')
 $msiexec = Join-Path ([Environment]::SystemDirectory) 'msiexec.exe'
 
+# PowerShell can report the COM StringList wrapper itself as one item.
+# Ask Windows Installer directly about installed and advertised products.
+Add-Type -Namespace CodeRim.InstallerTests -Name Msi -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("msi.dll", ExactSpelling = true,
+    CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+public static extern uint MsiEnumRelatedProductsW(string upgradeCode, uint reserved,
+    uint index, System.Text.StringBuilder productCode);
+'@
+
+function Assert-RelatedProduct([string]$ExpectedCode = '') {
+    $product = [Text.StringBuilder]::new(39)
+    $result = [CodeRim.InstallerTests.Msi]::MsiEnumRelatedProductsW($upgrade, 0, 0, $product)
+    if ($ExpectedCode) {
+        if ($result -ne 0 -or $product.ToString() -ine $ExpectedCode) {
+            throw "Expected exactly the registered fixture product. Windows Installer returned $result."
+        }
+        $result = [CodeRim.InstallerTests.Msi]::MsiEnumRelatedProductsW($upgrade, 0, 1, $product)
+    }
+    if ($result -eq 0) { throw 'An unexpected related product is registered.' }
+    # ERROR_NO_MORE_ITEMS is the only successful end of an enumeration.
+    if ($result -ne 259) { throw "Windows Installer product enumeration failed with code $result." }
+}
+
 function Invoke-Msi([string]$Name, [string]$Action, [string]$Package, [int]$Expected = 0, [string[]]$Properties = @()) {
+    Write-Host "Checking MSI step $Name."
     $log = Join-Path $qa ($Name + '.log')
     $start = [Diagnostics.ProcessStartInfo]::new($msiexec)
     $start.UseShellExecute = $false
@@ -75,6 +99,7 @@ function Invoke-Msi([string]$Name, [string]$Action, [string]$Package, [int]$Expe
 
 function Read-MsiState {
     $item = Get-ItemProperty -LiteralPath $marker
+    Assert-RelatedProduct $item.ProductCode
     $files = Get-TreeState $target
     return [ordered]@{
         version = $item.Version
@@ -125,6 +150,7 @@ function Uninstall-Candidate([string]$Name, [hashtable]$Extras = @{}) {
         throw 'A different installer owns the target.'
     }
     Invoke-Msi $Name '/x' $code
+    Assert-RelatedProduct
     $path = [string][Environment]::GetEnvironmentVariable('Path','User')
     if ($Extras.Count) {
         $remaining = Get-TreeState $target
@@ -173,8 +199,8 @@ if (-not $lab) {
 
 [xml]$wix = Get-Content -Raw -LiteralPath $template
 $upgrade = '{' + $wix.Wix.Package.UpgradeCode + '}'
+Assert-RelatedProduct
 $engine = New-Object -ComObject WindowsInstaller.Installer
-if ($engine.RelatedProducts($upgrade).Count -ne 0) { throw 'An existing related product is registered.' }
 $previousVersion = if ($lab) { '2.1.41' } else { '2.1.40' }
 foreach ($path in @($installer,$PreviousMsi,$failure)) {
     $database = $engine.OpenDatabase($path, 0)
