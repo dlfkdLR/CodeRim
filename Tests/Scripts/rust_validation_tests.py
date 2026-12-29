@@ -18,11 +18,36 @@ from validate_docs import anchors, provider_ids, without_fences
 from verify_rust import test_scope, verify_counts, verify_dependencies
 sys.path.insert(0, str(ROOT / "rust/apple"))
 import ios
+import macos
 from phone_signing import IDENTITY, DevelopmentPush, validate_relay
 
 
 def document(name):
     return (ROOT / "Documentation/RustRewrite" / (name + ".md")).read_text(encoding="utf-8")
+
+
+class PackagedAppKitTests(unittest.TestCase):
+    def test_smoke_failure_is_fatal(self):
+        with patch.object(macos.subprocess, "Popen") as start:
+            process = start.return_value.__enter__.return_value
+            process.wait.return_value = 7
+            with self.assertRaises(subprocess.CalledProcessError) as error:
+                macos.smoke_appkit("desktop", {}, Path("."))
+            self.assertEqual(error.exception.returncode, 7)
+            start.assert_called_once_with(["desktop", "--self-test"], env={})
+
+    def test_failed_diagnostics_still_stop_and_fail_only_the_timed_out_process(self):
+        with (patch.dict(macos.os.environ, {"GITHUB_ACTIONS": "true"}),
+              patch.object(macos.subprocess, "Popen") as start,
+              patch.object(macos, "run", side_effect=OSError("sample unavailable")) as sample,
+              patch.object(macos.sys, "stderr")):
+            process = start.return_value.__enter__.return_value
+            process.wait.side_effect = subprocess.TimeoutExpired("desktop", 600)
+            process.poll.return_value = None
+            with self.assertRaises(subprocess.TimeoutExpired):
+                macos.smoke_appkit("desktop", {}, Path("."))
+            self.assertEqual(sample.call_args.args[:2], ("/usr/bin/sample", process.pid))
+            process.kill.assert_called_once_with()
 
 
 class SimulatorTests(unittest.TestCase):

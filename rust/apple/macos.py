@@ -440,6 +440,27 @@ def smoke_launchers(work, contents):
     print("PASS both Terminal wrappers, paths with spaces and exact arguments")
 
 
+def smoke_appkit(desktop, env, work):
+    """Report the stuck main thread of this synthetic test on hosted Macs."""
+    with subprocess.Popen([desktop, "--self-test"], env=env) as process:
+        try:
+            code = process.wait(timeout=600)
+        except subprocess.TimeoutExpired:
+            try:
+                if os.environ.get("GITHUB_ACTIONS") == "true" and process.poll() is None:
+                    report = work / "appkit-timeout.txt"
+                    run("/usr/bin/sample", process.pid, 1, 10, "-file", report, timeout=15)
+                    stack = report.read_text(errors="replace").partition("Call graph:")[2]
+                    print("\n".join(stack.splitlines()[:60]), file=sys.stderr, flush=True)
+            except (OSError, subprocess.SubprocessError) as error:
+                print(f"AppKit sample unavailable: {error}", file=sys.stderr)
+            finally:
+                process.kill()
+            raise
+        if code:
+            raise subprocess.CalledProcessError(code, process.args)
+
+
 def smoke(work, app, version):
     contents = app / "Contents"
     smoke_launchers(work, contents)
@@ -477,7 +498,8 @@ def smoke(work, app, version):
     for context in [capture, env]:
         # Includes 24 native animated sheet round trips and the full
         # accessibility/restoration matrix with and without capture.
-        run(desktop, "--self-test", env=context, timeout=600)
+        print(f"Checking packaged AppKit controls (capture={context is capture})", flush=True)
+        smoke_appkit(desktop, context, work)
     flow = work / "desktop-flow"
     run(desktop, "--self-test-flow", flow, env=capture, timeout=90)
     run(desktop, "--self-test-layout", work / "layout-flow", env=capture, timeout=180)
