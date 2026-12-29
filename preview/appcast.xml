@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?><!-- sparkle-sign-warning:
+IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
+--><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>CodeRim Preview</title>
+    <item>
+      <title>CodeRim Preview 2.1.41-rust.2</title>
+      <sparkle:channel>rust-preview</sparkle:channel>
+      <sparkle:version>20141.2</sparkle:version>
+      <sparkle:shortVersionString>2.1.41-rust.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/dlfkdLR/CodeRim/releases/download/v2.1.41-rust.2/CodeRim-Preview-2.1.41-rust.2-macOS-universal.zip" sparkle:edSignature="Xk8Bw3X5aVhyy3OMvEKzzWC/Fgl/AResu6rfWdPEg9J4hlutqqcG87EuSC3VjgNliV9RdO4nqx9vcvpPJlMCDg==" length="24842234" type="application/octet-stream"></enclosure>
+    </item>
+  </channel>
+</rss><!-- sparkle-signatures:
+edSignature: peA9n2rCGJEA1m3pv/ziKXkuK7vAF0Fvq1W0XGRAH4H8gb+sTAaYO8Oz/hbizekEisGSc0jGmcVNOe1Am11dAw==
+length: 1086
+-->
