@@ -4,7 +4,7 @@ members = ["crates/*", "compat", "platform/*", "apps/*", "xtask"]
 
 [workspace.package]
 edition = "2024"
-version = "2.1.41-rust.2"
+version = "2.1.41-rust.3"
 license = "MIT"
 rust-version = "1.95"
 

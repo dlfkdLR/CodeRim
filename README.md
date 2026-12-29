@@ -10,7 +10,7 @@
 
 CodeRim keeps coding-assistant usage limits, reset times, and session activity visible in a small edge notch. It is a native **macOS app** and a **Windows 11 app**, with separate local token history for Codex and Claude Code.
 
-**[Download the Rust macOS preview](https://github.com/dlfkdLR/CodeRim/releases/tag/v2.1.41-rust.2)** · [Build and test](rust/README.md) · [Try the preview](docs/rust-preview.md) · [Verification report in Korean](Documentation/RustRewrite/evidence/Final.md)
+**[Download the Rust macOS preview](https://github.com/dlfkdLR/CodeRim/releases/tag/v2.1.41-rust.3)** · [Build and test](rust/README.md) · [Try the preview](docs/rust-preview.md) · [Verification report in Korean](Documentation/RustRewrite/evidence/Final.md)
 
 The preview uses a separate app ID, data folder, and `coderim-preview` command. Install once to switch from Swift to the dedicated Rust feed. Link previous Keychain accounts in General. The release downloads below still point to the stable version.
 
