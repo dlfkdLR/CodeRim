@@ -54,6 +54,51 @@ fn bounds() -> Bounds {
 }
 
 #[test]
+fn empty_placeholders_do_not_commit_per_file_and_later_appends_are_collected() {
+    for platform in PLATFORMS {
+        let dir = tempfile::tempdir().unwrap();
+        let mut store = Store::open(&dir.path().join("usage.db"), Source::Codex).unwrap();
+        let collect = collector(platform);
+        let first_path = dir.path().join("first.jsonl");
+        fs::write(&first_path, []).unwrap();
+        // The first file still binds the database to the selected platform.
+        assert_eq!(
+            collect
+                .collect(&mut store, &first_path, NOW)
+                .unwrap()
+                .batches,
+            1
+        );
+        let version = store.version().unwrap();
+        let path = dir.path().join("waiting.jsonl");
+        fs::write(&path, []).unwrap();
+        for _ in 0..2 {
+            assert_eq!(
+                collect.collect(&mut store, &path, NOW).unwrap(),
+                Scan::default()
+            );
+            assert_eq!(store.version().unwrap(), version);
+        }
+        let data = format!("{META}\n{}\n", first());
+        let raced = collect.collect_with(&mut store, &path, NOW, |stage| {
+            if stage == Progress::Verifying {
+                append(&path, data.as_bytes());
+            }
+            Ok(())
+        });
+        assert!(matches!(raced, Err(Error::SourceChanged)));
+        assert_eq!(store.version().unwrap(), version);
+        assert_eq!(collect.collect(&mut store, &path, NOW).unwrap().changed, 1);
+        // Invalidating checkpoints leaves source ownership behind. An empty
+        // replacement of a known file must still follow the normal replay path.
+        store.invalidate_checkpoints().unwrap();
+        fs::write(&path, []).unwrap();
+        assert_eq!(collect.collect(&mut store, &path, NOW).unwrap().batches, 1);
+        assert_eq!(store.event_count().unwrap(), 1);
+    }
+}
+
+#[test]
 fn polling_partial_files_is_metadata_only_and_append_retries_just_one_tail() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("a.jsonl");

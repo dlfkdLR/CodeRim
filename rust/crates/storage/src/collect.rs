@@ -348,6 +348,24 @@ pub(super) fn source_marker(
     Ok((canonical, None))
 }
 
+// Invalidating checkpoints can leave history attached to the same path.
+// An empty replacement must still reconcile that history. The first input
+// also needs a normal commit to bind a new store to its identity platform.
+fn empty_placeholder(store: &Store, key: &str) -> Result<bool> {
+    Ok(store
+        .db
+        .prepare_cached(
+            "SELECT identity_platform IS NOT NULL AND NOT EXISTS (
+                SELECT 1 FROM checkpoints WHERE source=?1
+                UNION ALL SELECT 1 FROM native_sources WHERE source=?1
+                UNION ALL SELECT 1 FROM legacy_sources WHERE source=?1
+                UNION ALL SELECT 1 FROM conversation_sources WHERE source=?1
+                UNION ALL SELECT 1 FROM evidence WHERE source=?1
+            ) FROM metadata",
+        )?
+        .query_row([key], |row| row.get(0))?)
+}
+
 /// Feed the hash only as bytes are consumed, never when read ahead.
 struct Tracked<R> {
     reader: R,
@@ -428,7 +446,7 @@ impl<'a> Collector<'a> {
         // JSON and file handle are needed only when there is actual work.
         let (key, marker) = source_marker(store, filename, self.platform)?;
         let backfill = marker.is_some() && !store.has_conversation_source(&key)?;
-        if !backfill && let Some(marker) = marker {
+        if !backfill && let Some(marker) = marker.as_deref() {
             let incomplete = marker.strip_prefix(INCOMPLETE_EOF) == Some(&requested);
             if incomplete || marker.strip_prefix(COMPLETE) == Some(&requested) {
                 if stamp(&fs::symlink_metadata(&path)?)? != requested {
@@ -447,6 +465,22 @@ impl<'a> Collector<'a> {
             return Err(Error::SourceChanged);
         }
         let length = meta.len();
+        // Avoid a durable transaction for every unused log in a large
+        // archive. Rebuilds run inside an explicit transaction and keep
+        // their full replay, including empty files.
+        if length == 0
+            && marker.is_none()
+            && store.db.is_autocommit()
+            && empty_placeholder(store, &key)?
+        {
+            signal(Progress::Verifying)?;
+            if stamp(&file.metadata()?)? != fingerprint
+                || stamp(&fs::symlink_metadata(&path)?)? != fingerprint
+            {
+                return Err(Error::SourceChanged);
+            }
+            return Ok(Scan::default());
+        }
         let mut version = store.version()?;
         let mut saved = store.cursor(&key)?.unwrap_or_default();
         let mut scan = Scan::default();
