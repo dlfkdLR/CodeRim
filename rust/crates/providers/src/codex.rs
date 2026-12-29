@@ -185,9 +185,9 @@ async fn rpc(command: Command, request: &Request) -> Result<Value, Failure> {
     // authorized process which account owns the reading on both sides of
     // the request. A single handshake bounds all three calls together.
     if request.measured_account.is_some() {
-        exchange(command, request.profile, READ_ACCOUNT, Some(request)).await
+        exchange(command, request.profile, Query::Measured(request)).await
     } else {
-        exchange(command, request.profile, INITIALIZED, None).await
+        exchange(command, request.profile, Query::Limits).await
     }
 }
 
@@ -208,7 +208,14 @@ pub(super) async fn identity(request: &Request) -> Result<super::Identity, Failu
         command.env("CODEX_HOME", home);
     }
     command.arg("app-server");
-    let result = exchange(command, request.profile, READ_ACCOUNT, None).await?;
+    let result = exchange(
+        command,
+        request.profile,
+        Query::Identity {
+            require_id: request.require_codex_account_id,
+        },
+    )
+    .await?;
     account_identity(&result)
 }
 
@@ -238,11 +245,62 @@ fn account_identity(result: &Value) -> Result<super::Identity, Failure> {
     })
 }
 
+enum Query<'a> {
+    Limits,
+    Identity { require_id: bool },
+    Measured(&'a Request),
+}
+
+fn explicit_id(account: &Value) -> Result<Option<&str>, Failure> {
+    for key in ["accountId", "workspaceId"] {
+        let field = &account[key];
+        if !field.is_null() {
+            return checked_id(field).map(Some);
+        }
+    }
+    Ok(None)
+}
+
+fn checked_id(field: &Value) -> Result<&str, Failure> {
+    field
+        .as_str()
+        .filter(|s| {
+            !s.is_empty() && s.trim() == *s && s.len() <= 256 && !s.chars().any(char::is_control)
+        })
+        .ok_or(Failure::NeedsAuth)
+}
+
+/// Some official app-server versions include the actual workspace ID only
+/// at the top level of account/rateLimits/read. Never substitute a plan,
+/// display name or a different reading's owner for the ID in a saved link.
+fn verified_owner(mut first: Value, last: &Value, quota: &Value) -> Result<Value, Failure> {
+    let before = account_identity(&first)?;
+    let after = account_identity(last)?;
+    let initial = explicit_id(&first["account"])?;
+    if before.scope != after.scope
+        || before.workspace != after.workspace
+        || initial != explicit_id(&last["account"])?
+    {
+        return Err(Failure::NeedsAuth);
+    }
+    let id = if quota["accountId"].is_null() {
+        initial.ok_or(Failure::NeedsAuth)?
+    } else {
+        let id = checked_id(&quota["accountId"])?;
+        if initial.is_some_and(|old| old != id) {
+            return Err(Failure::NeedsAuth);
+        }
+        id
+    }
+    .to_owned();
+    first["account"]["accountId"] = Value::String(id);
+    Ok(first)
+}
+
 async fn exchange(
     mut command: Command,
     profile: Profile,
-    payload: &[u8],
-    measurement: Option<&Request>,
+    query: Query<'_>,
 ) -> Result<Value, Failure> {
     let mut child = command
         .stdin(Stdio::piped())
@@ -275,7 +333,7 @@ async fn exchange(
         .await
         .map_err(|_| Failure::Unavailable)?;
     let mut expected = 1;
-    let mut first_scope = None;
+    let mut first = None;
     let mut limits = None;
     let mut size = 0;
     let mut line = Vec::new();
@@ -305,21 +363,29 @@ async fn exchange(
         } else {
             Err(Failure::Invalid)
         };
-        let next = match (id, measurement) {
+        let next = match (id, &query) {
             (1, _) => {
                 result?;
-                payload
+                if matches!(query, Query::Limits) {
+                    INITIALIZED
+                } else {
+                    READ_ACCOUNT
+                }
             }
-            (2, Some(_)) => {
-                first_scope = result
-                    .ok()
-                    .and_then(|v| account_identity(&v).ok())
-                    .map(|v| v.scope);
+            (2, Query::Identity { require_id: true })
+                if result.as_ref().is_ok_and(|v| {
+                    account_identity(v).is_ok() && explicit_id(&v["account"]) == Ok(None)
+                }) =>
+            {
+                first = result.ok();
                 READ_LIMITS
             }
-            (3, Some(_)) => {
-                // A temporary quota error may retain an old reading. Check
-                // the owner even on the failure path before allowing that.
+            (2, Query::Measured(_)) => {
+                first = result.ok();
+                READ_LIMITS
+            }
+            (3, _) => {
+                // Even if quota failed, check the owner before retaining old data.
                 limits = Some(result);
                 RECHECK_ACCOUNT
             }
@@ -332,13 +398,37 @@ async fn exchange(
                 {
                     let _ = child.kill().await;
                 }
-                let Some(request) = binding else {
-                    return result;
+                let require_id = match binding {
+                    Query::Limits | Query::Identity { require_id: false } => return result,
+                    Query::Identity { require_id: true } if id == 2 => {
+                        let identity = result?;
+                        explicit_id(&identity["account"])?.ok_or(Failure::NeedsAuth)?;
+                        return Ok(identity);
+                    }
+                    Query::Identity { require_id: true } => true,
+                    Query::Measured(r) => r.require_codex_account_id,
                 };
-                let last_scope = result
-                    .ok()
-                    .and_then(|v| account_identity(&v).ok())
-                    .map(|v| v.scope);
+                let quota = limits.ok_or(Failure::Invalid)?;
+                if require_id {
+                    let owner = first.zip(result.ok()).ok_or(Failure::NeedsAuth).and_then(
+                        |(start, end)| {
+                            verified_owner(start, &end, quota.as_ref().unwrap_or(&Value::Null))
+                        },
+                    );
+                    if let Query::Measured(r) = binding {
+                        let scope = owner.and_then(|v| account_identity(&v)).map(|v| v.scope);
+                        r.record_account(scope.as_ref().ok().cloned())?;
+                        scope?;
+                        return quota;
+                    }
+                    return owner;
+                }
+                let Query::Measured(request) = binding else {
+                    return Err(Failure::Invalid);
+                };
+                let scope = |v: Value| account_identity(&v).ok().map(|i| i.scope);
+                let first_scope = first.and_then(scope);
+                let last_scope = result.ok().and_then(scope);
                 if first_scope != last_scope {
                     request.record_account(None)?;
                     return Err(Failure::NeedsAuth);
@@ -346,7 +436,7 @@ async fn exchange(
                 // Some account types provide only quota. Keep that reading
                 // available but never use it to infer a recovery or a match.
                 request.record_account(first_scope)?;
-                return limits.ok_or(Failure::Invalid)?;
+                return quota;
             }
         };
         expected += 1;
@@ -642,8 +732,27 @@ mod tests {
             (&unknown, &ok, &unknown, None),
             (&b, &limited, &b, Some(Failure::RateLimited)),
         ] {
-            let mut mock = clean_command(Path::new("/bin/sh"));
-            mock.args(["-c", r#"
+            let mock = account_server(first, quota, last);
+            let mut request = Request::new("codex", Profile::Mac, Path::new("/"));
+            request.capture_account();
+            let result = tokio::time::timeout(Duration::from_secs(2), rpc(mock, &request))
+                .await
+                .unwrap();
+            assert_eq!(result.err(), expected);
+            if first == last && first != &unknown {
+                assert!(
+                    request.measured_account()
+                        == MeasuredAccount::Verified(account_identity(first).unwrap().scope)
+                );
+            } else {
+                assert!(request.measured_account() == MeasuredAccount::Unknown);
+            }
+        }
+    }
+    #[cfg(unix)]
+    fn account_server(first: &Value, quota: &Value, last: &Value) -> Command {
+        let mut mock = clean_command(Path::new("/bin/sh"));
+        mock.args(["-c", r#"
             IFS= read -r hello || exit 1
             echo '{"id":1,"result":{}}'
             IFS= read -r initialized || exit 2
@@ -660,20 +769,69 @@ mod tests {
                 .arg(json!({"id":2,"result":first}).to_string())
                 .arg(quota.to_string())
                 .arg(json!({"id":4,"result":last}).to_string());
-            let mut request = Request::new("codex", Profile::Mac, Path::new("/"));
-            request.capture_account();
-            let result = tokio::time::timeout(Duration::from_secs(2), rpc(mock, &request))
+        mock
+    }
+
+    #[cfg(unix)]
+    #[tokio::test(flavor = "current_thread")]
+    async fn linked_account_uses_the_quota_owner_without_trusting_a_plan_or_name() {
+        use crate::MeasuredAccount;
+        let account = json!({"account":{"type":"chatgpt","email":"shared@example.invalid",
+            "workspaceName":"shared", "planType":"pro"}});
+        let other = json!({"account":{"email":"other@example.invalid","workspaceName":"shared"}});
+        let old = json!({"account":{"email":"shared@example.invalid","workspaceId":"wrong"}});
+        let quota = json!({"id":3,"result":{"accountId":"workspace-1","rateLimits":{}}});
+        let absent = json!({"id":3,"result":{"rateLimits":{}}});
+        let bad = json!({"id":3,"result":{"accountId":"  ","rateLimits":{}}});
+        let expected = account_identity(&json!({"account":{"email":"shared@example.invalid",
+            "accountId":"workspace-1"}}))
+        .unwrap()
+        .scope;
+        let measured = |ok| {
+            if ok {
+                MeasuredAccount::Verified(expected.clone())
+            } else {
+                MeasuredAccount::Unknown
+            }
+        };
+        for (first, reading, last, ok) in [
+            (&account, &quota, &account, true),
+            (&account, &absent, &account, false),
+            (&account, &bad, &account, false),
+            (&account, &quota, &other, false),
+            (&old, &quota, &old, false),
+        ] {
+            let mut r = Request::new("codex", Profile::Mac, Path::new("/"));
+            r.require_codex_account_id = true;
+            r.capture_account();
+            let cmd = account_server(first, reading, last);
+            let result = tokio::time::timeout(Duration::from_secs(3), rpc(cmd, &r))
                 .await
                 .unwrap();
-            assert_eq!(result.err(), expected);
-            if first == last && first != &unknown {
-                assert!(
-                    request.measured_account()
-                        == MeasuredAccount::Verified(account_identity(first).unwrap().scope)
-                );
-            } else {
-                assert!(request.measured_account() == MeasuredAccount::Unknown);
+            assert_eq!(result.err(), (!ok).then_some(Failure::NeedsAuth));
+            assert!(r.measured_account() == measured(ok));
+            if first == &account {
+                let cmd = account_server(first, reading, last);
+                let query = Query::Identity { require_id: true };
+                let resolved = tokio::time::timeout(
+                    Duration::from_secs(3),
+                    exchange(cmd, Profile::Mac, query),
+                )
+                .await
+                .unwrap()
+                .and_then(|identity| account_identity(&identity));
+                assert_eq!(resolved.ok().map(|i| i.scope), ok.then(|| expected.clone()));
             }
         }
+    }
+
+    #[test]
+    fn same_name_and_different_quota_ids_are_separate_accounts() {
+        let raw = json!({"account":{"email":"same@example.invalid","workspaceName":"both"}});
+        let read = |id| {
+            let v = verified_owner(raw.clone(), &raw, &json!({"accountId":id})).unwrap();
+            account_identity(&v).unwrap().scope
+        };
+        assert_ne!(read("a"), read("b"));
     }
 }

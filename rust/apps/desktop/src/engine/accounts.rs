@@ -670,6 +670,7 @@ impl App {
         let vault = self.vault.clone();
         let paths = self.paths.clone();
         let observed = self.profile_roots.get(&id).cloned();
+        let imported_codex = id == "codex" && !self.accounts.linked.is_empty();
         let probe: Probe = self.probe;
         let post = self.post.clone();
         if !self.network.submit(move || {
@@ -681,17 +682,22 @@ impl App {
                 let config = vault
                     .config(&id, &monitor)
                     .map_err(|_| Failure::NeedsAuth)?;
-                let identify = |path: PathBuf, default| {
+                let needs_id = |key: Option<&str>| {
+                    key.and_then(|key| Account::load(vault.as_ref(), &id, key).ok())
+                        .is_some_and(|profile| profile.needs_codex_id(&id))
+                };
+                let identify = |path: PathBuf, default, require_id| {
                     if !ticket.active() {
                         return Err(Failure::Cancelled);
                     }
                     let mut request = providers::Request::new(&id, paths.profile, &paths.root);
                     request.cancelled = ticket.cancelled();
                     request.config = config.clone();
+                    request.require_codex_account_id = require_id;
                     accounts::identify(request, path, default, probe)
                 };
                 if matches!(work, Work::Save) {
-                    return identify(folder, default_folder);
+                    return identify(folder, default_folder, imported_codex);
                 }
                 let source = local_source(&id).ok_or(Failure::Unsupported)?;
                 let (root, default) = if let Some(key) = &monitor.selected {
@@ -723,7 +729,9 @@ impl App {
                 let current = linked(monitor.selected.as_deref())
                     .ok()
                     .flatten()
-                    .or_else(|| identify(root.clone(), default).ok());
+                    .or_else(|| {
+                        identify(root.clone(), default, needs_id(monitor.selected.as_deref())).ok()
+                    });
                 let target = match &work {
                     Work::Prepare(key) => key.as_deref(),
                     Work::Verify(review) => review.target.as_deref(),
@@ -734,14 +742,14 @@ impl App {
                         return Err(Failure::Cancelled);
                     }
                     if id == "codex" {
-                        let active = identify(paths.codex.clone(), false)?;
+                        let active = identify(paths.codex.clone(), false, true)?;
                         if active.scope != saved.scope {
                             return Err(Failure::NeedsAuth);
                         }
                     }
                     saved
                 } else {
-                    identify(folder, default_folder)?
+                    identify(folder, default_folder, needs_id(target))?
                 };
                 // Probe activity last, after both potentially slow identity calls.
                 // A second, independent discovery is required on confirmation.

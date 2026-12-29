@@ -52,6 +52,9 @@ pub struct Request {
     pub data_root: PathBuf,
     pub config: BTreeMap<String, String>,
     pub allow_paid: bool,
+    /// An imported CodeRim login needs an authoritative workspace ID.
+    /// A plan or a display name cannot stand in for this identifier.
+    pub require_codex_account_id: bool,
     pub cancelled: Arc<AtomicBool>,
     // A private, per-request side channel. Never put account identifiers in
     // Provider, which is also exported to the CLI, widgets and mobile.
@@ -76,6 +79,7 @@ impl Request {
             data_root: data_root.to_owned(),
             config: BTreeMap::new(),
             allow_paid: false,
+            require_codex_account_id: false,
             cancelled: Arc::new(AtomicBool::new(false)),
             measured_account: None,
         }

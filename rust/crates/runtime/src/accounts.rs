@@ -20,6 +20,8 @@ pub struct Account {
     /// of this model, the settings file or its backups.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous: Option<String>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub require_codex_account_id: bool,
 }
 impl Account {
     pub fn new(identity: Identity, folder: PathBuf, default_folder: bool) -> Result<Self, Failure> {
@@ -30,10 +32,15 @@ impl Account {
             folder,
             default_folder,
             previous: None,
+            require_codex_account_id: false,
         };
         value.check()?;
         Ok(value)
     }
+    pub fn needs_codex_id(&self, id: &str) -> bool {
+        id == "codex" && (self.previous.is_some() || self.require_codex_account_id)
+    }
+
     fn check(&self) -> Result<(), Failure> {
         if self.previous.as_ref().is_some_and(|reference| {
             reference.len() != 64 || !reference.bytes().all(|c| c.is_ascii_hexdigit())
@@ -109,7 +116,7 @@ impl Account {
                     .config
                     .insert("account_scope".into(), self.scope.clone());
             }
-            "codex" => {}
+            "codex" => request.require_codex_account_id = true,
             _ => return Err(Failure::Invalid),
         }
         Ok(())
@@ -120,6 +127,7 @@ impl Account {
         if self.previous.is_some() {
             return Err(Failure::NeedsAuth);
         }
+        request.require_codex_account_id = self.needs_codex_id(&request.id);
         select_folder(request, &self.folder, self.default_folder)
     }
 }
@@ -179,7 +187,11 @@ pub fn checked_fetch(
         }
         Ok(probe(request)?.scope)
     };
-    if verify(request)? != selected.scope {
+    // A linked Codex reading uses the actual owner returned by the signed
+    // app-server in one bracketed exchange. Additional probes would each
+    // start a new server and request the same quota again.
+    let in_band = request.require_codex_account_id;
+    if !in_band && verify(request)? != selected.scope {
         return Err(Failure::NeedsAuth);
     }
     let value = fetch(request);
@@ -190,19 +202,21 @@ pub fn checked_fetch(
     }
     // The refresh policy may retain old readings on a temporary outage.
     // Recheck the identity even when the service failed before returning data.
-    let checked = verify(request);
-    if matches!(checked, Err(Failure::Cancelled)) {
-        return Err(Failure::Cancelled);
+    if !in_band {
+        match verify(request) {
+            Err(Failure::Cancelled) => return Err(Failure::Cancelled),
+            Ok(scope) if scope == selected.scope => (),
+            _ => return Err(Failure::NeedsAuth),
+        }
     }
     let matches_reading = match request.measured_account() {
         MeasuredAccount::Verified(owner) => owner == selected.scope,
         MeasuredAccount::Unknown => false,
         // No response, or an adapter without in-band identity. In either
         // case both explicit profile probes must still match.
-        MeasuredAccount::Unreported => true,
+        MeasuredAccount::Unreported => !in_band,
     };
     if !matches_reading
-        || !checked.is_ok_and(|scope| scope == selected.scope)
         || (selected.previous.is_some()
             && crate::legacy_vault::resolve(vault, &request.id, &selected).is_err())
         || Account::load(vault, &request.id, key).as_ref() != Ok(&selected)
@@ -280,5 +294,7 @@ pub fn identify(
         return Err(Failure::Invalid);
     }
     select_folder(&mut request, &folder, default_folder)?;
-    Account::new(probe(&request)?, folder, default_folder)
+    let mut profile = Account::new(probe(&request)?, folder, default_folder)?;
+    profile.require_codex_account_id = request.require_codex_account_id;
+    Ok(profile)
 }

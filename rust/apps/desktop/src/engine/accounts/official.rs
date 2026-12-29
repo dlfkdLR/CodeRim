@@ -130,9 +130,11 @@ impl Check {
         // A shell override does not establish which login the desktop uses.
         (actual == &self.paths.home.join(leaf)).then(|| actual.clone())
     }
-    fn identify(&self, folder: &Path) -> Option<Account> {
+    fn identify(&self, folder: &Path, require_id: bool) -> Option<Account> {
+        let mut request = self.request()?;
+        request.require_codex_account_id = require_id;
         accounts::identify(
-            self.request()?,
+            request,
             folder.to_owned(),
             self.id == "claude" && folder == self.paths.home.join(".claude"),
             self.probe,
@@ -154,11 +156,12 @@ impl Check {
         }
         let target = Account::load(self.vault.as_ref(), &self.id, &key).ok()?;
         let program = self.driver.tool(&self.request()?, &self.paths.home)?;
-        let previous = self.identify(&root)?;
+        let require_id = target.needs_codex_id(&self.id);
+        let previous = self.identify(&root, require_id)?;
         let verified_target = if target.previous.is_some() {
             coderim_runtime::legacy_vault::resolve(self.vault.as_ref(), &self.id, &target).ok()?
         } else {
-            self.identify(&target.folder)?
+            self.identify(&target.folder, require_id)?
         };
         if previous.scope == target.scope || verified_target != target {
             return None;
@@ -234,7 +237,8 @@ impl Check {
                     );
                 // Recovery permits one local identity check only. It cannot
                 // start a new sign-in or reopen a different application.
-                let actual = self.request_for(cleanup).and_then(|request| {
+                let actual = self.request_for(cleanup).and_then(|mut request| {
+                    request.require_codex_account_id = plan.target.needs_codex_id(&self.id);
                     accounts::identify(
                         request,
                         plan.previous.folder.clone(),
@@ -308,7 +312,12 @@ impl Check {
                     let _ = fs::remove_dir(&folder); // only succeeds while empty
                     return None;
                 }
-                self.identify(&folder).map(Outcome::Added)
+                let require_id = self.id == "codex"
+                    && self.monitor.accounts.iter().any(|key| {
+                        Account::load(self.vault.as_ref(), &self.id, key)
+                            .is_ok_and(|a| a.previous.is_some())
+                    });
+                self.identify(&folder, require_id).map(Outcome::Added)
             }
         }
     }

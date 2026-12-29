@@ -294,3 +294,27 @@ fn unsupported_logins_never_prompt_or_fall_back_to_another_host() {
         assert!(providers::settings("glm", raw.to_string().as_bytes()).is_err());
     }
 }
+
+#[test]
+fn a_link_does_not_accept_an_unattributed_reading_or_repeat_the_quota_probe() {
+    use coderim_providers::{Failure, Request};
+    let (d, p) = fixture();
+    let v = Fixture::default();
+    v.previous_data(codex(1));
+    let req = review(&v, "codex", d.path(), &p).unwrap().unwrap();
+    let next = apply(&v, &req, d.path(), &p).unwrap();
+    let mut m = next.monitors["codex"].clone();
+    m.selected = Some(m.accounts[0].clone());
+    let mut r = Request::new("codex", Profile::Mac, d.path());
+    let value = crate::accounts::checked_fetch(
+        &mut r,
+        &m,
+        &v,
+        |_| panic!("extra identity probe"),
+        |r| {
+            assert!(r.require_codex_account_id);
+            Err(Failure::Unavailable)
+        },
+    );
+    assert_eq!(value.err(), Some(Failure::NeedsAuth));
+}
