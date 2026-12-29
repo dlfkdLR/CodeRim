@@ -309,16 +309,22 @@ fn outer(shell: &Shell, extras: &[(&str, DesktopState)]) -> Result<(), String> {
     let s = &shell.settings;
     let root = s.window.contentView().ok_or("No window content")?;
     let mut checks = 0;
-    for (width, height, scale) in [
+    for (width, requested_height, scale) in [
         (980., 680., 1.),
         (840., 560., 1.),
         (980., 680., 1.25),
         (667., 560., 1.),
         (668., 560., 1.),
     ] {
+        // A 768pt desktop can leave only 674pt between the menu bar and Dock.
+        // Request the reference frame, then exercise the same screen fitting
+        // as the settings window. Keep checking the entire visible viewport.
+        let screen = s.window.screen().ok_or("No settings screen")?;
+        let height = screen.visibleFrame().size.height.min(requested_height);
         let mut frame = s.window.frame();
-        frame.size = NSSize::new(width, height);
+        frame.size = NSSize::new(width, requested_height);
         s.window.setFrame_display(frame, false);
+        crate::native::settings::constrain(&s.window);
         for (scene, model) in extras {
             if !matches!(
                 *scene,
@@ -334,7 +340,8 @@ fn outer(shell: &Shell, extras: &[(&str, DesktopState)]) -> Result<(), String> {
             let size = s.scroll.contentSize();
             let expected = if width == 667. { 54. } else { 216. };
             require(
-                (s.window.frame().size.height - height).abs() < 1.
+                (s.window.frame().size.width - width).abs() < 1.
+                    && (s.window.frame().size.height - height).abs() < 1.
                     && (s.scroll.frame().size.height - s.window.contentLayoutRect().size.height)
                         .abs()
                         < 1.
