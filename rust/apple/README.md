@@ -32,7 +32,7 @@ python3 -B rust/apple/macos.py --test-homebrew
 
 ### 업데이트와 로그인 항목
 
-기본 앱은 [공개 배포 설정](../../Config/RustPreview.env)의 저장소와 Sparkle 공개 키를 사용한다. 시험판 업데이트는 `update-feed` 브랜치의 `preview/appcast.xml`과 `rust-preview` 채널을 사용한다. 정식 버전 피드와 분리하며 첫 서명 피드가 게시될 때까지 수동 확인에서 오류가 날 수 있다. HTTPS, 피드 서명, 압축 해제 전 파일 서명 검사를 요구한다.
+기본 앱은 [공개 배포 설정](../../Config/RustPreview.env)의 저장소와 Sparkle 공개 키를 사용한다. 시험판 업데이트는 `update-feed` 브랜치의 `preview/appcast.xml`과 `rust-preview` 채널을 사용한다. 정식 버전과 분리된 [시험판 피드](https://raw.githubusercontent.com/dlfkdLR/CodeRim/update-feed/preview/appcast.xml)이며, 서명 계정은 로컬 키체인의 `CodeRim-Rust`다. HTTPS, 피드 서명, 압축 해제 전 파일 서명 검사를 요구한다.
 
 **일반 → 업데이트**와 메뉴에서 자동 확인 및 자동 설치를 바꿀 수 있다. Sparkle이 사용자의 선택을 저장한다. `macos.py --update-mode`는 처음 실행할 때의 기본값을 정한다.
 
@@ -52,7 +52,7 @@ python3 -B rust/apple/macos.py --test-homebrew
 3. 배포 담당자가 서명 계정을 준비한 뒤 같은 명령에서 `--check-only`를 빼면 [피드 도구](mac_appcast.py)가 Sparkle로 ZIP과 XML에 서명하고 검증한다. 결과는 빌드 폴더의 `preview/appcast.xml`이다. 파일을 자동 게시하지 않는다.
 4. 출력된 URL에 맞게 `v<버전>` 릴리스에 `CodeRim-Preview-<버전>-macOS-universal.zip`을 올린 뒤 새 피드를 게시한다. 이전 빌드에서 수동 확인, 자동 설치, 재실행을 확인한다.
 
-[로컬 검사](mac_updates.py)는 별도 실행 파일, 일회용 키, 루프백 서버로 Sparkle 수동·자동 확인과 다운로드를 수행하고 변조된 XML과 ZIP의 거부를 확인한다. 다운로드 이후에는 시험 도구가 임시 앱의 교체·실패 복구·재시작을 검사한다. 사용자 세션의 Sparkle 설치 도우미는 [별도 검증 대상](../../Documentation/RustRewrite/macOS-restoration/update-results.md)이다. [서비스 검사](Tests/HostSmoke.swift)는 로그인 항목 등록·해제의 중복 호출, 승인 대기와 실패를 대역으로 검사한다.
+[로컬 검사](mac_updates.py)는 별도 실행 파일, 일회용 키, 루프백 서버로 Sparkle 수동·자동 확인과 다운로드를 수행하고 변조된 XML과 ZIP의 거부를 확인한다. 다운로드 이후에는 시험 도구가 임시 앱의 교체·실패 복구·재시작을 검사한다. macOS 사용자 세션에서 `python3 -B rust/apple/mac_updates.py --test-installer`를 실행하면 Sparkle 설치 도우미가 일회용 앱을 종료 시 교체하고 다시 실행했을 때 새 빌드인지 검증한다. [서비스 검사](Tests/HostSmoke.swift)는 로그인 항목 등록·해제의 중복 호출, 승인 대기와 실패를 대역으로 검사한다.
 
 그래픽 세션에서 수행한다. Developer ID 서명, 공증, 배포 서버를 통한 설치와 재실행, 사용자 로그인 항목 등록, 시스템 위젯 선택 복원은 별도 확인 대상이다.
 

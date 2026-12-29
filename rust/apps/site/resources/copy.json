@@ -28,8 +28,8 @@
     "en": "Use a separate installation"
   },
   "builds": {
-    "ko": "로컬 검증용 빌드입니다. 정식 버전은 2.1.41입니다. Mac 시험판의 자동 업데이트는 별도 채널에 서명된 새 버전이 게시되면 받을 수 있습니다. 기존 설치를 보존하고 기기에 맞는 시험판 압축 파일을 별도 폴더에 풀어 주세요.",
-    "en": "This is a local test build. The stable release remains 2.1.41. Mac previews can update automatically when a newer signed preview is published on their own channel. Keep your current installation and use the matching preview archive in a separate folder."
+    "ko": "Mac은 기존 Swift 앱에서 처음 한 번 직접 전환하면 Rust 전용 채널로 서명된 업데이트를 받습니다. 일반 설정에서 이전 CodeRim의 저장 계정을 연결할 수 있습니다. 정식 버전은 2.1.41입니다. Windows 파일은 로컬 빌드용입니다.",
+    "en": "On Mac, install once to switch from Swift and receive signed updates on the Rust channel. Link previous CodeRim accounts in General. The stable release remains 2.1.41. Windows archives are local build outputs."
   },
   "mac": {
     "ko": "Mac은 같은 이름의 DMG로도 설치할 수 있습니다. Mac은 로컬 서명본이며 Windows 설치 및 게시자 서명 검증은 대기 중입니다. 운영체제의 보호 설정을 유지하세요.",

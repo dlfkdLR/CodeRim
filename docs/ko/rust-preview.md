@@ -2,23 +2,31 @@
 
 [English](../rust-preview.md) · **한국어**
 
-**2.1.41-rust.1**은 로컬 평가용 빌드입니다. [정식 다운로드와 업데이트](installation.md)는 2.1.41을 유지합니다. 기존 앱과 데이터 백업을 보관하세요.
+**[2.1.41-rust.2 macOS 시험판 다운로드](https://github.com/dlfkdLR/CodeRim/releases/tag/v2.1.41-rust.2)** · [정식 다운로드와 업데이트](installation.md)는 2.1.41을 유지합니다. Swift 앱 또는 이전 키를 사용하는 로컬 시험판에서 전환할 때는 아래 절차로 한 번 직접 설치하세요.
 
 ## 설치와 업데이트
 
-빌드 결과의 SHA-256과 대조한 뒤 별도 폴더에 압축을 푸세요. Mac은 `CodeRim Preview.app`, Windows는 `CodeRim.exe`를 실행합니다. 시험판은 별도 ID와 데이터 폴더를 사용합니다.
+기존 CodeRim을 종료하고 원본 데이터와 백업을 보관하세요. Mac은 릴리스의 `SHA256SUMS.txt`로 검증한 후 `CodeRim Preview.app`을 응용 프로그램 폴더에 복사하세요. 시험판은 별도 앱 ID와 데이터 폴더를 사용합니다. Windows 압축 파일은 별도 로컬 빌드 결과물로, 이번 Mac 릴리스에는 포함되지 않습니다.
 
 | 환경 | 압축 파일 |
 |---|---|
-| macOS 14 이상, Apple Silicon 또는 Intel | `CodeRim-Preview-2.1.41-rust.1-macOS-universal.zip` |
-| Windows x64 | `CodeRim-Rust-Windows-2.1.41-rust.1-x64-preview.zip` |
-| Windows ARM64 | `CodeRim-Rust-Windows-2.1.41-rust.1-arm64-preview.zip` |
+| macOS 14 이상, Apple Silicon 또는 Intel | `CodeRim-Preview-2.1.41-rust.2-macOS-universal.zip` |
+| Windows x64 | `CodeRim-Rust-Windows-2.1.41-rust.2-x64-preview.zip` |
+| Windows ARM64 | `CodeRim-Rust-Windows-2.1.41-rust.2-arm64-preview.zip` |
 
-Mac에서는 같은 이름의 `.dmg`를 열고 `CodeRim Preview.app`을 응용 프로그램 폴더로 복사할 수도 있습니다. Mac은 로컬 서명본이고 Windows는 무서명 빌드입니다. 운영체제의 보호 설정을 유지하세요. 공증, 게시자 서명, Windows 설치, Intel 실행과 자동 배포 확인이 남아 있습니다.
+Mac에서는 같은 이름의 `.dmg`로도 설치할 수 있습니다. 이 빌드는 로컬 서명본이며 Developer ID 서명과 Apple 공증을 받지 않았습니다. macOS가 첫 실행을 차단할 수 있습니다. 운영체제의 보호 설정을 유지하세요. Windows 서명과 설치, Intel Mac에서의 실행은 검증이 남아 있습니다.
 
 Mac의 **일반 → 업데이트**에서 **업데이트 자동 확인**과 **자동 다운로드 및 설치**를 설정합니다. 기본값은 매일 새 버전을 확인하고 서명된 시험판을 내려받아 앱을 종료할 때 설치하는 것입니다. macOS가 승인을 요청할 수 있습니다. 설치만 끄면 다운로드 전에 알려줍니다. 자동 확인까지 끄면 **업데이트 확인**을 누를 때만 확인합니다. 사용량 새로고침 주기는 여기에 영향을 주지 않습니다.
 
-Mac 시험판 전용 채널에 서명된 새 버전이 게시되어야 업데이트를 받을 수 있습니다. 첫 피드가 게시되기 전에는 수동 확인 시 오류가 표시될 수 있습니다.
+Mac은 [Rust 시험판 전용 피드](https://raw.githubusercontent.com/dlfkdLR/CodeRim/update-feed/preview/appcast.xml)에서 더 높은 빌드 번호의 업데이트를 받습니다. Sparkle이 전용 공개 키로 피드와 ZIP 서명을 검사합니다. 정식 앱은 이 채널로 자동 전환되지 않습니다.
+
+### 이전 CodeRim 계정과 연결 설정
+
+1. **일반 → 이전 CodeRim 계정**에서 **Codex 저장 계정 연결** 또는 **Claude Code 저장 계정 연결**을 누릅니다. 이 서비스의 키체인 접근을 허용한 뒤 계정과 워크스페이스 목록을 확인하고 승인하세요.
+2. **제공업체**에서 해당 서비스를 연결하고 **계정 관리**를 여세요. 앱은 기존 계정의 신원을 참조하고 로그인 세션을 복사하지 않습니다. 공식 도구의 신원이 다르면 해당 계정으로 로그인하거나 확인된 프로필 폴더를 추가하세요. Claude Code는 상태 줄 연동과 새 응답이 필요할 수 있습니다.
+3. Ollama 등 지원되는 서비스는 **제공업체 → 해당 서비스 → 이전 연결 설정 가져오기**를 이용하세요. 승인한 설정만 새 키체인 항목에 저장합니다. 기존 설정은 건너뛰며 가져온 서비스는 직접 다시 시작할 때까지 일시 정지됩니다.
+
+원본 키체인 항목은 삭제하지 마세요. Rust 앱에서 연결을 해제해도 원본은 남습니다. 브라우저 쿠키, 외부 프로그램의 로그인 세션과 실행 경로는 가져오지 않습니다. 기록 이전은 아래의 별도 절차를 따르세요.
 
 시험판을 수동으로 옮기거나 교체·제거하기 전에 사용 중인 연동을 해제하세요. 제공업체에서 Claude 상태 줄을 해제하고 **일반 → 로그인 시 실행**을 끕니다. Mac에서는 **진단 → CLI 링크 해제**도 선택하세요. 창만 닫으면 계속 실행되므로 메뉴나 트레이에서 **CodeRim 종료**를 누르세요. 데이터 폴더와 기존 빌드를 보관하고 필요한 연동만 다시 설정하세요.
 

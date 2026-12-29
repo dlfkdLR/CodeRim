@@ -462,7 +462,14 @@ fn diagnostics_are_opt_in_bounded_and_omit_private_measurements() {
             .unwrap();
         let info = rendered(&app);
         assert!(info.contains(env!("CARGO_PKG_VERSION")) && info.contains("MIT"));
-        assert_eq!(info.contains("20141.1"), profile == Profile::Mac);
+        let revision = env!("CARGO_PKG_VERSION_PRE").strip_prefix("rust.").unwrap();
+        let expected = format!(
+            "{}{:02}{:02}.{revision}",
+            env!("CARGO_PKG_VERSION_MAJOR"),
+            env!("CARGO_PKG_VERSION_MINOR").parse::<u64>().unwrap(),
+            env!("CARGO_PKG_VERSION_PATCH").parse::<u64>().unwrap()
+        );
+        assert_eq!(info.contains(&expected), profile == Profile::Mac);
         assert!(app.stop());
         assert!(!Settings::existing(&paths.root).unwrap().diagnostics);
     }

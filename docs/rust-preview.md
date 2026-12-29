@@ -2,23 +2,31 @@
 
 **English** · [한국어](ko/rust-preview.md)
 
-Version **2.1.41-rust.1** is a local evaluation build. The [stable download and update channels](installation.md) stay on 2.1.41. Keep your current installation and a backup of its data.
+**[Download the macOS preview 2.1.41-rust.2](https://github.com/dlfkdLR/CodeRim/releases/tag/v2.1.41-rust.2)** · The [stable download and update channels](installation.md) stay on 2.1.41. Install this preview manually once when switching from the Swift app or a local build signed with the previous key.
 
 ## Install and update
 
-Verify the archive’s SHA-256 against the build output and extract it into a separate folder. Launch `CodeRim Preview.app` on Mac or `CodeRim.exe` on Windows. The preview uses its own ID and data folder.
+Quit the previous CodeRim and retain your data and backups. On Mac, verify the download against `SHA256SUMS.txt` on the release page, then copy `CodeRim Preview.app` to Applications. The preview has its own app ID and data folder. The Windows archives are local build outputs and are excluded from this Mac release.
 
 | System | Archive |
 |---|---|
-| macOS 14+ on Apple Silicon or Intel | `CodeRim-Preview-2.1.41-rust.1-macOS-universal.zip` |
-| Windows x64 | `CodeRim-Rust-Windows-2.1.41-rust.1-x64-preview.zip` |
-| Windows ARM64 | `CodeRim-Rust-Windows-2.1.41-rust.1-arm64-preview.zip` |
+| macOS 14+ on Apple Silicon or Intel | `CodeRim-Preview-2.1.41-rust.2-macOS-universal.zip` |
+| Windows x64 | `CodeRim-Rust-Windows-2.1.41-rust.2-x64-preview.zip` |
+| Windows ARM64 | `CodeRim-Rust-Windows-2.1.41-rust.2-arm64-preview.zip` |
 
-On Mac you can also open the matching `.dmg` and copy `CodeRim Preview.app` into Applications. The Mac candidate is ad hoc signed. Windows builds are unsigned. Keep system protections on. Public notarization, publisher signatures, Windows installation, Intel execution and automatic delivery still need verification.
+On Mac you can also install from the matching `.dmg`. The app uses an ad hoc signature and lacks a Developer ID signature and Apple notarization. macOS may block first launch. Keep system protections enabled. Windows signing and installation and Intel Mac execution still need verification.
 
 On Mac, **General → Updates** offers **Check for updates automatically** and **Download and install automatically**. By default, CodeRim checks daily, downloads signed previews and installs them when you quit. macOS may ask for approval. Turn off automatic installation to be asked before downloading. Turn off automatic checks to use **Check for updates** on demand. Usage refresh settings are independent.
 
-Updates require a newer signed build on the dedicated Mac preview channel. A manual check may report an error until the first feed is published.
+Mac checks the [dedicated Rust preview feed](https://raw.githubusercontent.com/dlfkdLR/CodeRim/update-feed/preview/appcast.xml) for higher build numbers. Sparkle verifies both the feed and the ZIP with the preview public key. Stable installations remain on their original channel.
+
+### Previous CodeRim accounts and connection settings
+
+1. In **General → Previous CodeRim accounts**, choose **Link saved Codex accounts** or **Link saved Claude Code accounts**. Allow access to that service’s Keychain item, review the account and workspace list and confirm.
+2. Connect the service in **Providers** and open **Manage accounts**. CodeRim references the saved identity without copying login sessions. If the official tool is signed in to a different account, sign in to the matching one or add a verified profile folder. Claude Code may need status line integration and a new response.
+3. For Ollama and other supported services, use **Providers → your service → Import previous connection**. Only approved settings are saved to new Keychain items. Existing configurations are skipped. Imported services stay paused until you resume them.
+
+Keep the previous Keychain items. Removing a link in the Rust app leaves the source intact. Browser cookies, external login sessions and executable paths are excluded. Follow the separate steps below to migrate history.
 
 Before manually moving, replacing or removing the preview, disconnect the Claude status line in Providers, turn off **General → Open at login** and choose **Diagnostics → Unlink CLI** on Mac if enabled. Choose **Quit CodeRim** from the menu or tray. Closing the window leaves the app running. Keep the data folder and previous build. Reconnect only the options you want.
 
