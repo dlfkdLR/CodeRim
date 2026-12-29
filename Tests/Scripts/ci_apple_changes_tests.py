@@ -58,6 +58,8 @@ class AppleChangesTests(unittest.TestCase):
         workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')
         job = workflow.split('\n  release-build:\n', 1)[1]
         self.assertIn('client: [rust, swift]', job)
+        self.assertIn("matrix.client == 'rust' && 'macos-26' || 'macos-26-intel'", job)
+        self.assertIn('rustup target add aarch64-apple-darwin x86_64-apple-darwin', job)
         self.assertIn('fail-fast: false', job)
         self.assertNotIn('continue-on-error', job)
         steps = job.split('\n      - ')
