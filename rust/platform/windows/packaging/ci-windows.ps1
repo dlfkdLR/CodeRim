@@ -87,10 +87,13 @@ $env:PYTHONUTF8 = '1'
 $env:DOTNET_NOLOGO = '1'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $env:CARGO_TARGET_DIR = Join-Path $root 'target'
+# Use the same native target directory for the workspace, collector, host
+# packager and candidate. Otherwise Cargo builds the release graph twice.
+$env:CARGO_BUILD_TARGET = $target
 $env:CARGO_INCREMENTAL = '0'
 $env:CARGO_PROFILE_DEV_DEBUG = '0'
 $env:CARGO_PROFILE_TEST_DEBUG = '0'
-$env:CARGO_BUILD_JOBS = '2'
+$env:CARGO_BUILD_JOBS = [Math]::Min(4, [Environment]::ProcessorCount).ToString()
 Invoke-Validation 'tools' {
     $config = Get-Content -Raw -LiteralPath (Join-Path $Workspace 'rust-toolchain.toml')
     if ($config -notmatch '(?m)^channel\s*=\s*"(\d+\.\d+\.\d+)"') { throw 'Missing pinned Rust version.' }

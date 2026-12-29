@@ -2,6 +2,7 @@
 """Build and test the Rust workspace using its repository-pinned toolchain."""
 from pathlib import Path
 import json
+import os
 import re
 import subprocess
 import sys
@@ -61,7 +62,9 @@ def main():
             raise SystemExit("Rust tests failed or were interrupted")
     print("Verified Rust tests:", verify_counts("".join(results)))
     run("build", "--locked", "--workspace", "--release")
-    out = Path(data["target_directory"]) / "release"
+    # CI sets the native target explicitly to reuse these artifacts when
+    # building the collector and packages with --target on Windows.
+    out = Path(data["target_directory"]) / os.environ.get("CARGO_BUILD_TARGET", "") / "release"
     cli = out / ("coderim-preview.exe" if sys.platform == "win32" else "coderim-preview")
     if sys.platform in ("darwin","win32"):
         app = out / ("coderim-desktop.exe" if sys.platform == "win32" else "coderim-desktop")
