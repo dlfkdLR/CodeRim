@@ -44,6 +44,10 @@ namespace CodeRimCI {
             return pid;
         }
 
+        public static bool SetupVisible() {
+            return FindWindow("Shell_OOBEProxy", null) != IntPtr.Zero;
+        }
+
         // Use an independent, hidden STATIC window and the shared stock icon.
         // The application's own ZIP and installed-icon tests remain mandatory.
         public static bool Probe() {
@@ -72,18 +76,21 @@ namespace CodeRimCI {
     # Only repair a disposable GitHub-hosted VM, and only its own session.
     if ($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
         if ($Architecture -eq 'arm64') {
-            $setup = @(Get-Process -Name UserOOBEBroker -ErrorAction SilentlyContinue |
+            # The account prompt is not always a child of UserOOBEBroker.
+            # Restarting Explorer recreates the prompt (Runic-Artifex/sdk#373).
+            $proxy = [CodeRimCI.Taskbar]::SetupVisible()
+            $brokers = @(Get-Process -Name UserOOBEBroker -ErrorAction SilentlyContinue |
                 Where-Object SessionId -eq $session)
-            if ($setup.Count) {
-                $overlays = Get-CimInstance Win32_Process -Filter "Name='WWAHost.exe' AND SessionId=$session" |
-                    Where-Object { $_.ParentProcessId -in $setup.Id }
-                foreach ($overlay in $overlays) {
-                    Write-Host 'Closing incomplete first-login UI in the disposable runner session.'
-                    Stop-Process -Id $overlay.ProcessId -ErrorAction SilentlyContinue
-                }
+            $overlays = @(Get-Process -Name WWAHost -ErrorAction SilentlyContinue |
+                Where-Object { $_.SessionId -eq $session -and
+                    ($proxy -or $_.MainWindowTitle -eq 'Microsoft account' -or
+                     ($brokers.Count -and $_.Parent -and $_.Parent.Id -in $brokers.Id)) })
+            Write-Host "First-login proxy=$proxy, setup hosts=$($overlays.Count)."
+            foreach ($overlay in $overlays) {
+                Write-Host 'Closing the first-login prompt in the disposable runner session.'
+                Stop-Process -InputObject $overlay -ErrorAction SilentlyContinue
             }
-        }
-        if ($owner -and -not [CodeRimCI.Taskbar]::Probe()) {
+        } elseif ($owner -and -not [CodeRimCI.Taskbar]::Probe()) {
             $shell = Get-Process -Id $owner -ErrorAction SilentlyContinue
             if ($shell -and $shell.SessionId -eq $session -and $shell.ProcessName -eq 'explorer') {
                 Write-Host 'Restarting the unresponsive desktop shell on the disposable runner.'
