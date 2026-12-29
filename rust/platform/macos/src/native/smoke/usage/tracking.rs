@@ -5,6 +5,10 @@ use objc2::rc::Retained;
 use objc2_app_kit::NSWindow;
 
 fn fixture(total: i64, selected: usize) -> DesktopState {
+    chart_fixture(total, selected, false)
+}
+
+fn chart_fixture(total: i64, selected: usize, lines: bool) -> DesktopState {
     let metric = |name: &str, value| Metric {
         title: name.into(),
         value: Some(value),
@@ -21,10 +25,14 @@ fn fixture(total: i64, selected: usize) -> DesktopState {
         metric("Tokens", total),
         vec![metric("Input", total / 2)],
     ));
-    for (style, unit, title) in [
+    let mut charts = vec![
         (PlotStyle::Stacked, Unit::Tokens, "Tokens"),
         (PlotStyle::Cost, Unit::UsdNanos, "Cost"),
-    ] {
+    ];
+    if lines {
+        charts.push((PlotStyle::Lines, Unit::Tokens, "Model"));
+    }
+    for (style, unit, title) in charts {
         let points = (0..7)
             .map(|i| Point {
                 axis: format!("Dec {}", i + 22),
@@ -40,19 +48,197 @@ fn fixture(total: i64, selected: usize) -> DesktopState {
             style,
             unit,
             points,
-            series: vec![],
+            series: vec![model::Series {
+                title: title.into(),
+                count: 21,
+                share: None,
+                tint: 0,
+                action: None,
+                selected: false,
+            }],
             scope: 55,
         }));
     }
     DesktopState {
+        section: Section::Usage,
         visible: false,
         usage: Some(UsagePage {
             sections: vec![block],
             destination: 17,
+            origins: vec![17],
             ..Default::default()
         }),
         ..Default::default()
     }
+}
+
+fn interval(shell: &Shell, plot: usize, day: usize) -> Result<Retained<NSView>, String> {
+    shell
+        .settings
+        .scroll
+        .documentView()
+        .ok_or("Missing Usage document")?
+        .subviews()
+        .iter()
+        .filter_map(|v| v.downcast::<Plot>().ok())
+        .nth(plot)
+        .and_then(|chart| chart.subviews().iter().nth(day))
+        .ok_or_else(|| format!("Missing chart {plot} day {day}"))
+}
+
+fn focused(window: &NSWindow, target: &NSView) -> bool {
+    window
+        .firstResponder()
+        .and_then(|v| v.downcast::<NSView>().ok())
+        .as_deref()
+        == Some(target)
+}
+
+fn interval_focus(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<(), String> {
+    let window = &shell.settings.window;
+    let scroll = &shell.settings.scroll;
+    let previous = window.contentView().ok_or("Missing content")?.bounds().size;
+    window.setContentSize(NSSize::new(464., 380.));
+    let start = chart_fixture(1200, 1, true);
+    let select = |plot| -> Result<(), String> {
+        shell.apply(start.clone());
+        let mark = interval(shell, plot, 3)?;
+        mark.scrollRectToVisible(mark.bounds());
+        require(window.makeFirstResponder(Some(&mark)), "Cannot focus day")?;
+        mark.keyDown(&*key(window, 36)?);
+        require(
+            actions.try_recv() == Ok(DesktopAction::Command("bucket/3".into())),
+            "Return did not select the focused day",
+        )
+    };
+    // Querying the interval replaces the charts with a loading page before
+    // presenting the selected day. A settled frame alone skips this step.
+    let mut busy = start.clone();
+    let page = busy.usage.as_mut().ok_or("Missing loading page")?;
+    page.busy = true;
+    let range = model::Choice::command("Last 7 days", "usage/range/7", false);
+    let links = Item::Links(vec![range.clone()]);
+    page.sections[0].content = vec![links.clone()];
+    let mut ready = chart_fixture(1200, 3, true);
+    let content = &mut ready.usage.as_mut().ok_or("Missing usage page")?.sections[0].content;
+    content.insert(0, links);
+    content.insert(1, Item::Warning("Dec 25 includes partial data.".into()));
+    for (plot, name) in ["Token", "Cost", "Line"].iter().enumerate() {
+        select(plot)?;
+        shell.apply(busy.clone());
+        shell.apply(ready.clone());
+        let selected = interval(shell, plot, 3)?;
+        require(
+            focused(window, &selected)
+                && selected.isAccessibilitySelected()
+                && selected.visibleRect().size.height > 0.,
+            &format!("{name} interval lost keyboard focus across the loading page"),
+        )?;
+        selected.keyDown(&*key(window, 124)?);
+        let next = interval(shell, plot, 4)?;
+        require(
+            focused(window, &next) && actions.try_recv().is_err(),
+            &format!("Right arrow after selection left the {name} chart"),
+        )?;
+    }
+
+    // A tab move during loading must win even if the report redraws again.
+    select(2)?;
+    shell.apply(busy.clone());
+    let range_button = || {
+        settings::button(
+            &*scroll.documentView().ok_or("Missing usage page")?,
+            &range.action,
+        )
+    };
+    require(
+        window.makeFirstResponder(Some(&*range_button()?)),
+        "Cannot focus range",
+    )?;
+    let mut progress = busy.clone();
+    progress
+        .usage
+        .as_mut()
+        .ok_or("Missing loading page")?
+        .sections[0]
+        .content
+        .push(Item::Text("Loading…".into()));
+    shell.apply(progress);
+    shell.apply(ready.clone());
+    require(
+        focused(window, &*range_button()?),
+        "Reload stole keyboard focus from the chosen control",
+    )?;
+
+    // Moving focus to the sidebar does not navigate yet. Rebuilding
+    // the sidebar must not give focus back to the old chart.
+    select(2)?;
+    shell.apply(busy.clone());
+    let general = || {
+        settings::button(
+            &shell.settings.sidebar,
+            &DesktopAction::OpenSection(Section::General),
+        )
+    };
+    require(
+        window.makeFirstResponder(Some(&*general()?)) && focused(window, &*general()?),
+        "Cannot focus the sidebar while loading",
+    )?;
+    shell.apply(ready.clone());
+    require(
+        focused(window, &*general()?) && actions.try_recv().is_err(),
+        "Reload stole sidebar focus or selected a section",
+    )?;
+
+    // Scroll without changing focus on a loading page long enough to move.
+    let mut long = busy.clone();
+    long.usage.as_mut().ok_or("Missing loading page")?.sections[0]
+        .content
+        .extend((0..35).map(|_| Item::Text("Loading…".into())));
+    select(2)?;
+    shell.apply(long);
+    let clip = scroll.contentView();
+    clip.scrollToPoint(NSPoint::new(0., 52.));
+    scroll.reflectScrolledClipView(&clip);
+    let y = scroll.documentVisibleRect().origin.y;
+    shell.apply(ready.clone());
+    require(
+        y > 0.
+            && (scroll.documentVisibleRect().origin.y - y).abs() < 1.
+            && !focused(window, &*interval(shell, 2, 3)?),
+        "Reload undid a manual scroll on the loading page",
+    )?;
+
+    // A new account or date range can expose the same bucket command.
+    select(1)?;
+    shell.apply(busy.clone());
+    let mut retired = ready.clone();
+    retired.task_revision += 1;
+    shell.apply(retired);
+    require(
+        !focused(window, &*interval(shell, 1, 3)?),
+        "Reload reused an interval after account retirement",
+    )?;
+
+    select(1)?;
+    shell.apply(busy);
+    for item in &mut ready.usage.as_mut().ok_or("Missing usage page")?.sections[0].content {
+        if let Item::Chart(chart) = item {
+            chart.scope += 1;
+        }
+    }
+    shell.apply(ready);
+    for plot in 0..3 {
+        require(
+            !focused(window, &*interval(shell, plot, 3)?),
+            "Reload reused an interval from a different scope",
+        )?;
+    }
+    window.setContentSize(previous);
+    require(
+        actions.try_recv().is_err(),
+        "Restoring focus issued a command",
+    )
 }
 
 fn mouse(window: &NSWindow, at: NSPoint, kind: NSEventType) -> Result<Retained<NSEvent>, String> {
@@ -191,9 +377,10 @@ pub(in crate::native::smoke) fn tracking(
         "Detached plot dispatched a bucket",
     )?;
     capture(&*document()?, "usage-input-after-account-change.png")?;
+    interval_focus(shell, actions)?;
     window.close();
     println!(
-        "PASS token/cost three-interval drag, vertical cancellation, focus, Return, VoiceOver and confirmed totals"
+        "PASS token/cost drag, vertical cancellation, Return, VoiceOver, confirmed totals and scoped token/cost/line focus through loading, sidebar focus, manual navigation and account change"
     );
     Ok(())
 }

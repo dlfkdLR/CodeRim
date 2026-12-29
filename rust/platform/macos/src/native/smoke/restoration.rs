@@ -40,7 +40,7 @@ pub(super) fn exercise(shell: &Shell, actions: &Receiver<Action>) -> Result<(), 
     for (width, height) in [(464., 380.), (872., 604.), (980., 680.)] {
         w.window.setContentSize(NSSize::new(width, height));
         shell.apply(model.clone());
-        for id in ids {
+        let visit = |id: &str| -> Result<(), String> {
             let action = Action::SelectProvider(id.into());
             let row = button(
                 &*scroll.documentView().ok_or("Missing provider list")?,
@@ -103,14 +103,8 @@ pub(super) fn exercise(shell: &Shell, actions: &Receiver<Action>) -> Result<(), 
                 "Detail jumped on refresh",
             )?;
             let back = Action::OpenSection(Section::Providers);
-            let back_button = button(
-                &*scroll.documentView().ok_or("Missing provider detail")?,
-                &back,
-            )?;
-            require(
-                back_button.accessibilityPerformPress() && actions.try_recv() == Ok(back),
-                "Back button action failed",
-            )?;
+            super::toolbar_back(shell)?;
+            require(actions.try_recv() == Ok(back), "Back button action failed")?;
             shell.apply(model.clone());
             require(
                 (scroll.documentVisibleRect().origin.y - pos).abs() < 1.
@@ -119,7 +113,10 @@ pub(super) fn exercise(shell: &Shell, actions: &Receiver<Action>) -> Result<(), 
                         .and_then(|r| r.downcast::<crate::native::button::Button>().ok())
                         .is_some_and(|b| b.sends(&action)),
                 "Back lost provider position or focus",
-            )?;
+            )
+        };
+        for id in ids {
+            autoreleasepool(|_| visit(id))?;
             passed += 1;
         }
     }
@@ -196,10 +193,10 @@ pub(super) fn exercise(shell: &Shell, actions: &Receiver<Action>) -> Result<(), 
         "Hover changed layout or selection",
     )?;
     println!("PASS setting hover enter and exit without layout or activation");
-    reorder::exercise(shell, actions)?;
+    autoreleasepool(|_| reorder::exercise(shell, actions))?;
     autoreleasepool(|_| navigation::exercise(shell))?;
     session_copy_targets(shell)?;
-    account_window(shell, actions)?;
+    autoreleasepool(|_| account_window(shell, actions))?;
     Ok(())
 }
 
@@ -243,167 +240,662 @@ fn session_copy_targets(shell: &Shell) -> Result<(), String> {
     Ok(())
 }
 
+fn account_fixture(
+    ko: bool,
+    count: usize,
+    open: Option<usize>,
+    selected: Option<usize>,
+) -> DesktopState {
+    use coderim_presentation::{AccountPanel, LocalLogin};
+    let text = |kr: &'static str, en: &'static str| if ko { kr } else { en };
+    let row = |title: &str, detail: &str, id: &str| Row {
+        title: title.into(),
+        detail: detail.into(),
+        action: (!id.is_empty()).then(|| Action::Command(id.into())),
+    };
+    let team = |i: usize| {
+        format!(
+            "alex@example.invalid · {} {}",
+            text("워크스페이스", "Workspace"),
+            i + 1
+        )
+    };
+    let local = row(
+        "min@example.invalid",
+        text("개인", "Personal"),
+        "account-detect",
+    );
+    let monitored = selected
+        .map(|i| format!("{} · {}", text("감시 중", "Monitoring"), team(i)))
+        .unwrap_or_else(|| format!("{} · {}", local.title, local.detail));
+    let mut rows = vec![
+        row(
+            text("기본 로그인", "Default sign-in"),
+            text(
+                "CodeRim에서 다른 계정의 사용량이나 한도를 확인해도 기본 로그인은 유지됩니다.",
+                "Viewing usage or limits for another account keeps the default sign-in unchanged.",
+            ),
+            "",
+        ),
+        row(text("현재 감시", "Monitoring now"), &monitored, ""),
+    ];
+    if count == 0 {
+        rows.clear();
+    }
+    if selected.is_some() {
+        rows.push(row(
+            text("기본 로그인으로 돌아가기", "Use default login"),
+            "",
+            "account-default",
+        ));
+    }
+    for i in 0..count {
+        let label = team(i);
+        let mut add =
+            |name: &str, title: &str| rows.push(row(title, &label, &format!("account-{name}/{i}")));
+        let expanded = open == Some(i);
+        add(
+            "more",
+            if expanded {
+                text("접기", "Show less")
+            } else {
+                text("더보기", "More")
+            },
+        );
+        if expanded {
+            add("launch", text("새 CLI 열기…", "Open new CLI…"));
+            add("login", text("기본 로그인 전환…", "Switch default login…"));
+        }
+        if selected != Some(i) {
+            add("view", text("한도만 보기", "View limits only"));
+            add("switch", text("전환 미리보기", "Review switch"));
+            if expanded {
+                add("remove", text("저장 계정 제거", "Forget profile"));
+            }
+        }
+    }
+    if count < 12 {
+        rows.push(row(
+            text("공식 도구로 로그인", "Sign in with the official tool"),
+            "",
+            "account-new",
+        ));
+        rows.push(row(
+            text("현재 기본 계정 저장", "Save default account"),
+            text("본인 확인 후 보관", "Verify before saving"),
+            "account-save/78",
+        ));
+        rows.push(row(
+            text("로그인 폴더 추가", "Add signed-in profile"),
+            "CODEX_HOME",
+            "account-add",
+        ));
+    }
+    DesktopState {
+        ko,
+        reduce_motion: true,
+        section: Section::Usage,
+        status: "CodeRim Preview · Refresh".into(),
+        accounts: Some(AccountPanel {
+            provider: "codex".into(),
+            busy: false,
+            reviewing: false,
+            local: Some(LocalLogin {
+                profile: local,
+                verified: true,
+            }),
+            rows,
+        }),
+        ..DesktopState::default()
+    }
+}
+
+fn blocked_review(ko: bool) -> DesktopState {
+    let text = |kr: &'static str, en: &'static str| if ko { kr } else { en };
+    let mut state = account_fixture(ko, 1, None, None);
+    let account = state.accounts.as_mut().unwrap();
+    account.local = None;
+    account.reviewing = true;
+    account.rows = [
+        (text("현재 기본 로그인", "Current default login"), "min@example.invalid · Personal", ""),
+        (text("전환할 계정", "Sign in as"), "alex@example.invalid · Workspace 1", ""),
+        (text("기본 로그인 변경", "Change default login"), text(
+            "공식 CLI의 브라우저 로그인으로 기본 계정을 변경합니다. Codex 앱은 열지 않습니다.",
+            "Sign in through the official CLI in your browser. The closed Codex app will stay closed."), ""),
+        (text("감시 범위", "Monitoring"), text(
+            "기기 기록은 유지합니다. 이전 한도와 서버 이력 동의는 지우고, 인증이 불확실하면 한도 조회를 중지합니다.",
+            "Device history stays. Previous limits and account-history consent are cleared. Limits pause if identity is uncertain."), ""),
+        (text("작업 상태 다시 확인", "Check sessions again"), text(
+            "세션을 마치고 CLI를 종료한 후 다시 확인하세요.",
+            "Finish active sessions and close the CLI before trying again."), "account-login/0"),
+        (text("취소", "Cancel"), "", "account-cancel"),
+    ].into_iter().map(|(title,detail,id)| Row {
+        title:title.into(), detail:detail.into(),
+        action:(!id.is_empty()).then(|| Action::Command(id.into()))
+    }).collect();
+    state
+}
+
+fn account_bounds(parent: &objc2_app_kit::NSView) -> Result<(), String> {
+    use objc2_app_kit::NSTextField;
+    let bounds = parent.bounds().size;
+    for child in parent.subviews().iter().filter(|v| !v.isHidden()) {
+        let frame = child.frame();
+        let size = frame.size;
+        require(
+            frame.origin.x >= -0.5
+                && frame.origin.y >= -0.5
+                && frame.origin.x + size.width <= bounds.width + 0.5
+                && frame.origin.y + size.height <= bounds.height + 0.5,
+            &format!("Account view outside parent {frame:?} in {bounds:?}"),
+        )?;
+        if let Some(field) = child.downcast_ref::<NSTextField>() {
+            let height = field.sizeThatFits(NSSize::new(size.width, 10_000.)).height;
+            require(
+                height <= size.height + 1.,
+                &format!("Clipped account text {} at {frame:?}", field.stringValue()),
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn page_review(shell: &Shell, actions: &Receiver<Action>) -> Result<(), String> {
+    use crate::native::button::Button;
+    use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType};
+    use objc2_foundation::ns_string;
+    let accounts = &shell.account_window;
+    let window = &accounts.window;
+    let view = window.contentView().ok_or("Missing account root")?;
+    let cancel = button(&view, &Action::Command("account-cancel".into()))?;
+    require(
+        window.makeFirstResponder(Some(&cancel)),
+        "Cannot focus review Cancel",
+    )?;
+    let scroll = &accounts.scroll;
+    let doc = scroll.documentView().ok_or("Missing review document")?;
+    let visible = scroll.documentVisibleRect();
+    let bottom = doc.bounds().size.height - visible.size.height;
+    require(
+        visible.origin.y.abs() < 1.,
+        "Review did not start at the top",
+    )?;
+    for (code, symbol, target) in [
+        (121, ns_string!("\u{f72d}"), bottom.max(0.)),
+        (116, ns_string!("\u{f72c}"), 0.),
+    ] {
+        let key = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
+            NSEventType::KeyDown, NSPoint::ZERO, NSEventModifierFlags::Function, 0.,
+            window.windowNumber(), None, symbol, symbol, false, code,
+        ).ok_or("Missing review page key")?;
+        let mut y = scroll.documentVisibleRect().origin.y;
+        while (y - target).abs() > 1. {
+            window.sendEvent(&key);
+            let next = scroll.documentVisibleRect().origin.y;
+            require(
+                (next - target).abs() <= (y - target).abs() - 0.5
+                    && (next - y).abs() < visible.size.height
+                    && window
+                        .firstResponder()
+                        .and_then(|r| r.downcast::<Button>().ok())
+                        .is_some_and(|b| std::ptr::eq(&*b, &*cancel))
+                    && actions.try_recv().is_err(),
+                &format!(
+                    "Review page key {code} moved {y} to {next} toward {target} or changed Cancel focus"
+                ),
+            )?;
+            y = next;
+        }
+    }
+    Ok(())
+}
+
 fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), String> {
+    use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType, NSTextField};
+    use objc2_foundation::ns_string;
     let accounts = &shell.account_window;
     let window = &accounts.window;
     let view = window.contentView().ok_or("No account root")?;
-    let mut sample = DesktopState {
-        section: Section::Usage,
-        status: "Profile references stay in this Mac’s Keychain.".into(),
-        ..Default::default()
-    };
-    let mut rows = Vec::new();
-    let choice = |title: &str, detail: &str, id: &str| Row {
-        title: title.into(),
-        detail: detail.into(),
-        action: Some(Action::Command(id.into())),
-    };
-    for index in 0..12 {
-        for name in [
-            "account-launch",
-            "account-login",
-            "account-view",
-            "account-switch",
-            "account-remove",
-        ] {
-            rows.push(choice(
-                name,
-                &format!("Sample user · Workspace {}", index + 1),
-                &format!("{name}/{index}"),
-            ));
-        }
-    }
-    rows.push(choice("Save", "Verify before saving", "account-save"));
-    rows.push(choice("Sign in", "Official CLI", "account-new"));
-    rows.push(choice("Add profile", "CODEX_HOME", "account-add"));
-    sample.accounts = Some(coderim_presentation::AccountPanel {
-        local: None,
-        provider: "codex".into(),
-        rows,
-        busy: false,
-        reviewing: false,
+    let sample = account_fixture(false, 2, None, None);
+    let local = account_fixture(true, 0, None, None);
+    shell.apply(local);
+    let compact = view.bounds().size;
+    require(
+        window.isVisible() && compact.width == 560. && (300. ..=380.).contains(&compact.height),
+        &format!("Local account window retained unused space at {compact:?}"),
+    )?;
+    account_bounds(&view)?;
+    capture(&view, "accounts-local-default-ko.png")?;
+    shell.apply(sample.clone());
+    require(
+        view.bounds().size == compact,
+        "Adding a profile moved the open window",
+    )?;
+    shell.apply(DesktopState::default());
+    shell.apply(DesktopState {
+        reduce_motion: false,
+        ..sample.clone()
     });
     shell.apply(sample.clone());
+    require(
+        view.bounds().size == NSSize::new(560., 400.),
+        "Saved profiles did not regain their full window",
+    )?;
+    require(
+        accounts.scroll.layer().is_none_or(|layer| {
+            // SAFETY: Only test the presence of our own named opacity
+            // animation. Never modify the object retained by the layer.
+            unsafe { layer.animationForKey(ns_string!("opacity")).is_none() }
+        }),
+        "An account transition continued after enabling Reduce Motion",
+    )?;
+    account_confirmation_menu(shell, actions, &sample)?;
     require(
         window.contentMinSize() == NSSize::new(500., 300.),
         "Account minimum size",
     )?;
+    let command = |key: &str| Action::Command(key.into());
     for (w, h) in [(560., 400.), (500., 300.)] {
         window.setContentSize(NSSize::new(w, h));
-        for count in [0usize, 1] {
-            let mut subset = sample.clone();
-            subset.accounts.as_mut().unwrap().rows.drain(count * 5..60);
-            accounts.render(&subset, true);
-            view.layoutSubtreeIfNeeded();
-            let page = accounts
-                .scroll
-                .documentView()
-                .ok_or("Missing empty account list")?;
+        for (scale, suffix) in [(1., ""), (1.5, "-large")] {
+            let render = |model: &DesktopState, reset: bool| {
+                accounts.render_scaled(model, reset, scale);
+                view.layoutSubtreeIfNeeded();
+                let page = accounts
+                    .scroll
+                    .documentView()
+                    .ok_or("Missing account document")?;
+                account_bounds(&view)?;
+                account_bounds(&page)?;
+                Ok::<_, String>(page)
+            };
+            let page = render(&account_fixture(true, 0, None, None), true)?;
             require(
-                button(&view, &Action::Command("account-close".into()))?.isEnabled()
-                    && button(&page, &Action::Command("account-view/0".into())).is_ok()
-                        == (count == 1)
-                    && button(&page, &Action::Command("account-view/1".into())).is_err(),
-                "Incorrect empty or single-account window",
+                window.isVisible()
+                    && button(&view, &command("account-new"))?.isEnabled()
+                    && button(&view, &command("account-close"))?.isEnabled()
+                    && button(&page, &command("account-save/78"))?.isEnabled()
+                    && button(&page, &command("account-detect"))?.isEnabled()
+                    && button(&page, &command("account-view/0")).is_err(),
+                "Default sign-in without saved profiles",
+            )?;
+            capture(&view, &format!("accounts-local-{w}-ko{suffix}.png"))?;
+            let folded = render(&sample, true)?;
+            let more = button(&folded, &command("account-more/0"))?;
+            require(
+                !more.isAccessibilityExpanded()
+                    && more
+                        .accessibilityRole()
+                        .is_some_and(|r| r.to_string() == "AXDisclosureTriangle")
+                    && button(&folded, &command("account-view/0"))?.isEnabled()
+                    && button(&folded, &command("account-switch/0"))?.isEnabled()
+                    && button(&folded, &command("account-remove/0")).is_err()
+                    && button(&folded, &command("account-login/0")).is_err(),
+                "Folded profile exposed hidden actions or lost its disclosure",
+            )?;
+            require(
+                folded.subviews().iter().any(|v| {
+                    v.downcast_ref::<NSTextField>().is_some_and(|field| {
+                        field.stringValue().to_string() == "Saved profiles (2)"
+                            && field.visibleRect().size.height + 1. >= field.frame().size.height
+                    })
+                }) && more.visibleRect().size.height > 0.,
+                "The default login hid the saved count or the first workspace",
+            )?;
+            capture(&view, &format!("accounts-folded-{w}{suffix}.png"))?;
+            require(
+                more.accessibilityPerformPress()
+                    && actions.try_recv() == Ok(command("account-more/0")),
+                "Profile disclosure dispatched the wrong command",
+            )?;
+            let expanded = render(&account_fixture(false, 2, Some(0), None), false)?;
+            let inactive = button(&expanded, &command("account-login/0"))?;
+            require(
+                button(&expanded, &command("account-more/0"))?.isAccessibilityExpanded()
+                    && !more.accessibilityPerformPress()
+                    && actions.try_recv().is_err()
+                    && button(&expanded, &command("account-remove/0"))?
+                        .visibleRect()
+                        .size
+                        .height
+                        > 0.
+                    && button(&expanded, &command("account-remove/1")).is_err()
+                    && button(&view, &command("account-add"))?
+                        .visibleRect()
+                        .size
+                        .height
+                        > 0.,
+                "Profile disclosure did not reveal only the requested workspace",
+            )?;
+            capture(&view, &format!("accounts-expanded-{w}{suffix}.png"))?;
+            let retained_name = expanded
+                .subviews()
+                .iter()
+                .filter_map(|v| v.downcast::<NSTextField>().ok())
+                .find(|field| field.stringValue().to_string().contains("Workspace 1"))
+                .ok_or("Missing profile name")?;
+            for ko in [true, false] {
+                let selected = render(&account_fixture(ko, 1, None, Some(0)), true)?;
+                let active = button(&selected, &command("account-more/0"))?;
+                require(
+                    button(&selected, &command("account-default"))?.isEnabled()
+                        && button(&selected, &command("account-save/78"))?.isEnabled()
+                        && button(&selected, &command("account-switch/0")).is_err()
+                        && active.isEnabled()
+                        && active.visibleRect().size.height + 1. >= active.frame().size.height
+                        && !inactive.accessibilityPerformPress()
+                        && !inactive
+                            .accessibilityLabel()
+                            .is_some_and(|s| s.to_string().contains("Workspace 1"))
+                        && retained_name.stringValue().is_empty()
+                        && actions.try_recv().is_err(),
+                    &format!(
+                        "Saved profile action hidden or stale identity retained at {w}/{scale}, ko={ko}"
+                    ),
+                )?;
+                let names = selected
+                    .subviews()
+                    .iter()
+                    .filter_map(|v| v.downcast::<NSTextField>().ok())
+                    .filter(|v| v.stringValue().to_string().contains("alex@example.invalid"))
+                    .collect::<Vec<_>>();
+                require(
+                    names.len() == 1
+                        && names[0].visibleRect().size.height + 1. >= names[0].frame().size.height,
+                    &format!("Duplicate or obscured active workspace at {w}/{scale}, ko={ko}"),
+                )?;
+                let locale = if ko { "-ko" } else { "" };
+                capture(&view, &format!("accounts-selected-{w}{locale}{suffix}.png"))?;
+            }
+            let active_last = render(&account_fixture(false, 12, None, Some(11)), true)?;
+            require(
+                button(&active_last, &command("account-more/11"))?
+                    .frame()
+                    .origin
+                    .y
+                    < button(&active_last, &command("account-more/0"))?
+                        .frame()
+                        .origin
+                        .y
+                    && button(&active_last, &command("account-switch/11")).is_err(),
+                "The monitored workspace was buried under 11 inactive profiles",
+            )?;
+            let mut unverified = account_fixture(false, 1, None, None);
+            let account = unverified.accounts.as_mut().unwrap();
+            account.provider = "claude".into();
+            let local = account.local.as_mut().unwrap();
+            local.verified = false;
+            local.profile.title = "Sign-in not verified".into();
+            local.profile.detail = "Usage collection is on for this Mac.".into();
+            account.rows[1].detail = "Device history · Sign-in not verified".into();
+            account.rows.retain(|row| !matches!(
+                &row.action, Some(Action::Command(id)) if id == "account-save/78" || id.starts_with("account-view/")
+            ));
+            let page = render(&unverified, true)?;
+            require(
+                button(&page, &command("account-detect"))?.isEnabled()
+                    && button(&page, &command("account-save/78")).is_err()
+                    && button(&page, &command("account-view/0")).is_err()
+                    && button(&page, &command("account-switch/0"))?.isEnabled(),
+                "Unverified Claude login showed unavailable actions or lost retry",
+            )?;
+            for ko in [true, false] {
+                let review = render(&blocked_review(ko), true)?;
+                let retry = button(&view, &command("account-login/0"))?;
+                let title = if ko {
+                    "작업 상태 다시 확인"
+                } else {
+                    "Check sessions again"
+                };
+                require(
+                    retry.title().to_string() == title
+                        && retry
+                            .accessibilityLabel()
+                            .is_some_and(|v| v.to_string() == title)
+                        && button(&view, &command("account-cancel"))?
+                            .keyEquivalent()
+                            .to_string()
+                            == "\u{1b}"
+                        && button(&review, &command("account-login/0")).is_err()
+                        && button(&review, &command("account-login-confirm")).is_err()
+                        && !review.subviews().iter().any(|v| {
+                            v.downcast_ref::<NSTextField>().is_some_and(|t| {
+                                let label = t.stringValue().to_string();
+                                matches!(label.as_str(), "In use" | "현재 사용 중")
+                                    || label.starts_with("Saved profiles")
+                                    || label.starts_with("저장한 프로필")
+                            })
+                        }),
+                    "Blocked login review looked like a saved or active profile",
+                )?;
+                page_review(shell, actions)?;
+                require(
+                    retry.accessibilityPerformPress()
+                        && actions.try_recv() == Ok(command("account-login/0")),
+                    "Session recheck dispatch",
+                )?;
+                let esc = objc2_foundation::ns_string!("\u{1b}");
+                let event = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
+                    NSEventType::KeyDown, NSPoint::ZERO, NSEventModifierFlags::empty(), 0.,
+                    window.windowNumber(), None, esc, esc, false, 53,
+                ).ok_or("Missing Escape event")?;
+                require(
+                    window.performKeyEquivalent(&event)
+                        && actions.try_recv() == Ok(command("account-cancel"))
+                        && actions.try_recv().is_err(),
+                    "Escape should cancel the current review and leave Accounts open",
+                )?;
+                let locale = if ko { "-ko" } else { "" };
+                capture(&view, &format!("accounts-blocked-{w}{locale}{suffix}.png"))?;
+                if w == 500. && scale > 1. {
+                    // A long status moves from the fixed footer into the document.
+                    // Re-evaluate the scroll range after wrapping the new text.
+                    let mut long = blocked_review(ko);
+                    long.status = if ko {
+                        "진행 중인 작업이 있어 기본 로그인 전환을 보류했습니다. 모든 세션을 마친 다음 다시 확인하세요. "
+                    } else {
+                        "The default login is unchanged while work is in progress. Finish the active sessions and check again. "
+                    }.repeat(4);
+                    let updated = render(&long, false)?;
+                    require(
+                        updated.bounds().size.height
+                            > 2. * accounts.scroll.documentVisibleRect().size.height,
+                        "Expected a multi-page login review",
+                    )?;
+                    page_review(shell, actions)?;
+                }
+            }
+            render(&account_fixture(false, 12, None, None), true)?;
+            capture(&view, &format!("accounts-{w}{suffix}.png"))?;
+            for index in 0..12 {
+                let page = render(&account_fixture(false, 12, Some(index), None), true)?;
+                require(
+                    button(&view, &command("account-new")).is_err()
+                        && button(&view, &command("account-add")).is_err()
+                        && page.bounds().size.height > accounts.scroll.bounds().size.height,
+                    "Full profile list failed to scroll or offered a thirteenth profile",
+                )?;
+                for choice in [
+                    "account-more",
+                    "account-launch",
+                    "account-switch",
+                    "account-view",
+                    "account-login",
+                    "account-remove",
+                ] {
+                    let control = button(&page, &command(&format!("{choice}/{index}")))?;
+                    require(
+                        control.accessibilityLabel().is_some_and(|s| {
+                            s.to_string().contains(&format!("Workspace {}", index + 1))
+                        }),
+                        "Account action missing its workspace",
+                    )?;
+                }
+            }
+            let page = accounts.scroll.documentView().ok_or("No saved profiles")?;
+            let action = command("account-view/11");
+            let last = button(&page, &action)?;
+            last.scrollRectToVisible(last.bounds());
+            require(
+                window.makeFirstResponder(Some(&last))
+                    && last.accessibilityPerformPress()
+                    && actions.try_recv() == Ok(action.clone()),
+                "Wrong profile preview action",
+            )?;
+            let start = accounts.scroll.documentVisibleRect().origin.y;
+            let mut preview = account_fixture(false, 12, Some(11), None);
+            let checking = preview.accounts.as_mut().unwrap();
+            checking.busy = true;
+            checking.local = None;
+            checking.rows = vec![Row {
+                title: "Checking identity · cancel".into(),
+                detail: String::new(),
+                action: Some(command("account-cancel")),
+            }];
+            render(&preview, false)?;
+            let reading = preview.accounts.as_mut().unwrap();
+            reading.busy = false;
+            reading.reviewing = true;
+            reading.rows[0].title = "Back to accounts".into();
+            reading.rows.insert(
+                0,
+                Row {
+                    title: "Workspace 12".into(),
+                    detail: "5 hours · 40% remaining".into(),
+                    action: None,
+                },
+            );
+            render(&preview, true)?;
+            preview.status = "Updated".into();
+            render(&preview, false)?;
+            let esc = ns_string!("\u{1b}");
+            let event=NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
+                NSEventType::KeyDown,NSPoint::ZERO,NSEventModifierFlags::empty(),0.,window.windowNumber(),None,esc,esc,false,53,
+            ).ok_or("Missing preview Escape event")?;
+            require(
+                window.performKeyEquivalent(&event)
+                    && actions.try_recv() == Ok(command("account-cancel"))
+                    && actions.try_recv().is_err(),
+                "Escape did not leave the profile preview",
+            )?;
+            let page = render(&account_fixture(false, 12, Some(11), None), true)?;
+            let restored = button(&page, &action)?;
+            require(
+                start > 0.
+                    && (accounts.scroll.documentVisibleRect().origin.y - start).abs() <= 1.
+                    && restored.visibleRect().size.height > 0.
+                    && window
+                        .firstResponder()
+                        .and_then(|r| r.downcast::<crate::native::button::Button>().ok())
+                        .is_some_and(|focused| std::ptr::eq(&*focused, &*restored))
+                    && !last.accessibilityPerformPress()
+                    && actions.try_recv().is_err(),
+                "Escape lost profile 12, its keyboard focus or scroll position",
+            )?;
+            let end = button(&page, &command("account-remove/11"))?;
+            require(
+                window.makeFirstResponder(Some(&end)),
+                "Cannot focus 12th profile",
+            )?;
+            let done = button(&view, &command("account-close"))?;
+            let tab = objc2_foundation::ns_string!("\t");
+            let key=NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
+                NSEventType::KeyDown, NSPoint::ZERO, NSEventModifierFlags::empty(), 0., window.windowNumber(), None,tab,tab,false,48
+            ).ok_or("Missing account Tab event")?;
+            end.keyDown(&key);
+            require(
+                window
+                    .firstResponder()
+                    .and_then(|r| r.downcast::<crate::native::button::Button>().ok())
+                    .is_some_and(|b| b.same_control(&done))
+                    && accounts.scroll.documentVisibleRect().origin.y > 0.
+                    && done.visibleRect().size.height > 0.,
+                "Tab did not reach the fixed Done button",
             )?;
         }
-        accounts.render(&sample, true);
-        view.layoutSubtreeIfNeeded();
-        require(
-            window.isVisible()
-                && button(&view, &Action::Command("account-save".into()))?.isEnabled()
-                && button(&view, &Action::Command("account-new".into()))?.isEnabled(),
-            "Account window did not open",
-        )?;
-        let page = accounts
-            .scroll
-            .documentView()
-            .ok_or("Missing account list")?;
-        for account in 0..12 {
-            for choice in [
-                "account-launch",
-                "account-switch",
-                "account-view",
-                "account-login",
-                "account-remove",
-            ] {
-                let control = button(&page, &Action::Command(format!("{choice}/{account}")))?;
-                require(
-                    control.accessibilityLabel().is_some_and(|s| {
-                        s.to_string()
-                            .contains(&format!("Workspace {}", account + 1))
-                    }),
-                    "Account control is missing its workspace",
-                )?;
-                let f = control.frame();
-                require(
-                    f.origin.x >= 0.
-                        && f.origin.x + f.size.width <= page.bounds().size.width + 0.5
-                        && f.origin.y + f.size.height <= page.bounds().size.height + 0.5,
-                    "Account action clipped",
-                )?;
-            }
-        }
-        require(
-            page.bounds().size.height > accounts.scroll.bounds().size.height,
-            "Expected scrolling account list",
-        )?;
-        capture(&view, &format!("accounts-{w}.png"))?;
-        let action = Action::Command("account-view/11".into());
-        let last = button(&page, &action)?;
-        last.scrollRectToVisible(last.bounds());
-        require(
-            last.accessibilityPerformPress() && actions.try_recv() == Ok(action),
-            "Wrong account action",
-        )?;
-        let end = button(&page, &Action::Command("account-remove/11".into()))?;
-        require(
-            window.makeFirstResponder(Some(&end)),
-            "Cannot focus 12th account",
-        )?;
-        let done = button(&view, &Action::Command("account-close".into()))?;
-        let mut reached = false;
-        use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType};
-        let tab = objc2_foundation::ns_string!("\t");
-        let key=NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
-            NSEventType::KeyDown, NSPoint::ZERO, NSEventModifierFlags::empty(), 0., window.windowNumber(), None,tab,tab,false,48
-        ).ok_or("Missing account Tab event")?;
-        for _ in 0..4 {
-            window
-                .firstResponder()
-                .ok_or("No focused account control")?
-                .keyDown(&key);
-            let target = window
-                .firstResponder()
-                .and_then(|r| r.downcast::<crate::native::button::Button>().ok());
-            if target.is_some_and(|b| b.same_control(&done)) {
-                reached = true;
-                break;
-            }
-        }
-        require(reached, "Tab from the last account did not reach Done")?;
-        require(
-            accounts.scroll.documentVisibleRect().origin.y > 0.
-                && button(&view, &Action::Command("account-add".into()))?
-                    .visibleRect()
-                    .size
-                    .height
-                    > 0.,
-            "Account footer scrolled",
-        )?;
     }
+    let old = button(&view, &command("account-close"))?;
     window.close();
     require(
-        actions.try_recv() == Ok(Action::Command("account-close".into()))
-            && accounts.scroll.documentView().is_none(),
+        actions.try_recv() == Ok(command("account-close"))
+            && accounts.scroll.documentView().is_none()
+            && !old.accessibilityPerformPress()
+            && actions.try_recv().is_err(),
         "Close did not scrub account window",
     )?;
     shell.apply(DesktopState::default());
     shell.apply(sample);
-    require(window.isVisible(), "Reopening saved accounts failed")?;
+    require(
+        window.isVisible() && view.bounds().size == NSSize::new(500., 300.),
+        "Reopening accounts lost the user's resize",
+    )?;
+    println!(
+        "PASS compact first login, stable live account window, profile list size and user resize"
+    );
     shell.apply(DesktopState::default());
     println!(
-        "PASS 0, 1, 12 saved accounts, same name in different workspaces, Tab to Done, close and reopen at both sizes"
+        "PASS local login, 0/1/2/12 saved profiles, workspace disclosures and blocked review, Page Down/Up from Cancel, stale controls, Tab to Done and reopen at both window sizes and 100/150% type"
     );
+    Ok(())
+}
+
+fn account_confirmation_menu(
+    shell: &Shell,
+    actions: &Receiver<Action>,
+    sample: &DesktopState,
+) -> Result<(), String> {
+    use crate::native::menu::REFRESH;
+    use objc2::MainThreadOnly;
+    let mut review = sample.clone();
+    let panel = review.accounts.as_mut().unwrap();
+    panel.reviewing = true;
+    panel.local = None;
+    panel.rows = [("Forget profile", "confirm"), ("Cancel", "cancel")]
+        .into_iter()
+        .map(|(title, id)| Row {
+            title: title.into(),
+            detail: String::new(),
+            action: Some(Action::Command(id.into())),
+        })
+        .collect();
+    for model in [&review, sample] {
+        shell.apply(model.clone());
+        let allowed = model == sample;
+        let app = shell
+            .app
+            .mainMenu()
+            .and_then(|menu| menu.itemAtIndex(0))
+            .and_then(|item| item.submenu())
+            .ok_or("Missing application menu")?;
+        let status = shell
+            .menu
+            .item
+            .menu(shell.app.mtm())
+            .ok_or("Missing status menu")?;
+        for menu in [app, status] {
+            menu.update();
+            let item = menu
+                .itemWithTag(REFRESH)
+                .ok_or("Missing Refresh menu item")?;
+            require(
+                item.isEnabled() == allowed && shell.menu_command(REFRESH).is_some() == allowed,
+                "Refresh shortcut ignored the inline account confirmation",
+            )?;
+        }
+        let quick = shell.notch.make_menu(model, false);
+        require(
+            quick
+                .itemAtIndex(0)
+                .is_some_and(|item| item.isEnabled() == allowed),
+            "Quick refresh did not match the account confirmation",
+        )?;
+        if !allowed {
+            shell.dispatch(Action::Refresh);
+            require(
+                actions.try_recv().is_err(),
+                "Refresh dismissed an account confirmation",
+            )?;
+        }
+    }
     Ok(())
 }
