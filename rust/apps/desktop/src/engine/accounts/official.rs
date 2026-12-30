@@ -163,6 +163,9 @@ fn profile_parent(paths: &Paths) -> Option<PathBuf> {
 fn new_profile_folder(paths: &Paths, id: &str) -> Option<PathBuf> {
     let source = local_source(id)?;
     let parent = profile_parent(paths)?;
+    #[cfg(not(unix))]
+    let builder = fs::DirBuilder::new();
+    #[cfg(unix)]
     let mut builder = fs::DirBuilder::new();
     #[cfg(unix)]
     {
