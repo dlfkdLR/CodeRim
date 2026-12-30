@@ -2,6 +2,11 @@
 set -euo pipefail
 
 base=${1:-}
+event=${2:-}
+# Full runs validate the whole checkout even if the tag already existed.
+if [[ "$event" == workflow_dispatch || "$event" == release ]]; then
+  base=
+fi
 macos=true
 ios=true
 release=true
@@ -20,12 +25,21 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
       Windows/src/CodeRim.Core/Resources/pricing.json|Windows/src/CodeRim.Core/Resources/providers.json|\
       Windows/src/CodeRim.Core/Services/UsageRepository.cs|Windows/src/CodeRim.Core/Services/InstallerUpdates.cs|\
       Windows/src/CodeRim.Windows/Assets/ProviderLogos/*|Windows/tests/cli_regression_tests.py|website/providers.js) macos=true ;;
-      ''|Windows/*|docs/*|Documentation/*|website/*|MobileRelay/*|*.md|.github/workflows/windows*.yml) ;;
+      ''|Windows/*|docs/*|Documentation/*|website/*|MobileRelay/*|*.md|.github/workflows/windows*.yml|\
+      Scripts/ci_windows_changes.sh|Tests/Scripts/ci_windows_changes_tests.py) ;;
       rust/platform/windows/*|rust/compat/baseline/windows/*|rust/apps/update-worker/*) ;;
-      rust/platform/macos/*|rust/compat/baseline/macos/*) macos=true; release=true ;;
-      iOS/*) ios=true ;;
-      rust/apple/mac_resources.py) macos=true; ios=true; release=true ;;
-      Sources/CodeRim/Resources/*|Assets/*|rust/apple/Mac/*|rust/apple/mac_*.py|rust/apple/macos.py|Config/RustPreview.env)
+      # The phone links apple-bridge, contracts, mobile and presentation.
+      # Desktop binaries, Mac widgets and AppKit fixtures are separate.
+      rust/platform/macos/*|rust/compat/baseline/macos/*|rust/apps/desktop/*|rust/apps/cli/*|\
+      rust/apps/claude-bridge/*|rust/apple/Widgets/*|rust/apple/widget_sources.py|\
+      rust/apple/Tests/HostSmoke.swift|rust/apple/Tests/WidgetSmoke.swift|rust/apple/Tests/widget_fixture.py)
+        macos=true; release=true ;;
+      iOS/*|rust/apple/Phone/*|rust/apple/PhoneShared/*|rust/apple/Live/*|rust/apple/ios.py|\
+      rust/apple/phone_signing.py|rust/apple/Tests/Fixture.swift|rust/apple/Tests/Phone*Tests.swift)
+        ios=true ;;
+      # ios.py imports the Mac version and license helpers.
+      rust/apple/mac_resources.py|rust/apple/macos.py) macos=true; ios=true; release=true ;;
+      Sources/CodeRim/Resources/*|Assets/*|rust/apple/Mac/*|rust/apple/mac_*.py|Config/RustPreview.env)
         macos=true; release=true ;;
       *)
         # Shared inputs, build configuration and unknown paths fail open to every check.
@@ -35,7 +49,7 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
 fi
 if [[ $# -gt 1 ]]; then
   swift_ios=$ios
-  if [[ "$2" == pull_request ]]; then
+  if [[ "$event" == pull_request || "$event" == push ]]; then
     release=false
     if [[ -n "$base" && ! "$base" =~ ^0+$ ]]; then
       if git diff --quiet --no-renames "$base" HEAD -- iOS Sources/CodeRimShared Config Tests/Fixtures 2>/dev/null; then

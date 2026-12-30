@@ -46,13 +46,20 @@ class AppleChangesTests(unittest.TestCase):
     def test_unchanged_checkout_skips_apple_jobs(self):
         self.expect(False)
 
-    def test_mac_pr_requires_both_app_and_data_jobs(self):
+    def test_fast_checks_use_both_mac_shards_and_exercise_native_controls(self):
         workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')
         job = workflow.split('\n  apple-tests:\n', 1)[1].split('\n  build-and-test:\n', 1)[0]
-        self.assertIn("""github.event_name == 'pull_request' && '["app","data"]' || '["full"]'""", job)
+        self.assertIn("""needs.apple-changes.outputs.release == 'true' && '["full"]' || '["app","data"]'""", job)
         self.assertIn("format('--pr {0}', matrix.phase)", job)
+        self.assertIn("matrix.phase == 'app'", job)
+        self.assertIn('rust/target/debug/coderim-desktop --self-test', job)
         self.assertIn('fail-fast: false', job)
         self.assertNotIn('continue-on-error', job)
+        self.assertIn("tags: ['v*']", workflow)
+        self.assertIn("github.ref_type == 'tag' && 'release' || github.event_name", workflow)
+        self.assertIn('--simulator-only --only-testing PhoneTests', workflow)
+        self.assertNotIn('--build-only', workflow)
+        self.assertIn('python3 -B apple/ios.py\n', workflow)
 
     def test_release_checks_universal_rust_app_and_signed_channel_inputs(self):
         workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')
@@ -67,7 +74,7 @@ class AppleChangesTests(unittest.TestCase):
         self.assertNotIn('matrix.client', job)
         self.assertIn('needs: [apple-changes, checks, apple-tests, ios-tests, release-build]', workflow)
 
-    def test_pull_request_scopes_keep_ios_checks_for_changed_inputs(self):
+    def test_fast_and_distribution_scopes(self):
         def scopes(event):
             output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
                                              cwd=self.root, env=self.env, text=True)
@@ -75,17 +82,28 @@ class AppleChangesTests(unittest.TestCase):
 
         self.write('rust/apps/desktop/src/main.rs')
         self.commit()
-        self.assertEqual(scopes('pull_request'), dict(macos='true', ios='true', release='false',
-                                                      swift_ios='false'))
+        for event in ('pull_request', 'push'):
+            self.assertEqual(scopes(event), dict(macos='true', ios='false', release='false',
+                                                 swift_ios='false'))
+        for event in ('workflow_dispatch', 'release'):
+            self.assertEqual(set(scopes(event).values()), {'true'})
         self.write('rust/apple/Mac/HostServices.swift')
         self.commit()
         self.assertEqual(scopes('pull_request')['macos'], 'true')
         self.assertEqual(scopes('pull_request')['swift_ios'], 'false')
         self.write('iOS/CodeRimMobile/App.swift')
         self.commit()
-        self.assertEqual(scopes('pull_request')['swift_ios'], 'true')
-        for event in ('push', 'workflow_dispatch'):
-            self.assertEqual(set(scopes(event).values()), {'true'})
+        for event in ('pull_request', 'push'):
+            self.assertEqual(scopes(event), dict(macos='true', ios='true', swift_ios='true', release='false'))
+
+    def test_rust_phone_sources_do_not_require_a_mac_or_the_legacy_project(self):
+        self.write('rust/apple/Phone/PhoneSession.swift')
+        self.commit()
+        for event in ('pull_request', 'push'):
+            output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
+                                             cwd=self.root, env=self.env, text=True)
+            self.assertEqual(dict(line.split('=') for line in output.splitlines()),
+                             dict(macos='false', ios='true', swift_ios='false', release='false'))
 
     def test_documentation_and_nonapple_trees_skip_apple_jobs(self):
         for path in ['docs/guide.md', 'Documentation/reference.md', 'website/app.js',
@@ -118,7 +136,8 @@ class AppleChangesTests(unittest.TestCase):
     def test_shared_and_unknown_paths_run_apple_jobs(self):
         for path in ['Tests/Fixtures/pairing.txt', 'rust/Cargo.toml', 'rust/crates/domain/src/lib.rs',
                      'rust/crates/mobile/README.md',
-                     'rust/platform/apple-bridge/src/lib.rs', 'rust/apps/desktop/src/main.rs', '.gitattributes', 'rust/apple/mac_resources.py', 'rust/Cargo.lock',
+                     'rust/platform/apple-bridge/src/lib.rs', 'rust/apple/Shared/Bridge.swift',
+                     'rust/apple/macos.py', '.gitattributes', 'rust/apple/mac_resources.py', 'rust/Cargo.lock',
                      'Sources/CodeRimShared/MobileModels.swift', 'Config/Release.env',
                      'Sources/Shared.swift', 'Scripts/test.sh', '.github/workflows/ci.yml', 'unknown/source.txt']:
             with self.subTest(path=path):
@@ -128,7 +147,11 @@ class AppleChangesTests(unittest.TestCase):
                 self.expect(True)
 
     def test_ios_changes_select_only_ios(self):
-        for path in ['iOS/CodeRimMobile/MobileAppModel.swift', 'iOS/CodeRimLiveActivity/CodeRimLiveViews.swift',
+        for path in ['rust/apple/Phone/App.swift', 'rust/apple/PhoneShared/ko.lproj/Localizable.strings',
+                     'rust/apple/Live/Live.swift', 'rust/apple/Tests/Fixture.swift',
+                     'rust/apple/Tests/PhoneUnitTests.swift', 'rust/apple/Tests/PhoneUITests.swift',
+                     'rust/apple/ios.py', 'rust/apple/phone_signing.py',
+                     'iOS/CodeRimMobile/MobileAppModel.swift', 'iOS/CodeRimLiveActivity/CodeRimLiveViews.swift',
                      'iOS/CodeRimMobileTests/MobileContractTests.swift', 'iOS/generate_project.py',
                      'iOS/Config/CodeRimMobile-Info.plist', 'iOS/CodeRimMobile.xcodeproj/project.pbxproj']:
             with self.subTest(path=path):
@@ -140,7 +163,9 @@ class AppleChangesTests(unittest.TestCase):
     def test_mac_runtime_changes_select_tests_and_release(self):
         for path in ['rust/platform/macos/src/lib.rs', 'rust/compat/baseline/macos/codex.sql',
                      'rust/apple/Mac/HostServices.swift', 'rust/apple/mac_channel.py',
-                     'rust/apple/macos.py', 'Config/RustPreview.env',
+                     'rust/apple/Widgets/WidgetModel.swift', 'rust/apple/Tests/WidgetSmoke.swift',
+                     'rust/apple/Tests/HostSmoke.swift', 'rust/apps/desktop/src/main.rs',
+                     'rust/apps/cli/src/main.rs', 'Config/RustPreview.env',
                      'Sources/CodeRim/Resources/ProviderLogos/OpenAI.svg',
                      'Sources/CodeRim/Resources/ProviderScripts/example.js',
                      'Assets/AppIcon.icns']:

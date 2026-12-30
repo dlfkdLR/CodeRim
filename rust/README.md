@@ -4,6 +4,17 @@ The macOS desktop, CLI and Claude bridge build from this Rust workspace. Apple-s
 
 See the [user guide](../docs/rust-preview.md), [한국어 안내](../docs/ko/rust-preview.md), [macOS and iOS](apple/README.md), [Windows builds](platform/windows/packaging/README.md), [relay](apps/relay/README.md), [static website](apps/site/README.md), [sign-in setup](crates/runtime/SIGNIN.md), [candidate verification](compat/PACKAGES.md) and [automated checks](xtask/README.md). A preview is isolated from production data. It cannot substitute for an installed, signed release.
 
+## CI
+
+Pull requests and pushes to `main` run the [Apple and shared checks](../.github/workflows/ci.yml) and [Windows checks](../.github/workflows/windows.yml) for the affected platforms. Desktop changes exercise the native Rust tests, debug builds and CLI contracts. The Mac app also runs its AppKit self-test. Phone changes build both XCTest bundles and run the unit suite on a fresh simulator. A Swift-only phone edit does not start Windows or Mac desktop builds. A missing comparison base selects all fast checks.
+
+Run both workflows on the release commit before distribution. A `v*` tag also runs the full suites. They include the optimized Mac app, widgets, update archive, iPhone device build, simulator UI tests, Windows release candidates and native installer lifecycles. They do not publish a release. For the separate signed MSI handoff, see the [Windows instructions](platform/windows/packaging/README.md).
+
+```sh
+gh workflow run ci.yml --ref main
+gh workflow run windows.yml --ref main
+```
+
 ## Build and verify
 
 Install rustup and the platform build tools. Run these commands from this directory. The toolchain and dependency versions are pinned. SQLite is built from the bundled library.
