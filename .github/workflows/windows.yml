@@ -175,6 +175,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        if: matrix.phase == 'candidate'
         with:
           dotnet-version: '10.0.x'
       - uses: ./.github/actions/cargo-cache
@@ -297,6 +298,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        if: matrix.phase == 'candidate'
         with:
           dotnet-version: '10.0.x'
       - uses: ./.github/actions/cargo-cache

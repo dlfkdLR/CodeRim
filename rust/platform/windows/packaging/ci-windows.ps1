@@ -105,7 +105,8 @@ Invoke-Validation 'tools' {
     # Populate the locked dependency cache for the offline previous build.
     Invoke-Checked 'cargo.exe' @('fetch','--locked','--manifest-path',(Join-Path $Workspace 'Cargo.toml'))
     Invoke-Checked 'python.exe' @('-c','import sys; assert sys.version_info >= (3, 10)')
-    Invoke-Checked 'dotnet.exe' @('--version')
+    # Only the reference collector and WiX require the .NET SDK.
+    if ($Phase -in @('all','candidate')) { Invoke-Checked 'dotnet.exe' @('--version') }
     if (-not $isPr) { Initialize-RunnerTaskbar }
 }
 if ($checks.tools -eq 'passed' -and $Phase -ne 'candidate') {

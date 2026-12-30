@@ -30,6 +30,7 @@ class WindowsCandidateTests(unittest.TestCase):
                 self.assertIn("tags: ['v*']", workflow)
                 self.assertIn("github.ref_type == 'tag' && 'release' || github.event_name", workflow)
                 self.assertIn('-Phase ${{ matrix.phase }}', candidate)
+                self.assertRegex(candidate, r"actions/setup-dotnet@[^\n]+\n        if: matrix.phase == 'candidate'")
                 self.assertIn("format('-{0}', matrix.phase)", candidate)
                 self.assertIn("inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true'", candidate)
                 self.assertNotIn('ci-windows.ps1', legacy)
