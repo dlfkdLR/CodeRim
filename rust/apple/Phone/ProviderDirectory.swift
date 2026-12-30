@@ -44,8 +44,7 @@ struct ProviderDirectory: View {
                     Button {
                         Task {
                             guard !model.busy else { return }
-                            await model.run(["kind": "select",
-                                             "selection": ["kind": "provider", "id": .string(item.id)]])
+                            await model.select(.provider, id: item.id)
                             if model.screen?.card?.providerID == item.id,
                                model.screen?.warning == false, model.localError == nil {
                                 searching = false

@@ -6,8 +6,8 @@ struct Dashboard: View {
     let scan: () -> Void
     @Binding var showingDirectory: Bool
 
-    private func choose(_ kind: String, _ option: Screen.Choice) {
-        model.send(["kind": "select", "selection": ["kind": .string(kind), "id": .string(option.id)]])
+    private func choose(_ kind: PhoneModel.SelectionKind, _ option: Screen.Choice) {
+        Task { await model.select(kind, id: option.id) }
     }
 
     var body: some View {
@@ -17,12 +17,13 @@ struct Dashboard: View {
                 if let choices = screen.choices, !choices.devices.isEmpty, let card = screen.card {
                     Menu {
                         ForEach(choices.devices) { item in
-                            Button { choose("device", item) } label: {
+                            Button { choose(.device, item) } label: {
                                 Label(item.name, systemImage: item.selected ? "checkmark" : (item.symbol ?? "desktopcomputer"))
                             }.accessibilityIdentifier("device-" + item.id)
                         }
                         Divider()
                         Button("Add computer", systemImage: "plus", action: scan)
+                            .disabled(model.busy)
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: card.symbol)
@@ -32,7 +33,7 @@ struct Dashboard: View {
                             Text(card.phase).foregroundStyle(card.tint).font(.subheadline.bold())
                         }
                         .font(.title3.weight(.semibold)).foregroundStyle(.primary).contentShape(Rectangle())
-                    }.accessibilityIdentifier("devices").disabled(model.busy)
+                    }.accessibilityIdentifier("devices").disabled(model.selectionBusy)
                     summary(card)
                     // A refresh can start between touch-down and touch-up.
                     // Keep navigation available while commands are serialized.
@@ -49,7 +50,7 @@ struct Dashboard: View {
                         ScrollView(.horizontal) {
                             HStack {
                                 ForEach(choices.services) { service in
-                                    Button { choose("provider", service) } label: {
+                                    Button { choose(.provider, service) } label: {
                                         HStack(spacing: 6) {
                                             if service.selected { Image(systemName: "checkmark").font(.caption.bold()) }
                                             Text(service.name).font(.subheadline.bold())
@@ -62,7 +63,7 @@ struct Dashboard: View {
                                     .accessibilityAddTraits(service.selected ? .isSelected : [])
                                 }
                             }
-                        }.scrollIndicators(.hidden).disabled(model.busy)
+                        }.scrollIndicators(.hidden).disabled(model.selectionBusy)
                     } else {
                         Text("Open CodeRim on a connected computer and check its services.")
                             .foregroundStyle(.secondary).font(.footnote)

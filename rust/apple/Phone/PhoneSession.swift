@@ -63,6 +63,8 @@ final class PhoneSession {
 
 @MainActor
 final class PhoneModel: ObservableObject {
+    enum SelectionKind: String { case device, provider }
+
     @Published private(set) var screen: Screen?
     @Published private(set) var busy = false
     @Published private(set) var restored = false
@@ -78,6 +80,9 @@ final class PhoneModel: ObservableObject {
     private lazy var pushes = PushObserver { [weak self] phase in self?.pushPhase = phase }
     private var foreground = true
     private var restoring = false
+    private var refreshing = false
+    private var pendingSelection: (kind: SelectionKind, id: String)?
+    var selectionBusy: Bool { busy && !refreshing }
     private var observer: Task<Void, Never>?
     private var watch: Task<Void, Never>?
     private var watchedID: String?
@@ -113,7 +118,10 @@ final class PhoneModel: ObservableObject {
                 "permitted": .bool(ActivityAuthorizationInfo().areActivitiesEnabled)]
     }
 
-    func setForeground(_ value: Bool) { foreground = value }
+    func setForeground(_ value: Bool) {
+        foreground = value
+        if !value { pendingSelection = nil }
+    }
 
     func retryPushes() {
         guard screen?.push == true, let connection = screen?.connectionID else { return }
@@ -150,10 +158,29 @@ final class PhoneModel: ObservableObject {
     }
 
     func refresh() async {
-        guard foreground else { return }
+        guard foreground, !busy else { return }
         guard restored else { await restore(); return }
-        guard screen?.connectionID != nil else { return }
+        guard let connection = screen?.connectionID else { return }
+        refreshing = true
         await run(["kind": "refresh"])
+        refreshing = false
+        guard let selection = pendingSelection else { return }
+        pendingSelection = nil
+        guard !Task.isCancelled, connection == screen?.connectionID else { return }
+        await select(selection.kind, id: selection.id)
+    }
+
+    // A timer can fire while the computer menu is open. Retain only the
+    // latest dashboard choice and let Rust build it against the new revision.
+    func select(_ kind: SelectionKind, id: String) async {
+        guard foreground, let choices = screen?.choices, screen?.connectionID != nil else { return }
+        let options = kind == .device ? choices.devices : choices.services
+        guard options.contains(where: { $0.id == id }) else { return }
+        if refreshing {
+            pendingSelection = (kind, id)
+            return
+        }
+        await run(["kind": "select", "selection": ["kind": .string(kind.rawValue), "id": .string(id)]])
     }
 
     func send(_ intent: Wire) { Task { await run(intent) } }

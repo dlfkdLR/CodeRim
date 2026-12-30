@@ -322,6 +322,42 @@ final class PhoneUnitTests: XCTestCase {
     }
 
     @MainActor
+    func testDashboardKeepsTheLastSelectionDuringARefreshExactlyOnce() async {
+        let transport = DashboardTransport()
+        let model = PhoneModel(store: MemoryConnection(Fixture.saved), activityStore: nil, transport: transport)
+        await model.restore()
+        XCTAssertEqual(model.screen?.choices?.devices.first(where: \.selected)?.id, "computer-1")
+        await transport.duringNextRead {
+            XCTAssertTrue(model.busy)
+            XCTAssertFalse(model.selectionBusy)
+            await model.select(.provider, id: "claude")
+            await model.select(.device, id: "computer-2")
+        }
+        await model.refresh()
+        XCTAssertEqual(model.screen?.choices?.devices.first(where: \.selected)?.id, "computer-2")
+        XCTAssertTrue(model.screen?.card?.offline == true)
+        await model.refresh()
+        let requests = await transport.selections
+        XCTAssertEqual(requests, 1)
+    }
+
+    @MainActor
+    func testDashboardDropsPendingSelectionOnBackgrounding() async {
+        let transport = DashboardTransport()
+        let model = PhoneModel(store: MemoryConnection(Fixture.saved), activityStore: nil, transport: transport)
+        await model.restore()
+        await transport.duringNextRead {
+            await model.select(.device, id: "computer-2")
+            model.setForeground(false)
+            model.setForeground(true)
+        }
+        await model.refresh()
+        let requests = await transport.selections
+        XCTAssertEqual(requests, 0)
+        XCTAssertEqual(model.screen?.choices?.devices.first(where: \.selected)?.id, "computer-1")
+    }
+
+    @MainActor
     func testFailedLocalLogoutRelaunchOnlyRetriesRemoval() async throws {
         let connection = MemoryConnection(saved)
         let activity = MemoryConnection(nil)
@@ -376,6 +412,26 @@ final class PhoneUnitTests: XCTestCase {
         let cleared = try await activity.load()
         XCTAssertNil(cleared)
         XCTAssertNil(second.screen?.connectionID)
+    }
+}
+
+// Deliver a tap while a snapshot is actually in flight without timing sleeps.
+private actor DashboardTransport: HTTPTransport {
+    private let relay = Fixture()
+    private var onRead: (@MainActor @Sendable () async -> Void)?
+    private(set) var selections = 0
+
+    func duringNextRead(_ action: @escaping @MainActor @Sendable () async -> Void) {
+        onRead = action
+    }
+
+    func send(_ call: HTTPCall) async -> HTTPReply {
+        if call.url.hasSuffix("/snapshot"), let action = onRead {
+            onRead = nil
+            await action()
+        }
+        if call.url.hasSuffix("/view") { selections += 1 }
+        return await relay.send(call)
     }
 }
 
