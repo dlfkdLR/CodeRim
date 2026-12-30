@@ -216,7 +216,6 @@ impl Accounts {
         scroll.setDrawsBackground(false);
         scroll.setHasVerticalScroller(true);
         scroll.setHasHorizontalScroller(false);
-        scroll.setAutohidesScrollers(scroll.scrollerStyle() != NSScrollerStyle::Legacy);
         Self {
             window,
             scroll,
@@ -554,6 +553,11 @@ impl Accounts {
         self.scroll
             .setFrame(rect(0., bottom, w, h - bottom - header - 14.));
         root.addSubview(&self.scroll);
+        // AppKit can switch scroller styles after the window is created.
+        // Reserve the legacy track even on a short review so the profile
+        // list uses the same wrapping width when it returns.
+        self.scroll
+            .setAutohidesScrollers(self.scroll.scrollerStyle() != NSScrollerStyle::Legacy);
         let mut page = Page::new(mtm, self.scroll.contentSize(), ko, scale);
         let mut profiles = false;
         let mut revealed = None;

@@ -496,7 +496,7 @@ fn page_review(shell: &Shell, actions: &Receiver<Action>) -> Result<(), String> 
 }
 
 fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), String> {
-    use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType, NSTextField};
+    use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType, NSScrollerStyle, NSTextField};
     use objc2_foundation::ns_string;
     let accounts = &shell.account_window;
     let window = &accounts.window;
@@ -540,7 +540,15 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
         "Account minimum size",
     )?;
     let command = |key: &str| Action::Command(key.into());
-    for (w, h) in [(560., 400.), (500., 300.)] {
+    let original_scroller = accounts.scroll.scrollerStyle();
+    for (w, h, style) in [
+        (560., 400., NSScrollerStyle::Overlay),
+        (500., 300., NSScrollerStyle::Legacy),
+    ] {
+        // Reproduce a change in the system scroll-bar preference while the
+        // account window is open without changing the user's defaults.
+        accounts.scroll.setScrollerStyle(style);
+        accounts.scroll.setAutohidesScrollers(true);
         window.setContentSize(NSSize::new(w, h));
         for (scale, suffix) in [(1., ""), (1.5, "-large")] {
             let render = |model: &DesktopState, reset: bool| {
@@ -861,7 +869,10 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
             let top = accounts.scroll.documentVisibleRect().origin.y;
             let visible = restored.visibleRect().size.height;
             let focused = has_focus(&restored);
-            let in_place = start > 0. && (top - start).abs() <= 1. && visible > 0.;
+            let in_place = start > 0.
+                && (top - start).abs() <= 1.
+                && (restored.frame().origin.y - before).abs() <= 1.
+                && visible > 0.;
             if !in_place || !focused {
                 return Err(format!(
                     "Escape to profile 12 at {w}x{h}, type {scale}x, backing {}x, {:?}: \
@@ -898,6 +909,7 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
             )?;
         }
     }
+    accounts.scroll.setScrollerStyle(original_scroller);
     let old = button(&view, &command("account-close"))?;
     window.close();
     require(
