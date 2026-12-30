@@ -1067,6 +1067,8 @@ impl App {
             }
             Completed::Account(result) => self.probed(*result)?,
             Completed::Official(result) => self.finish_official(*result)?,
+            Completed::BrowserReady(browser) => self.browser_ready(browser),
+            Completed::BrowserRetry(ticket) => self.browser_retry(ticket),
             Completed::Viewed(result) => self.limits_viewed(*result)?,
             Completed::Activity(ticket, value) => self.apply_activity(ticket, value),
             Completed::ActivityFile => self.activity_file_changed(),

@@ -393,7 +393,15 @@ impl Accounts {
         } else {
             "Claude Code"
         };
-        let caption = format!("{vendor} {}", localized(ko, "계정", "Accounts"));
+        let caption = if account.signing_in {
+            if ko {
+                format!("{vendor} 로그인")
+            } else {
+                format!("Sign in to {vendor}")
+            }
+        } else {
+            format!("{vendor} {}", localized(ko, "계정", "Accounts"))
+        };
         self.window.setTitle(&NSString::from_str(&caption));
         let title = label(
             mtm,
@@ -436,7 +444,18 @@ impl Accounts {
         }
         title.setFrame(rect(22., h - header - 12., title_width, header));
         root.addSubview(&title);
-        let status = if account.busy {
+        let status = if account.signing_in
+            && account
+                .rows
+                .iter()
+                .any(|r| command(r).starts_with("account-copy/"))
+        {
+            localized(
+                ko,
+                "5분 안에 로그인하세요. 두 주소는 공유하지 마세요.",
+                "Sign in within 5 minutes. Keep both links private.",
+            )
+        } else if account.busy {
             localized(ko, "계정 확인 중…", "Checking account…")
         } else if model.status.starts_with("CodeRim Preview") {
             ""
@@ -478,6 +497,9 @@ impl Accounts {
                 }
                 "account-save" => localized(ko, "기본 계정 저장", "Save Default"),
                 "account-add" => localized(ko, "로그인 폴더 열기…", "Open signed-in folder…"),
+                "account-cancel" if account.signing_in => {
+                    localized(ko, "로그인 취소", "Cancel sign-in")
+                }
                 "account-cancel" if account.busy => localized(ko, "취소", "Cancel"),
                 "account-cancel" => &row.title,
                 "cancel" if account.reviewing => &row.title,
@@ -497,7 +519,12 @@ impl Accounts {
             );
             button_size(&button, scale);
             let width = (button.frame().size.width + 8.).min(w - 122. - left);
-            button.setFrame(rect(left, fh + 12., width, control_height));
+            let x = if account.signing_in {
+                w - 20. - width
+            } else {
+                left
+            };
+            button.setFrame(rect(x, fh + 12., width, control_height));
             button.setAccessibilityHelp(Some(&NSString::from_str(&row.detail)));
             if matches!(id, "account-cancel" | "cancel") {
                 cancel = Some(button.clone());
@@ -517,7 +544,9 @@ impl Accounts {
         let escape = cancel.as_ref().unwrap_or(&done);
         escape.setKeyEquivalent(ns_string!("\u{1b}"));
         escape.setKeyEquivalentModifierMask(objc2_app_kit::NSEventModifierFlags::empty());
-        root.addSubview(&done);
+        if !account.signing_in {
+            root.addSubview(&done);
+        }
         let bottom = fh + control_height + 24.;
         let line = NSView::initWithFrame(NSView::alloc(mtm), rect(22., bottom - 2., w - 44., 1.));
         color(&line, &NSColor::separatorColor(), 0.);
@@ -579,6 +608,8 @@ impl Accounts {
                 {
                     revealed = Some(frame);
                 }
+            } else if account.signing_in && page.short_accounts() && row.action.is_some() {
+                page.compact_sign_in(row);
             } else if account.reviewing && row.action.is_some() {
                 page.review_action(row);
             } else if account.reviewing && page.short_accounts() {
@@ -749,6 +780,41 @@ impl Page {
             self.y += label.frame().size.height + 1.;
         }
         self.y += 4.;
+        self.separator();
+    }
+
+    // Give each action a single instruction at large type in a short window.
+    // Keep error and copy feedback visible even when the headings are omitted.
+    fn compact_sign_in(&mut self, row: &Row) {
+        let button = self.profile_button(row, row.button_title(self.ko), &row.title);
+        button.setAccessibilityHelp(Some(&NSString::from_str(&row.detail)));
+        let width = (button.frame().size.width + 8.).min(self.width * 0.45);
+        let height = 30. * self.scale.min(1.25);
+        let label = self.wrapped(
+            &row.detail,
+            12.,
+            0.,
+            &NSColor::labelColor(),
+            rect(
+                Self::PAD,
+                self.y,
+                self.width - width - 14.,
+                17. * self.scale,
+            ),
+        );
+        let mut frame = label.frame();
+        let space = (self.view.bounds().size.height - 14.) / 3.;
+        let mid = self.y + 0.5 * space.max(frame.size.height.max(height) + 4.);
+        frame.origin.y = mid - frame.size.height / 2.;
+        label.setFrame(frame);
+        button.setFrame(rect(
+            Self::PAD + self.width - width,
+            mid - height / 2.,
+            width,
+            height,
+        ));
+        self.view.addSubview(&button);
+        self.y = mid * 2. - self.y;
         self.separator();
     }
 

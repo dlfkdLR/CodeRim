@@ -174,6 +174,8 @@ enum Completed {
     Account(Box<accounts::Probed>),
     Viewed(Box<accounts::Viewed>),
     Official(Box<accounts::official::Update>),
+    BrowserReady(Box<accounts::browser::Browser>),
+    BrowserRetry(Ticket),
     History(
         Ticket,
         std::result::Result<(coderim_runtime::refresh::AccountHistory, String), Failure>,
@@ -208,6 +210,7 @@ enum Response {
     Session(Box<activity::Target>),
     Login(bool),
     Folder(String),
+    Browser(u64, accounts::browser::Intent),
     Setting(String, String, Option<String>),
     Connection(String, Option<String>),
 }

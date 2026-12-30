@@ -486,6 +486,16 @@ impl Shell {
         }
     }
 
+    pub(super) fn clear_login_copy(&self) {
+        if let Some(change) = self.sign_in_copy.take() {
+            let board = NSPasteboard::generalPasteboard();
+            // Preserve anything the user copied since the sign-in link.
+            if board.changeCount() == change {
+                board.clearContents();
+            }
+        }
+    }
+
     pub(super) fn request(&self, request: Request, ko: bool) {
         let serial = request.serial;
         if self
@@ -577,6 +587,28 @@ impl Shell {
                     return self.show_sheet(sheet);
                 }
                 Reply::Failed
+            }
+            Effect::CodexSignIn { link, copy } => {
+                if self.smoke {
+                    Reply::Cancel
+                } else if copy {
+                    let board = NSPasteboard::generalPasteboard();
+                    board.clearContents();
+                    // SAFETY: The AppKit constant identifies the system string type.
+                    let kind = unsafe { NSPasteboardTypeString };
+                    if board.setString_forType(&NSString::from_str(link.url()), kind) {
+                        self.sign_in_copy.set(Some(board.changeCount()));
+                        Reply::Success
+                    } else {
+                        Reply::Failed
+                    }
+                } else if let Some(url) = NSURL::URLWithString(&NSString::from_str(link.url()))
+                    && NSWorkspace::sharedWorkspace().openURL(&url)
+                {
+                    Reply::Success
+                } else {
+                    Reply::Failed
+                }
             }
             Effect::Open(destination) => {
                 let safe = crate::links::permitted(&destination);

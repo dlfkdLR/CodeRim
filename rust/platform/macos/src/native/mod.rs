@@ -466,6 +466,7 @@ struct Shell {
     // present_request consumes the payload. Retain only the serial until
     // the engine closes this QR, including expiration and remote approval.
     pairing_sheet: Cell<Option<u64>>,
+    sign_in_copy: Cell<Option<isize>>,
     widgets: widgets::Refresh,
     panel: RefCell<Option<(u64, Retained<objc2_app_kit::NSOpenPanel>)>>,
     sheet: RefCell<Option<effects::Sheet>>,
@@ -513,6 +514,7 @@ impl Shell {
             last_notification: Cell::new(None),
             last_effect: Cell::new(None),
             pairing_sheet: Cell::new(None),
+            sign_in_copy: Cell::new(None),
             widgets: widgets::Refresh::default(),
             panel: RefCell::new(None),
             sheet: RefCell::new(None),
@@ -735,6 +737,11 @@ impl Shell {
     fn update(&self, next: DesktopState) {
         let previous = self.model.replace(next);
         let model = self.model.borrow();
+        if self.sign_in_copy.get().is_some() && !model.accounts.as_ref().is_some_and(|panel| {
+            panel.busy && panel.rows.iter().any(|r| matches!(&r.action, Some(DesktopAction::Command(cmd)) if cmd.starts_with("account-copy/")))
+        }) {
+            self.clear_login_copy();
+        }
         self.menu.update(&self.delegate, &model);
         if previous != *model {
             if let Some(settings) = self.settings.get() {
@@ -844,6 +851,7 @@ impl Shell {
         }
         self.close_picker();
         self.cancel_sheet();
+        self.clear_login_copy();
         let _ = self.events.send(DesktopAction::Quit);
         // SAFETY: The same retained delegate is still alive when unregistered.
         unsafe {

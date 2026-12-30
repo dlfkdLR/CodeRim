@@ -1,6 +1,7 @@
 //! A login reference is not a login switch. Only explicit, interactive sign-in
 //! through an official tool can change its own default. Check the resulting
 //! identity before refreshing or reopening a previously running desktop.
+mod codex;
 mod native;
 use super::*;
 use coderim_presentation::focus::Process;
@@ -13,6 +14,7 @@ pub(in crate::engine) struct Run<'a> {
     pub program: &'a Path,
     pub home: &'a Path,
     pub folder: &'a Path,
+    post: &'a Post,
 }
 pub(in crate::engine) trait Driver: Send + Sync {
     fn tool(&self, req: &providers::Request, home: &Path) -> Option<PathBuf>;
@@ -96,6 +98,7 @@ struct Check {
     vault: Arc<dyn Vault>,
     probe: Probe,
     driver: Arc<dyn Driver>,
+    post: Post,
     ticket: Ticket,
     cleanup: Option<Ticket>,
 }
@@ -275,6 +278,7 @@ impl Check {
                             program: &plan.program,
                             folder: &plan.previous.folder,
                             home: &self.paths.home,
+                            post: &self.post,
                         },
                         &self.ticket,
                     );
@@ -331,6 +335,7 @@ impl Check {
                             program: &tool,
                             folder: &folder,
                             home: &self.paths.home,
+                            post: &self.post,
                         },
                         &self.ticket,
                     )
@@ -440,6 +445,7 @@ impl App {
             prefs: self.prefs.clone(),
             monitor: self.prefs.monitors[&id].clone(),
             driver: self.official.clone(),
+            post: self.post.clone(),
             vault: self.vault.clone(),
             probe: self.probe,
             ticket: self.accounts.job.begin(),
@@ -481,7 +487,10 @@ impl App {
         let finalizing = cleanup
             .as_ref()
             .is_some_and(|t| self.login_cleanup.complete(t));
+        let adding = active && self.accounts.signing_in && cleanup.is_none();
+        let expired = adding && self.accounts.browser.as_ref().is_some_and(|b| b.expired());
         if active {
+            self.close_browser();
             self.accounts.signing_in = false;
         }
         if (!finalizing
@@ -550,6 +559,14 @@ impl App {
                     self.message("계정을 확인할 수 없습니다. 공식 도구에서 다시 로그인하고 한도 조회를 확인하세요.","Sign-in needs review. Reconnect in the official tool and check limit settings.");
                 }
             }
+            None if expired => self.message(
+                "로그인 시간이 만료됐습니다. 계정 추가를 눌러 새 링크로 다시 시도하세요.",
+                "Sign-in expired. Choose Add Account to get a new link.",
+            ),
+            None if adding => self.message(
+                "새 계정을 확인하지 못했습니다. 공식 CLI가 설치되어 있는지 확인한 뒤 다시 시도하세요.",
+                "Couldn’t verify the new account. Check that the official CLI is installed and try again.",
+            ),
             None=>self.message("공식 CLI, 계정 또는 작업 상태를 확인할 수 없어 중단했습니다. 공식 도구에서 로그인 상태를 확인하세요.",
                 "Could not verify the CLI, profile or session state. Check sign-in in the official tool."),
         }

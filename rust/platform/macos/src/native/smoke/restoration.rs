@@ -338,6 +338,7 @@ fn account_fixture(
         status: "CodeRim Preview · Refresh".into(),
         accounts: Some(AccountPanel {
             provider: "codex".into(),
+            signing_in: false,
             busy: false,
             reviewing: false,
             local: Some(LocalLogin {
@@ -348,6 +349,50 @@ fn account_fixture(
         }),
         ..DesktopState::default()
     }
+}
+
+fn browser_login(ko: bool) -> DesktopState {
+    let text = |kr: &'static str, en: &'static str| if ko { kr } else { en };
+    let mut state = account_fixture(ko, 0, None, None);
+    let panel = state.accounts.as_mut().unwrap();
+    panel.busy = true;
+    panel.signing_in = true;
+    panel.local = None;
+    panel.rows = [
+        (
+            text("이 Mac에서 로그인", "Sign in on this Mac"),
+            text(
+                "브라우저에서 로그인하면 자동으로 연결됩니다.",
+                "Finish in this browser to connect automatically.",
+            ),
+            "account-browser/42",
+        ),
+        (
+            text("다른 컴퓨터에서 로그인", "Sign in on another computer"),
+            text(
+                "링크를 복사해 다른 컴퓨터에서 여세요.",
+                "Open this link on your other computer.",
+            ),
+            "account-copy/42",
+        ),
+        (
+            text("로그인 마치기", "Finish signing in"),
+            text(
+                "로그인 후 localhost 주소 전체를 붙여넣으세요.",
+                "Paste the full localhost address after sign-in.",
+            ),
+            "account-return/42",
+        ),
+        (text("로그인 취소", "Cancel sign-in"), "", "account-cancel"),
+    ]
+    .into_iter()
+    .map(|(title, detail, key)| Row {
+        title: title.into(),
+        detail: detail.into(),
+        action: Some(Action::Command(key.into())),
+    })
+    .collect();
+    state
 }
 
 fn blocked_review(ko: bool) -> DesktopState {
@@ -640,6 +685,31 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
                 "Unverified Claude login showed unavailable actions or lost retry",
             )?;
             for ko in [true, false] {
+                let login = render(&browser_login(ko), true)?;
+                require(
+                    button(&view, &command("account-close")).is_err()
+                        && button(&view, &command("account-new")).is_err()
+                        && button(&view, &command("account-cancel"))?.isEnabled(),
+                    "Browser sign-in must replace Add Account and offer Cancel",
+                )?;
+                for (key, kr, en) in [
+                    ("account-browser/42", "브라우저 열기", "Open browser"),
+                    ("account-copy/42", "링크 복사", "Copy link"),
+                    ("account-return/42", "주소 붙여넣기…", "Paste address…"),
+                ] {
+                    let control = button(&login, &command(key))?;
+                    require(
+                        control.title().to_string() == if ko { kr } else { en }
+                            && control.frame().origin.y + control.frame().size.height
+                                <= accounts.scroll.documentVisibleRect().size.height
+                            && control.isEnabled()
+                            && control.accessibilityPerformPress()
+                            && actions.try_recv() == Ok(command(key)),
+                        "Missing or misrouted browser login action",
+                    )?;
+                }
+                let language = if ko { "ko" } else { "en" };
+                capture(&view, &format!("accounts-login-{w}-{language}{suffix}.png"))?;
                 let review = render(&blocked_review(ko), true)?;
                 let retry = button(&view, &command("account-login/0"))?;
                 let title = if ko {
@@ -834,7 +904,7 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
     );
     shell.apply(DesktopState::default());
     println!(
-        "PASS local login, 0/1/2/12 saved profiles, workspace disclosures and blocked review, Page Down/Up from Cancel, stale controls, Tab to Done and reopen at both window sizes and 100/150% type"
+        "PASS local and remote browser login controls, 0/1/2/12 saved profiles, workspace disclosures and blocked review, Page Down/Up from Cancel, stale controls, Tab to Done and reopen at both window sizes and 100/150% type"
     );
     Ok(())
 }

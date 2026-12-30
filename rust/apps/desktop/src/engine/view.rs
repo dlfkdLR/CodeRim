@@ -279,6 +279,7 @@ impl App {
                 local,
                 rows: panel.list,
                 busy,
+                signing_in: self.accounts.signing_in,
                 reviewing,
             }
         });

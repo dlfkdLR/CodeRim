@@ -1,3 +1,4 @@
+pub(super) mod browser;
 pub(super) mod official;
 mod viewed;
 use super::activity::ToolStatus;
@@ -15,6 +16,7 @@ pub(super) struct List {
     pub view_lookup: Option<Ticket>,
     pub login: Option<official::Plan>,
     pub signing_in: bool,
+    browser: Option<Box<browser::Browser>>,
     pub names: BTreeMap<String, String>,
     pub(super) saved_scopes: BTreeMap<String, String>,
     expanded: Option<String>,
@@ -280,6 +282,14 @@ impl App {
     }
 
     pub(super) fn account_rows(&self, r: &mut Rows, id: &str) {
+        if id == "codex"
+            && self.accounts.signing_in
+            && let Some(browser) = &self.accounts.browser
+        {
+            browser.rows(self, r);
+            r.cmd("로그인 취소", "Cancel sign-in", "", "account-cancel");
+            return;
+        }
         if !matches!(id, "codex" | "claude") {
             return;
         }
@@ -568,6 +578,7 @@ impl App {
 
     pub(super) fn account_action(&mut self, cmd: &str, arg: &str) -> Result<()> {
         if cmd == "account-close" {
+            self.close_browser();
             self.accounts = List::default();
             return Ok(());
         }
@@ -579,9 +590,21 @@ impl App {
             }
             return Ok(());
         }
-        if !self.accounts.visible
-            || ((self.accounts.job.busy() || self.login_cleanup.busy()) && cmd != "account-cancel")
-        {
+        if !self.accounts.visible {
+            return Ok(());
+        }
+        if (self.accounts.job.busy() || self.login_cleanup.busy()) && cmd != "account-cancel" {
+            if self.accounts.signing_in
+                && let Ok(key) = arg.parse()
+            {
+                let intent = match cmd {
+                    "account-browser" => browser::Intent::Open,
+                    "account-copy" => browser::Intent::Copy,
+                    "account-return" => browser::Intent::Return,
+                    _ => return Ok(()),
+                };
+                self.browser_action(intent, key);
+            }
             return Ok(());
         }
         let Some(id) = self
@@ -733,7 +756,13 @@ impl App {
                 )?;
             }
             "account-cancel" => {
-                if self.accounts.signing_in {
+                self.close_browser();
+                if self.accounts.signing_in && !self.login_cleanup.busy() {
+                    self.message(
+                        "계정 추가를 취소했습니다. 기본 계정은 그대로입니다.",
+                        "Account addition cancelled. Your default account is unchanged.",
+                    );
+                } else if self.accounts.signing_in {
                     self.message(
                         "로그인을 취소했습니다. 기본 로그인과 한도 조회 설정을 확인하세요.",
                         "Sign-in cancelled. Review the default login and limit settings.",

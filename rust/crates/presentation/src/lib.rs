@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 
 mod activity;
 pub use activity::{ActivityArc, RingActivity};
+mod codex_login;
+pub use codex_login::CodexLogin;
 mod color;
 pub use color::{RingAccent, RingGradient, RingSample};
 pub mod focus;
@@ -273,6 +275,9 @@ impl Row {
                 "account-launch" => ("실행", "Launch"),
                 "account-switch" | "account-default" | "import" => ("미리보기", "Review"),
                 "account-new" => ("로그인", "Sign in"),
+                "account-browser" => ("브라우저 열기", "Open browser"),
+                "account-copy" => ("링크 복사", "Copy link"),
+                "account-return" => ("주소 붙여넣기…", "Paste address…"),
                 "account-confirm" | "account-login-confirm" => ("전환", "Switch"),
                 "account-remove" => ("제거", "Forget"),
                 "paid" => ("1회 확인", "Check once"),
@@ -369,6 +374,10 @@ pub enum Effect {
     CheckUpdates,
     PreviewChime(String),
     Open(String),
+    CodexSignIn {
+        link: CodexLogin,
+        copy: bool,
+    },
     /// Transient live process identity from an explicitly selected session.
     FocusOwner(focus::SessionOwner),
     ShowQr {
@@ -435,6 +444,7 @@ pub struct AccountPanel {
     pub local: Option<LocalLogin>,
     pub rows: Vec<Row>,
     pub busy: bool,
+    pub signing_in: bool,
     pub reviewing: bool,
 }
 
@@ -702,6 +712,7 @@ impl std::fmt::Debug for Effect {
             Self::ShowSettings => "ShowSettings",
             Self::ShowQr { .. } => "ShowQr([redacted])",
             Self::Open(_) => "Open([redacted])",
+            Self::CodexSignIn { .. } => "CodexSignIn([redacted])",
             Self::FocusOwner(_) => "FocusOwner([redacted])",
             Self::Input { .. } => "Input",
             Self::ChoosePath { .. } => "ChoosePath",

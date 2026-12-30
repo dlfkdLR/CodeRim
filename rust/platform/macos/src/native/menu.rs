@@ -100,6 +100,7 @@ fn refresh_respects_inline_confirmations_without_blocking_read_only_account_view
     model.reviewing = false;
     model.accounts = Some(coderim_presentation::AccountPanel {
         provider: "codex".into(),
+        signing_in: false,
         busy: false,
         reviewing: true,
         local: None,

@@ -144,6 +144,7 @@ impl App {
                     Response::Setting(..)
                         | Response::Connection(..)
                         | Response::Folder(_)
+                        | Response::Browser(..)
                         | Response::Session(_)
                 ))
             ) {
@@ -497,6 +498,9 @@ impl App {
             _ => None,
         };
         match (purpose, reply) {
+            (Response::Browser(generation, intent), value) => {
+                self.browser_reply(generation, intent, value)
+            }
             (Response::SignIn, Reply::Success) => {}
             (Response::SignIn, _) => {
                 self.cancel_sign_in();

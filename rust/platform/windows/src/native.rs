@@ -644,9 +644,10 @@ impl Host {
             Effect::LoginItem(checked) => desktop::login_item(*checked),
             Effect::FocusOwner(process) => focus::activate(*process),
             Effect::Open(url) => desktop::open(owner.0, url),
-            Effect::ChoosePath { .. } | Effect::PreviewChime(_) | Effect::Connection { .. } => {
-                Reply::Failed
-            }
+            Effect::CodexSignIn { .. }
+            | Effect::ChoosePath { .. }
+            | Effect::PreviewChime(_)
+            | Effect::Connection { .. } => Reply::Failed,
             Effect::Input { .. } | Effect::ShowQr { .. } => {
                 self.dashboard.show();
                 match prompt::Prompt::show(owner, &self._icon, self.state.ko, request) {
