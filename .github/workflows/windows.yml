@@ -178,6 +178,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - uses: ./.github/actions/cargo-cache
+        with:
+          build-key: ${{ startsWith(matrix.phase, 'pr-') && matrix.phase || '' }}
       - name: Verify Rust ${{ matrix.phase }} on x64
         id: rust-native
         shell: pwsh
@@ -298,6 +300,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - uses: ./.github/actions/cargo-cache
+        with:
+          build-key: ${{ startsWith(matrix.phase, 'pr-') && matrix.phase || '' }}
       - name: Verify Rust ${{ matrix.phase }} on arm64
         id: rust-native
         shell: pwsh

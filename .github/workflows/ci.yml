@@ -87,6 +87,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/cargo-cache
+        with:
+          build-key: ${{ matrix.phase != 'full' && format('mac-{0}', matrix.phase) || '' }}
       - name: Verify Rust workspace (${{ matrix.phase }})
         env:
           CARGO_PROFILE_DEV_DEBUG: '0'
@@ -128,6 +130,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/cargo-cache
+        with:
+          build-key: ${{ needs.apple-changes.outputs.release == 'false' && 'ios-simulator' || '' }}
       - name: Build iPhone app, Live Activity and test bundles
         working-directory: rust
         env:

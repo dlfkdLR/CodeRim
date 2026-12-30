@@ -84,7 +84,9 @@ function Save-Report([string]$Directory, [string]$Name, [string]$RequiredBy) {
 $env:PYTHONUTF8 = '1'
 $env:DOTNET_NOLOGO = '1'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-$env:CARGO_TARGET_DIR = Join-Path $root 'target'
+# Fast jobs restore only dependencies under the Cargo workspace. Keep release
+# products and installer evidence in a fresh, uncached disposable directory.
+$env:CARGO_TARGET_DIR = if ($isPr) { Join-Path $Workspace 'target' } else { Join-Path $root 'target' }
 # Use the same native target directory for the workspace, collector, host
 # packager and candidate. Otherwise Cargo builds the release graph twice.
 $env:CARGO_BUILD_TARGET = $target

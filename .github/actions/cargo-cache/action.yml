@@ -1,9 +1,24 @@
-name: Cargo downloads
-description: Reuse locked dependency downloads without caching build outputs or credentials.
+name: Cargo dependencies
+description: Reuse third-party compilation in fast checks and only downloads in full builds.
+inputs:
+  build-key:
+    description: Separate build profiles. Leave empty for a clean release build.
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      if: inputs.build-key != ''
+      with:
+        workspaces: rust
+        key: ${{ runner.os }}-${{ runner.arch }}-${{ inputs.build-key }}
+        cache-bin: 'false'
+        cache-workspace-crates: 'false'
+        cache-on-failure: 'false'
+        save-if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: inputs.build-key == ''
       with:
         path: |
           ~/.cargo/registry/index
