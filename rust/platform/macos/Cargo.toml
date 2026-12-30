@@ -18,6 +18,11 @@ url = "2.5"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 coderim-contracts.workspace = true
+base64 = "0.22"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+zeroize = "1"
 libc = "0.2"
 qrcode = { version = "0.14", default-features = false }
 objc2 = "0.6.5"
@@ -49,3 +54,6 @@ objc2-user-notifications = { version = "0.3.2", default-features = false, featur
 ] }
 block2 = "0.6"
 dispatch2 = "0.3"
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+tempfile.workspace = true

@@ -224,6 +224,9 @@ async fn rpc(command: Command, request: &Request) -> Result<(Value, Option<Ident
 const READ_ACCOUNT: &[u8] = br#"{"method":"initialized","params":{}}
 {"id":2,"method":"account/read","params":{"refreshToken":false}}
 "#;
+const READ_CONFIG: &[u8] = br#"{"method":"initialized","params":{}}
+{"id":2,"method":"config/read","params":{"includeLayers":false}}
+"#;
 const READ_LIMITS: &[u8] = br#"{"id":3,"method":"account/rateLimits/read"}
 "#;
 const RECHECK_ACCOUNT: &[u8] = br#"{"id":4,"method":"account/read","params":{"refreshToken":false}}
@@ -282,8 +285,47 @@ fn account_identity(result: &Value) -> Result<Identity, Failure> {
 
 enum Query<'a> {
     Limits,
+    Config(&'a Path),
     Identity { require_id: bool },
     Measured(&'a Request),
+}
+
+// Ask the signed CLI for the effective configuration, including managed
+// settings. Never force a credentials backend or change the user's config.
+pub(super) async fn switch_policy(
+    request: &Request,
+    home: &Path,
+    workspace: &str,
+) -> Result<(), Failure> {
+    let mut command = app_server(request).await?;
+    command
+        .env("CODEX_HOME", home)
+        .current_dir(home.parent().ok_or(Failure::Invalid)?);
+    let (reply, _) = exchange(command, request.profile, Query::Config(home)).await?;
+    validate_policy(&reply["config"], workspace)
+}
+
+fn validate_policy(config: &Value, workspace: &str) -> Result<(), Failure> {
+    if !config.is_object() || workspace.is_empty() {
+        return Err(Failure::Invalid);
+    }
+    let storage = &config["cli_auth_credentials_store"];
+    if !storage.is_null() && storage != "file" {
+        return Err(Failure::Unsupported);
+    }
+    let method = &config["forced_login_method"];
+    let allowed = match &config["forced_chatgpt_workspace_id"] {
+        Value::Null => true,
+        Value::String(id) => id == workspace,
+        Value::Array(ids) => {
+            ids.iter().all(Value::is_string) && ids.iter().any(|id| id == workspace)
+        }
+        _ => false,
+    };
+    if (!method.is_null() && method != "chatgpt") || !allowed {
+        return Err(Failure::AccessDenied);
+    }
+    Ok(())
 }
 
 fn explicit_id(account: &Value) -> Result<Option<&str>, Failure> {
@@ -438,11 +480,18 @@ async fn exchange(
         };
         let next = match (id, &query) {
             (1, _) => {
-                result?;
-                if matches!(query, Query::Limits) {
-                    INITIALIZED
-                } else {
-                    READ_ACCOUNT
+                let initialized = result?;
+                match query {
+                    Query::Limits => INITIALIZED,
+                    Query::Config(expected) => {
+                        if let Some(actual) = initialized.get("codexHome")
+                            && actual.as_str().map(Path::new) != Some(expected)
+                        {
+                            return Err(Failure::AccessDenied);
+                        }
+                        READ_CONFIG
+                    }
+                    _ => READ_ACCOUNT,
                 }
             }
             (2, Query::Identity { require_id: true })
@@ -472,7 +521,7 @@ async fn exchange(
                     let _ = child.kill().await;
                 }
                 let require_id = match binding {
-                    Query::Limits | Query::Identity { require_id: false } => {
+                    Query::Limits | Query::Config(_) | Query::Identity { require_id: false } => {
                         return result.map(|value| (value, None));
                     }
                     Query::Identity { require_id: true } if id == 2 => {
@@ -687,6 +736,29 @@ fn parse(request: &Request, result: &Value, at: Timestamp) -> Result<Provider, F
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn switch_checks_effective_storage_login_method_and_managed_workspaces() {
+        for config in [
+            json!({}),
+            json!({"cli_auth_credentials_store":"file","forced_login_method":"chatgpt"}),
+            json!({"forced_chatgpt_workspace_id":"one"}),
+            json!({"forced_chatgpt_workspace_id":["two","one"]}),
+        ] {
+            assert_eq!(validate_policy(&config, "one"), Ok(()));
+        }
+        for config in [
+            Value::Null,
+            json!({"cli_auth_credentials_store":"keyring"}),
+            json!({"cli_auth_credentials_store":"auto"}),
+            json!({"forced_login_method":"api"}),
+            json!({"forced_chatgpt_workspace_id":"two"}),
+            json!({"forced_chatgpt_workspace_id":[false,"one"]}),
+            json!({"forced_chatgpt_workspace_id":[]}),
+        ] {
+            assert!(validate_policy(&config, "one").is_err());
+        }
+    }
 
     #[test]
     fn mac_cli_discovery_uses_fixed_locations_without_a_shell_path() {

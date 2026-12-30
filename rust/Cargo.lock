@@ -219,6 +219,7 @@ dependencies = [
 name = "coderim-macos"
 version = "2.1.41-rust.3"
 dependencies = [
+ "base64 0.22.1",
  "block2",
  "coderim-contracts",
  "coderim-presentation",
@@ -231,7 +232,12 @@ dependencies = [
  "objc2-quartz-core",
  "objc2-user-notifications",
  "qrcode",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
  "url",
+ "zeroize",
 ]
 
 [[package]]

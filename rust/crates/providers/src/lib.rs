@@ -332,6 +332,30 @@ pub fn codex_program(request: &Request) -> Result<PathBuf, Failure> {
     ))
 }
 
+/// Check the effective login policy before a user-confirmed Mac account switch.
+pub fn codex_switch_policy(
+    request: &Request,
+    home: &std::path::Path,
+    workspace: &str,
+) -> Result<(), Failure> {
+    if request.id != "codex"
+        || request.profile != Profile::Mac
+        || !home.is_absolute()
+        || tokio::runtime::Handle::try_current().is_ok()
+    {
+        return Err(Failure::Invalid);
+    }
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|_| Failure::Unavailable)?;
+    runtime.block_on(bounded(
+        request,
+        Duration::from_secs(15),
+        codex::switch_policy(request, home, workspace),
+    ))
+}
+
 /// A tool can report a configured connection before there is a first
 /// session or a displayable account. A method never proves account ownership.
 #[derive(Clone, Copy, PartialEq, Eq)]
