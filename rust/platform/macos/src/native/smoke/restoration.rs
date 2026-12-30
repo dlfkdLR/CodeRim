@@ -805,6 +805,12 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
             let page = accounts.scroll.documentView().ok_or("No saved profiles")?;
             let action = command("account-view/11");
             let last = button(&page, &action)?;
+            let has_focus = |button: &crate::native::button::Button| {
+                window
+                    .firstResponder()
+                    .and_then(|r| r.downcast::<crate::native::button::Button>().ok())
+                    .is_some_and(|focused| std::ptr::eq(&*focused, button))
+            };
             last.scrollRectToVisible(last.bounds());
             require(
                 window.makeFirstResponder(Some(&last))
@@ -813,6 +819,8 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
                 "Wrong profile preview action",
             )?;
             let start = accounts.scroll.documentVisibleRect().origin.y;
+            let before = last.frame().origin.y;
+            let held_focus = has_focus(&last);
             let mut preview = account_fixture(false, 12, Some(11), None);
             let checking = preview.accounts.as_mut().unwrap();
             checking.busy = true;
@@ -850,17 +858,23 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
             )?;
             let page = render(&account_fixture(false, 12, Some(11), None), true)?;
             let restored = button(&page, &action)?;
+            let top = accounts.scroll.documentVisibleRect().origin.y;
+            let visible = restored.visibleRect().size.height;
+            let focused = has_focus(&restored);
+            let in_place = start > 0. && (top - start).abs() <= 1. && visible > 0.;
+            if !in_place || !focused {
+                return Err(format!(
+                    "Escape to profile 12 at {w}x{h}, type {scale}x, backing {}x, {:?}: \
+                     scroll {start} -> {top}, button y {before} -> {}, visible {visible}, \
+                     focus {held_focus} -> {focused}",
+                    window.backingScaleFactor(),
+                    accounts.scroll.scrollerStyle(),
+                    restored.frame().origin.y,
+                ));
+            }
             require(
-                start > 0.
-                    && (accounts.scroll.documentVisibleRect().origin.y - start).abs() <= 1.
-                    && restored.visibleRect().size.height > 0.
-                    && window
-                        .firstResponder()
-                        .and_then(|r| r.downcast::<crate::native::button::Button>().ok())
-                        .is_some_and(|focused| std::ptr::eq(&*focused, &*restored))
-                    && !last.accessibilityPerformPress()
-                    && actions.try_recv().is_err(),
-                "Escape lost profile 12, its keyboard focus or scroll position",
+                !last.accessibilityPerformPress() && actions.try_recv().is_err(),
+                "Retired profile 12 button accepted a press after Escape",
             )?;
             let end = button(&page, &command("account-remove/11"))?;
             require(
