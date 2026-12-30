@@ -1,5 +1,5 @@
 //! The Usage pane is a responsive document of native AppKit controls. Values
-//! and actions arrive together, after the engine has applied privacy filters.
+//! and actions arrive together from the desktop engine.
 use super::*;
 use crate::native::chart::{self, Plot, tint};
 use coderim_presentation::usage::{
@@ -11,6 +11,17 @@ mod controls;
 mod data;
 mod plots;
 mod transition;
+
+fn label_width(mtm: MainThreadMarker, text: &str, points: f64, weight: f64) -> f64 {
+    let field = label(
+        mtm,
+        text,
+        &NSFont::systemFontOfSize_weight(points, weight),
+        &NSColor::labelColor(),
+    );
+    field.sizeToFit();
+    field.frame().size.width.ceil()
+}
 
 struct Canvas<'a> {
     p: &'a mut Page,
@@ -97,7 +108,13 @@ impl Canvas<'_> {
             self.text(text, 12., 0., &NSColor::secondaryLabelColor());
         }
     }
-    fn overlay(&self, action: &DesktopAction, title: &str, frame: NSRect, selected: bool) {
+    fn overlay(
+        &self,
+        action: &DesktopAction,
+        title: &str,
+        frame: NSRect,
+        selected: bool,
+    ) -> Retained<Button> {
         let button = Button::new(self.p.mtm, "", frame, Click::Send(action.clone()), false);
         button.overlay();
         button.track_fill();
@@ -106,6 +123,7 @@ impl Canvas<'_> {
         button.setAccessibilityLabel(Some(&caption));
         button.setAccessibilitySelected(selected);
         self.p.view.addSubview(&button);
+        button
     }
     fn symbol(&self, symbol: &str, area: NSRect, tint: &NSColor) {
         if let Some(icon) = NSImage::imageWithSystemSymbolName_accessibilityDescription(
@@ -123,41 +141,83 @@ impl Canvas<'_> {
         self.x += delta;
         self.width -= delta * 2.;
     }
+    fn heading(&mut self, block: &usage::Section) {
+        if block.title.is_empty() {
+            self.note(&block.subtitle);
+            return;
+        }
+        let top = self.p.y;
+        let title = self.text(&block.title, 14., 0.30, &NSColor::labelColor());
+        // SAFETY: This immutable role is defined for static AppKit headings.
+        title.setAccessibilityRole(Some(unsafe { objc2_app_kit::NSAccessibilityHeadingRole }));
+        if block.subtitle.is_empty() {
+            return;
+        }
+        let end = self.p.y;
+        if !block.card || self.width < 430. {
+            let natural = label_width(self.p.mtm, &block.title, 14. * self.p.scale, 0.3);
+            let room = self.width - natural - 8.;
+            if room >= label_width(self.p.mtm, &block.subtitle, 12. * self.p.scale, 0.) {
+                title.setFrameSize(NSSize::new(natural, end - top));
+                let scope = self.p.wrapped(
+                    &block.subtitle,
+                    12.,
+                    0.,
+                    &NSColor::secondaryLabelColor(),
+                    rect(
+                        self.x + natural + 8.,
+                        top + self.p.scale,
+                        room,
+                        16. * self.p.scale,
+                    ),
+                );
+                self.p.y = end.max(scope.frame().origin.y + scope.frame().size.height);
+                return;
+            }
+        }
+        self.p.y += 2.;
+        self.note(&block.subtitle);
+    }
+
     fn section(&mut self, block: &usage::Section) {
         self.paired_chart = block
             .content
             .iter()
             .any(|v| matches!(v,Item::Chart(chart) if chart.style == usage::PlotStyle::Cost));
         let top = self.p.y;
+        let narrow = self.width < 430.;
+        let inset = if narrow { 12. } else { 18. };
+        if matches!(block.content.first(), Some(Item::History(_))) {
+            self.line();
+            self.p.y += if narrow { 10. } else { 14. };
+        }
         let background = block.card.then(|| self.backdrop(14., 0.04));
         if block.card {
-            self.p.y += 18.;
-            self.inset(18.);
+            self.p.y += inset;
+            self.inset(inset);
         }
         let y = self.p.y;
-        let reserved = self.controls(&block.controls);
+        let has_heading = !block.title.is_empty() || !block.subtitle.is_empty();
+        let reserved = self.controls(&block.controls, has_heading);
         let controls_bottom = self.p.y;
         let (x, width) = (self.x, self.width);
         if let Some(room) = reserved {
             self.width = room;
             self.p.y = y;
         }
-        if !block.title.is_empty() {
-            self.text(&block.title, 13., 0.30, &NSColor::labelColor());
-        }
-        if !block.subtitle.is_empty() {
-            self.p.y += 3.;
-            self.note(&block.subtitle);
-        }
+        self.heading(block);
         self.p.y = self.p.y.max(controls_bottom);
         (self.x, self.width) = (x, width);
         let mut previous: Option<&Item> = None;
         for item in &block.content {
             self.p.y += match (previous, item) {
+                (None, _) if !has_heading && block.controls.is_empty() => 0.,
+                (Some(Item::Text(_)), Item::Text(_)) => 4.,
                 (Some(Item::Chart(_)), Item::Text(_)) | (Some(Item::Text(_)), Item::Legend(_)) => {
                     5.
                 }
                 (_, Item::Chart(_)) if self.paired_chart => 9.,
+                (None, Item::Chart(_)) if !block.card => 8.,
                 (_, Item::Chart(_) | Item::Share(_)) => 14.,
                 _ => 10.,
             };
@@ -165,11 +225,11 @@ impl Canvas<'_> {
             previous = Some(item);
         }
         if let Some(background) = background {
-            self.p.y += 18.;
-            self.inset(-18.);
+            self.p.y += inset;
+            self.inset(-inset);
             background.setFrame(rect(self.x, top, self.width, self.p.y - top));
         }
-        self.p.y += 28.;
+        self.p.y += if narrow { 14. } else { 20. };
     }
 
     fn item(&mut self, item: &Item) {
@@ -217,6 +277,7 @@ impl Canvas<'_> {
             }
             Item::Links(choices) => self.links(choices),
             Item::Toggle(choice) => self.toggle(choice),
+            Item::Disclosure(choice) => self.disclosure(choice),
             Item::Chart(chart) => self.plot(chart),
             Item::Legend(items) => self.legend(items),
             Item::Share(items) => self.share(items),
@@ -241,24 +302,19 @@ impl Document {
         if tag > -3001 || self.window().is_none_or(|window| !window.isVisible()) {
             return;
         }
-        crate::native::active(|shell| {
-            if shell.model.borrow().privacy || shell.privacy_pending.get() {
-                return;
-            }
-            let Some(field) = self
-                .viewWithTag(tag)
-                .and_then(|v| v.downcast::<NSTextField>().ok())
-            else {
-                return;
-            };
-            let text = field.stringValue();
-            if text.length() == 0 {
-                return;
-            }
-            let pasteboard = NSPasteboard::generalPasteboard();
-            pasteboard.clearContents();
-            // SAFETY: The immutable AppKit string type denotes plain text.
-            pasteboard.setString_forType(&text, unsafe { NSPasteboardTypeString });
-        });
+        let Some(field) = self
+            .viewWithTag(tag)
+            .and_then(|v| v.downcast::<NSTextField>().ok())
+        else {
+            return;
+        };
+        let text = field.stringValue();
+        if text.length() == 0 {
+            return;
+        }
+        let pasteboard = NSPasteboard::generalPasteboard();
+        pasteboard.clearContents();
+        // SAFETY: The immutable AppKit string type denotes plain text.
+        pasteboard.setString_forType(&text, unsafe { NSPasteboardTypeString });
     }
 }

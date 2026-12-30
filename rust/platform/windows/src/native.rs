@@ -575,9 +575,7 @@ impl Host {
 
     fn notify(&mut self) -> Result<(), String> {
         if let Some(note) = &self.state.notification {
-            self.tray
-                .queue
-                .enqueue(note, self.state.privacy, self.state.ko);
+            self.tray.queue.enqueue(note);
         }
         if self.tray.send_next()? {
             // A muted or suppressed balloon may have no dismissal callback.
@@ -590,10 +588,7 @@ impl Host {
         let request = state.request.take();
         Monitor::choices(&mut state);
         let previous = std::mem::replace(&mut self.state, Rc::new(state));
-        if self.state.privacy && !previous.privacy {
-            self.dashboard.window.cancel(NOTICE_TIMER);
-            self.tray.clear();
-        }
+
         let moved = self.state.windows_position.display != previous.windows_position.display;
         if moved
             || self.state.visible != previous.visible
@@ -621,14 +616,14 @@ impl Host {
         if self
             .prompt
             .as_ref()
-            .is_some_and(|p| self.state.privacy || Some(p.serial()) != active)
+            .is_some_and(|p| Some(p.serial()) != active)
         {
             self.prompt = None;
         }
         if self
             .checking
             .as_ref()
-            .is_some_and(|c| self.state.privacy || Some(c.serial) != active)
+            .is_some_and(|c| Some(c.serial) != active)
         {
             self.dashboard.window.cancel(CHECK_TIMER);
             self.checking = None;
@@ -646,13 +641,13 @@ impl Host {
                 self.dashboard.show();
                 Reply::Success
             }
-            _ if self.state.privacy => Reply::Cancel,
             Effect::LoginItem(checked) => desktop::login_item(*checked),
             Effect::FocusOwner(process) => focus::activate(*process),
             Effect::Open(url) => desktop::open(owner.0, url),
-            Effect::ChoosePath { .. } | Effect::PreviewChime(_) | Effect::Connection { .. } => {
-                Reply::Failed
-            }
+            Effect::CodexSignIn { .. }
+            | Effect::ChoosePath { .. }
+            | Effect::PreviewChime(_)
+            | Effect::Connection { .. } => Reply::Failed,
             Effect::Input { .. } | Effect::ShowQr { .. } => {
                 self.dashboard.show();
                 match prompt::Prompt::show(owner, &self._icon, self.state.ko, request) {
@@ -676,7 +671,7 @@ impl Host {
     }
 
     fn update_timers(&mut self) -> Result<(), String> {
-        if !self.state.visible || self.state.privacy {
+        if !self.state.visible {
             self.notch.cancel(EXPAND_TIMER);
             self.expanded_by_event = false;
         } else if let Some(serial) = self.state.expand_serial
@@ -1023,7 +1018,7 @@ impl Host {
             Event::Tray(TrayEvent::Open | TrayEvent::Dismissed) | Event::Timer(NOTICE_TIMER) => {
                 self.dashboard.window.cancel(NOTICE_TIMER);
                 let clicked = matches!(event, Event::Tray(TrayEvent::Open));
-                let action = self.tray.queue.dismiss(clicked, self.state.privacy);
+                let action = self.tray.queue.dismiss(clicked);
                 self.notify()?;
                 if let Some(action) = action {
                     return self.action(action);
@@ -1342,8 +1337,9 @@ pub fn self_test() -> Result<(), String> {
         }
         // Simulate Explorer's callbacks without displaying a system notification,
         // playing a sound or opening a real session.
-        host.tray.queue.enqueue(
-            &coderim_presentation::Notification {
+        host.tray
+            .queue
+            .enqueue(&coderim_presentation::Notification {
                 task: true,
                 serial: 3,
                 title: String::new(),
@@ -1351,10 +1347,7 @@ pub fn self_test() -> Result<(), String> {
                 banner: true,
                 sound: coderim_presentation::NotificationSound::Silent,
                 activity: Some(41),
-            },
-            false,
-            state.ko,
-        );
+            });
         host.tray.queue.reserve().ok_or("Notification not queued")?;
         for message in [
             windows_sys::Win32::UI::Shell::NIN_BALLOONSHOW,
@@ -1417,33 +1410,21 @@ pub fn self_test() -> Result<(), String> {
         if received.try_recv() != Ok(DesktopAction::Reply(6, Reply::Failed)) {
             return Err("Expected a local fallback for an invalid session owner".into());
         }
-        state.privacy = true;
-        host.update(state.clone())?;
-        if window_text(panel).contains("private fixture")
-            || window_text(panel).contains("Test plan")
-            || host
-                .dashboard
-                .command(&state, chart::FIRST, BN_CLICKED)
-                .is_some()
-        {
-            return Err("Screen sharing leaked activity or a chart action".into());
-        }
-        // Do not actually navigate anywhere, even if the destination policy changes.
         state.request = Some(Request {
             serial: 7,
-            effect: Effect::Input {
+            effect: Effect::ChoosePath {
+                initial: None,
                 title: "Fixture".into(),
-                detail: String::new(),
-                secret: true,
+                directory: true,
             },
         });
         host.update(state.clone())?;
         host.update(state)?;
         if host.prompt.is_some()
-            || received.try_recv() != Ok(DesktopAction::Reply(7, Reply::Cancel))
+            || received.try_recv() != Ok(DesktopAction::Reply(7, Reply::Failed))
             || received.try_recv().is_ok()
         {
-            return Err("Protected prompt or serial deduplication failed".into());
+            return Err("Unsupported effect or serial deduplication failed".into());
         }
         if !foreground.is_null() && unsafe { GetForegroundWindow() } != foreground {
             return Err("Foreground window changed during the non-activating test".into());

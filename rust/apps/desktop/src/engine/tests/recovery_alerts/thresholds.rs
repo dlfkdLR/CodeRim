@@ -106,6 +106,7 @@ fn parallel_provider_results_have_independent_frames_and_persistent_crossings() 
             id.into(),
             job,
             Box::new(Ok(quota(id, now + 1, used, 40.))),
+            None,
         ));
     }
     let mut serial = 0;
@@ -207,5 +208,191 @@ fn task_opt_out_keeps_the_latest_quota_event() {
     assert_eq!(app.render().notification.as_ref(), Some(&warning));
     command(&mut app, "completion");
     assert_eq!(app.render().notification, Some(warning));
+    assert!(app.stop());
+}
+
+#[test]
+fn mac_limit_clicks_follow_the_originating_service_and_ignore_retired_logins() {
+    use crate::engine::usage::Tab;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = connected(&dir, Profile::Mac, &["codex", "claude"]);
+    let now = Timestamp::now().as_millisecond() + 100;
+    send(
+        &mut app,
+        "claude",
+        owner('a'),
+        Ok(quota("claude", now, 96., 89.)),
+    );
+    let claude = app.render().notification.unwrap().serial;
+    send(
+        &mut app,
+        "codex",
+        owner('b'),
+        Ok(quota("codex", now, 91., 52.)),
+    );
+    let codex = app.render().notification.unwrap().serial;
+    let frame = app.render();
+    assert_ne!(codex, claude);
+    assert_eq!(frame.limit_alerts, [codex, claude].into());
+    let saved = app.prefs.clone();
+    for (serial, source) in [(codex, Source::Codex), (claude, Source::Claude)] {
+        app.dispatch(Action::OpenLimitAlert(serial)).unwrap();
+        assert_eq!(app.section, Section::Usage);
+        assert_eq!(app.source, source);
+        assert!(app.usage.current.tab == Tab::Limits);
+        let request = app.render().request.unwrap();
+        assert_eq!(request.effect, Effect::ShowSettings);
+        app.dispatch(Action::Reply(request.serial, Reply::Success))
+            .unwrap();
+        assert_eq!(app.prefs, saved);
+    }
+    app.dispatch(Action::OpenSection(Section::General)).unwrap();
+    app.dispatch(Action::Search("cached input".into())).unwrap();
+    send(
+        &mut app,
+        "claude",
+        owner('c'),
+        Ok(quota("claude", now + 1, 7., 8.)),
+    );
+    assert_eq!(app.render().limit_alerts, [codex].into());
+    app.dispatch(Action::OpenLimitAlert(claude)).unwrap();
+    assert_eq!(app.section, Section::General);
+    assert_eq!(app.search, "cached input");
+    assert!(app.effect.is_none());
+    app.pending = Some(Pending::Clear("claude".into()));
+    app.dispatch(Action::OpenLimitAlert(codex)).unwrap();
+    assert_eq!(app.section, Section::General);
+    assert!(matches!(app.pending, Some(Pending::Clear(_))));
+    command(&mut app, "cancel");
+    app.dispatch(Action::Disconnect("codex".into())).unwrap();
+    assert!(app.render().limit_alerts.is_empty());
+    app.dispatch(Action::Connect("codex".into())).unwrap();
+    pump(&mut app);
+    send(
+        &mut app,
+        "codex",
+        owner('b'),
+        Ok(quota("codex", now + 2, 17., 16.)),
+    );
+    app.dispatch(Action::OpenSection(Section::Diagnostics))
+        .unwrap();
+    app.dispatch(Action::OpenLimitAlert(codex)).unwrap();
+    assert_eq!(app.section, Section::Diagnostics);
+    assert!(app.effect.is_none() && app.render().limit_alerts.is_empty());
+    assert!(app.stop());
+}
+
+#[test]
+fn disabling_warnings_prevents_an_older_limit_alert_from_reappearing() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = connected(&dir, Profile::Mac, &["codex"]);
+    let now = Timestamp::now().as_millisecond() + 100;
+    send(
+        &mut app,
+        "codex",
+        owner('b'),
+        Ok(quota("codex", now, 91., 40.)),
+    );
+    let serial = app.render().notification.unwrap().serial;
+    assert!(app.render().limit_alerts.contains(&serial));
+    app.dispatch(Action::ToggleAlerts).unwrap();
+    assert!(app.render().limit_alerts.is_empty());
+    app.dispatch(Action::ToggleAlerts).unwrap();
+    assert!(app.render().limit_alerts.is_empty());
+    let before = app.render();
+    app.dispatch(Action::OpenLimitAlert(serial)).unwrap();
+    let after = app.render();
+    assert_eq!(after.request, before.request);
+    assert_eq!(after.section, before.section);
+    assert!(app.stop());
+}
+
+#[test]
+fn old_thresholds_cannot_follow_recovery_expiry_or_another_anonymous_reading() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = connected(&dir, Profile::Mac, &["codex"]);
+    let now = Timestamp::now().as_millisecond() + 100;
+    send(
+        &mut app,
+        "codex",
+        owner('a'),
+        Ok(quota("codex", now, 100., 20.)),
+    );
+    let full = app.render().notification.unwrap().serial;
+    assert!(app.render().limit_alerts.contains(&full));
+    app.dispatch(toggle(&app, "Private short", "Off")).unwrap();
+    send(
+        &mut app,
+        "codex",
+        owner('a'),
+        Ok(quota("codex", now + 1, 5., 20.)),
+    );
+    let recovered = app.render().notification.unwrap().serial;
+    assert_ne!(recovered, full);
+    assert_eq!(app.render().limit_alerts, [recovered].into());
+    let future = Timestamp::from_millisecond(now + 301_000).unwrap();
+    assert!(app.live_limit_alerts(future).is_empty());
+    let mut row = quota("codex", now + 2, 100., 20.);
+    row.limits.windows[0].resets_at = Timestamp::from_millisecond(now + 50_000).ok();
+    send(&mut app, "codex", owner('a'), Ok(row));
+    let renewed = app.render().notification.unwrap().serial;
+    assert_eq!(app.render().limit_alerts, [renewed].into());
+    assert!(
+        app.live_limit_alerts(Timestamp::from_millisecond(now + 50_000).unwrap())
+            .is_empty()
+    );
+    send(
+        &mut app,
+        "codex",
+        MeasuredAccount::Unknown,
+        Ok(quota("codex", now + 3, 91., 40.)),
+    );
+    let anonymous = app.render().notification.unwrap().serial;
+    assert_eq!(app.render().limit_alerts, [anonymous].into());
+    send(
+        &mut app,
+        "codex",
+        MeasuredAccount::Unknown,
+        Ok(quota("codex", now + 4, 92., 40.)),
+    );
+    assert!(!app.render().limit_alerts.contains(&anonymous));
+    assert!(app.render().notification.is_none());
+    assert!(app.stop());
+}
+
+#[test]
+fn a_hidden_weekly_recovery_opens_its_own_row_without_changing_global_preferences() {
+    use crate::engine::usage::Tab;
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = connected(&dir, Profile::Mac, &["codex"]);
+    let now = Timestamp::now().as_millisecond() + 100;
+    send(
+        &mut app,
+        "codex",
+        owner('a'),
+        Ok(quota("codex", now, 100., 100.)),
+    );
+    app.dispatch(toggle(&app, "Private weekly", "Off")).unwrap();
+    if app.prefs.show_extra {
+        command(&mut app, "extra");
+    }
+    let prefs = app.prefs.clone();
+    send(
+        &mut app,
+        "codex",
+        owner('a'),
+        Ok(quota("codex", now + 1, 100., 10.)),
+    );
+    let recovery = app.render().notification.unwrap();
+    assert!(recovery.body.contains("Private weekly"));
+    app.dispatch(Action::OpenLimitAlert(recovery.serial))
+        .unwrap();
+    assert!(app.section == Section::Usage && app.usage.current.tab == Tab::Limits);
+    assert_eq!(app.prefs, prefs);
+    let key = format!("usage/codex/{}", app.notch_scope("codex").unwrap());
+    assert!(app.usage.expanded_limits.contains(&key));
+    assert!(!app.prefs.show_extra);
+    app.dispatch(Action::OpenSection(Section::General)).unwrap();
+    assert!(app.usage.expanded_limits.is_empty());
     assert!(app.stop());
 }

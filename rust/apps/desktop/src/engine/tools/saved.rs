@@ -57,6 +57,17 @@ fn fixture(
 
 fn review(app: &mut App, key: &str) {
     let action = Action::Command(format!("account-launch/{key}"));
+    if !app
+        .render()
+        .accounts
+        .unwrap()
+        .rows
+        .iter()
+        .any(|r| r.action.as_ref() == Some(&action))
+    {
+        app.dispatch(Action::Command(format!("account-more/{key}")))
+            .unwrap();
+    }
     let panel = app.render().accounts.unwrap();
     assert!(
         panel

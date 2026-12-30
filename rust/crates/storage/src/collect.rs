@@ -136,23 +136,66 @@ pub fn discover_while(
     strict: bool,
     keep_running: impl Fn() -> bool,
 ) -> Result<(Vec<PathBuf>, u64)> {
+    let mut files = Vec::new();
+    let (_, unavailable) = walk_logs(root, platform, strict, keep_running, Some(&mut files))?;
+    files.sort();
+    Ok((files, unavailable))
+}
+
+/// Look for the first nonempty session log using the collector's path policy.
+/// This is a metadata-only hint. It neither reads logs nor verifies token use.
+/// Inaccessible children are skipped, as in an incremental refresh. Returning
+/// false from `keep_running` interrupts the search with [`Error::Cancelled`].
+pub fn has_session_log(
+    root: &Path,
+    platform: Platform,
+    keep_running: impl Fn() -> bool,
+) -> Result<bool> {
+    if !keep_running() {
+        return Err(Error::Cancelled);
+    }
+    let (found, _) = walk_logs(root, platform, false, keep_running, None)?;
+    Ok(found)
+}
+
+// With an output list, enumerate every log (including empty files) for
+// collection. A probe instead stops as soon as it finds a nonempty log.
+fn walk_logs(
+    root: &Path,
+    platform: Platform,
+    strict: bool,
+    keep_running: impl Fn() -> bool,
+    mut files: Option<&mut Vec<PathBuf>>,
+) -> Result<(bool, u64)> {
+    const MAX_PENDING_READERS: usize = 8;
+    enum Work {
+        Open(PathBuf),
+        // A Windows directory iterator carries a large inline search buffer.
+        // Only interrupted probes need one, never the full collector's path queue.
+        Resume(Box<fs::ReadDir>),
+    }
+
     let meta = fs::symlink_metadata(root)?;
     if linked(&meta) || !meta.is_dir() {
         return Err(Error::UnsafePath);
     }
-    let mut folders = vec![root.canonicalize()?];
-    let mut files = Vec::new();
+    let mut folders = vec![Work::Open(root.canonicalize()?)];
     let mut unavailable = 0;
-    while let Some(dir) = folders.pop() {
-        let entries = match fs::read_dir(dir) {
-            Ok(items) => items,
-            Err(e) if strict => return Err(e.into()),
-            Err(_) => {
-                unavailable += 1;
-                continue;
-            }
+    while let Some(work) = folders.pop() {
+        let mut entries = match work {
+            Work::Resume(iter) => *iter,
+            // A run of empty directories needs checks between directory opens.
+            Work::Open(_) if files.is_none() && !keep_running() => return Err(Error::Cancelled),
+            Work::Open(dir) => match fs::read_dir(dir) {
+                Ok(items) => items,
+                Err(e) if strict => return Err(e.into()),
+                Err(_) => {
+                    unavailable += 1;
+                    continue;
+                }
+            },
         };
-        for item in entries {
+        for item in entries.by_ref() {
             if !keep_running() {
                 return Err(Error::Cancelled);
             }
@@ -182,14 +225,24 @@ pub fn discover_while(
                 }
             }
             if meta.is_dir() {
-                folders.push(path)
+                // Check a project's contents before listing all its siblings.
+                // Bound open handles, falling back to queued paths at depth.
+                if files.is_none() && folders.len() < MAX_PENDING_READERS {
+                    folders.push(Work::Resume(Box::new(entries)));
+                    folders.push(Work::Open(path));
+                    break;
+                }
+                folders.push(Work::Open(path));
             } else if meta.is_file() && path.extension().is_some_and(|ext| ext == "jsonl") {
-                files.push(path)
+                if let Some(out) = &mut files {
+                    out.push(path);
+                } else if meta.len() > 0 {
+                    return Ok((true, unavailable));
+                }
             }
         }
     }
-    files.sort();
-    Ok((files, unavailable))
+    Ok((false, unavailable))
 }
 
 pub(super) fn stamp(meta: &Metadata) -> Result<String> {
@@ -295,6 +348,24 @@ pub(super) fn source_marker(
     Ok((canonical, None))
 }
 
+// Invalidating checkpoints can leave history attached to the same path.
+// An empty replacement must still reconcile that history. The first input
+// also needs a normal commit to bind a new store to its identity platform.
+fn empty_placeholder(store: &Store, key: &str) -> Result<bool> {
+    Ok(store
+        .db
+        .prepare_cached(
+            "SELECT identity_platform IS NOT NULL AND NOT EXISTS (
+                SELECT 1 FROM checkpoints WHERE source=?1
+                UNION ALL SELECT 1 FROM native_sources WHERE source=?1
+                UNION ALL SELECT 1 FROM legacy_sources WHERE source=?1
+                UNION ALL SELECT 1 FROM conversation_sources WHERE source=?1
+                UNION ALL SELECT 1 FROM evidence WHERE source=?1
+            ) FROM metadata",
+        )?
+        .query_row([key], |row| row.get(0))?)
+}
+
 /// Feed the hash only as bytes are consumed, never when read ahead.
 struct Tracked<R> {
     reader: R,
@@ -375,7 +446,7 @@ impl<'a> Collector<'a> {
         // JSON and file handle are needed only when there is actual work.
         let (key, marker) = source_marker(store, filename, self.platform)?;
         let backfill = marker.is_some() && !store.has_conversation_source(&key)?;
-        if !backfill && let Some(marker) = marker {
+        if !backfill && let Some(marker) = marker.as_deref() {
             let incomplete = marker.strip_prefix(INCOMPLETE_EOF) == Some(&requested);
             if incomplete || marker.strip_prefix(COMPLETE) == Some(&requested) {
                 if stamp(&fs::symlink_metadata(&path)?)? != requested {
@@ -394,6 +465,22 @@ impl<'a> Collector<'a> {
             return Err(Error::SourceChanged);
         }
         let length = meta.len();
+        // Avoid a durable transaction for every unused log in a large
+        // archive. Rebuilds run inside an explicit transaction and keep
+        // their full replay, including empty files.
+        if length == 0
+            && marker.is_none()
+            && store.db.is_autocommit()
+            && empty_placeholder(store, &key)?
+        {
+            signal(Progress::Verifying)?;
+            if stamp(&file.metadata()?)? != fingerprint
+                || stamp(&fs::symlink_metadata(&path)?)? != fingerprint
+            {
+                return Err(Error::SourceChanged);
+            }
+            return Ok(Scan::default());
+        }
         let mut version = store.version()?;
         let mut saved = store.cursor(&key)?.unwrap_or_default();
         let mut scan = Scan::default();

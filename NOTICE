@@ -27,24 +27,23 @@ This product includes software and adapted design material from the Codenotch pr
     SOFTWARE.
 
 The edge-notch interface, provider integrations, and supporting code in
-Sources/CodeRim/Notch/ are ported and adapted from Codenotch. CodeRim
+rust/platform/macos/ and related Rust modules adapt Codenotch. CodeRim
 modifications integrate them with its own usage stores, account management,
 settings, and distribution. The original Codenotch copyright and MIT license
 above apply to the incorporated portions.
 
 Keep this notice, including the full copyright, permission, and warranty text,
 with source and binary distributions containing those portions. Release apps
-include this file as Contents/Resources/NOTICE.txt, accessible from
-Settings > Information > Codenotch - MIT License.
+include this file as Contents/Resources/NOTICE.txt on macOS.
 
 CodexBarCore provider integrations
 CodexBar, Copyright (c) 2025 Peter Steinberger, MIT License.
 https://github.com/steipete/CodexBar
 Pinned source: 51ed16bdd3abe35ec53af99818e1b5f0d2a631d3
-The upstream library and provider scripts are included via Swift Package Manager.
-Full license and dependency notices are included in the CodeRim resource bundle.
-Runtime dependencies: SweetCookieKit (MIT), Swift Crypto, Swift ASN.1 and
-Swift Log (Apache-2.0), QuickJS and Sucrase (MIT).
+The Swift 2.1.41 distribution used Swift Package Manager for CodexBarCore,
+SweetCookieKit, Swift Crypto, Swift ASN.1, Swift Log, QuickJS and Sucrase.
+The Rust app includes the CodexBar attribution for adapted materials. Its
+own dependency notices are in Contents/Resources/ThirdPartyLicenses.
 
 Provider identification artwork
 The ProviderIcon-*.svg vendor marks in Sources/CodeRim/Resources/ProviderLogos

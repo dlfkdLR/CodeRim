@@ -21,7 +21,7 @@
 
 ### I1. 노치 표시와 알림을 독립적으로 제어한다 · N01, N08, N09, UI04
 
-Mac의 [NotchController](../../Sources/CodeRim/Notch/NotchController.swift)는 노치가 보일 때만 한도 알림을 평가한다. 반면 한도 조회는 숨김 상태에도 계속된다. 화면을 깔끔하게 두고 싶은 사람도 작업이 막히기 전에는 경고를 원할 수 있다.
+Mac의 [NotchController](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchController.swift)는 노치가 보일 때만 한도 알림을 평가한다. 반면 한도 조회는 숨김 상태에도 계속된다. 화면을 깔끔하게 두고 싶은 사람도 작업이 막히기 전에는 경고를 원할 수 있다.
 
 - **변경**  노치 표시, 한도 알림, 작업 완료 알림을 각각 제어한다. 노치를 숨기면 완료 시 자동으로 펼치지 않는다. 작업 알림까지 껐다면 알림용 활동 감시도 쉬게 한다. 모바일 공유처럼 별도 수요가 있는 감시기는 유지한다.
 - **호환성**  기존에 숨김으로 쓰던 사용자는 업데이트 직후 새 알림이 오지 않도록 기존 동작을 기본값으로 옮긴다. 설정에서 알림만 켤 수 있다고 안내한다.
@@ -55,7 +55,7 @@ Mac의 [NotchController](../../Sources/CodeRim/Notch/NotchController.swift)는 �
 
 ### I4. 사용 속도의 단위를 바로잡는다 · N06, P07
 
-Mac의 [UsagePace](../../Sources/CodeRim/Notch/UsagePace.swift)는 사용률에서 경과 시간 비율을 뺀 뒤 `% deficit` 또는 `% reserved`로 표시한다. 5시간 중 2시간이 지났고 60%를 썼다면 차이는 20%p다. 이를 잔여량 20%로 읽을 수 있다.
+Mac의 [UsagePace](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/UsagePace.swift)는 사용률에서 경과 시간 비율을 뺀 뒤 `% deficit` 또는 `% reserved`로 표시한다. 5시간 중 2시간이 지났고 60%를 썼다면 차이는 20%p다. 이를 잔여량 20%로 읽을 수 있다.
 
 **추천 표시**  ‘40% 남음 · 3시간 후 초기화’를 먼저 표시한다. 세부 설명에는 ‘시간 40% 경과 · 한도 60% 사용 · 균등 사용 기준보다 20%p 빠름’을 쓴다. 기간이나 초기화 시각이 불명확하면 비교를 생략한다. 소진 시각을 확정적으로 예측하지 않는다.
 
@@ -65,7 +65,7 @@ Mac의 [UsagePace](../../Sources/CodeRim/Notch/UsagePace.swift)는 사용률에�
 
 ### I6. 분석 화면에서 비교하는 기간과 집계 대상을 맞춘다 · U03, U05–U08, U11–U15
 
-[Mac](../../Sources/CodeRim/Settings/Panes/UsageSettingsAnalytics.swift)은 전체 기간과 색인에만 남은 채팅을 다룬다. [Windows](../../Windows/src/CodeRim.Windows/Views/UsagePane.SettingsAnalytics.cs)의 설정 차트는 7일·30일 선택을 제공한다. 동일한 데이터를 놓고 두 앱의 결과를 비교하기 어렵다.
+[Mac](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/UsageSettingsAnalytics.swift)은 전체 기간과 색인에만 남은 채팅을 다룬다. [Windows](../../Windows/src/CodeRim.Windows/Views/UsagePane.SettingsAnalytics.cs)의 설정 차트는 7일·30일 선택을 제공한다. 동일한 데이터를 놓고 두 앱의 결과를 비교하기 어렵다.
 
 먼저 두 플랫폼의 7일·30일 경계와 시간대 처리를 맞춘다. 다음으로 전체 기간과 검색을 Windows에도 제공한다. 색인에만 있는 총량은 차트에서 계속 제외하고, 세션 전체 이미지 수에는 ‘전체 세션’ 범위를 붙인다. 삭제한 기록은 검색과 재집계에서도 다시 나타나지 않아야 한다.
 
@@ -74,10 +74,10 @@ Mac의 [UsagePace](../../Sources/CodeRim/Notch/UsagePace.swift)는 사용률에�
 
 | 제안 | 무엇을 덜어낼지 | 이유와 남길 동작 |
 |---|---|---|
-| **R1 · N08** | 한 번의 갱신에서 낮은 단계 알림까지 연달아 보내는 동작 제거 | Mac [구현](../../Sources/CodeRim/Notch/ThresholdNotifier.swift)과 [테스트](../../Tests/CodeRimTests/Notch/ThresholdNotifierTests.swift)는 한 번에 100%가 관측되면 80%와 100% 두 건을 만들 수 있다. 79% → 100%는 100% 한 건, 79% → 85% → 100%는 시점별 한 건씩 보낸다. 계정·초기화 주기별 구분은 유지한다. |
-| **R2 · P03, N05** | Mac 노치 설정에서 Ollama Cloud 키 입력란 제거 | [외관 설정 안에 있는 연결 정보](../../Sources/CodeRim/Settings/Panes/NotchSettingsView.swift)를 Providers → Ollama Cloud로 옮긴다. 기존 저장값과 환경 변수 우선순위를 유지하고 기존 안내 경로에는 이동 링크를 둔다. |
-| **R3 · UI01, UI02, U02** | Mac의 구형 독립 사용량 팝오버를 새로 구현하는 작업 제외 | 현재 [메뉴](../../Sources/CodeRim/App/StatusItemController.swift)는 설정을 열고 [Usage 화면](../../Sources/CodeRim/Settings/Panes/UsageSettingsView.swift)은 내장 모드를 사용한다. [두 레이아웃 분기](../../Sources/CodeRim/MenuBar/MenuPopoverView.swift) 중 제품에서 진입하지 않는 경로까지 옮기면 테스트만 늘어난다. 메뉴 바로가기와 상세 탐색은 유지하고 독립 모드 테스트가 검증하던 공통 동작은 새 화면에서 확인한다. |
-| **R4 · W01, W04, W05** | Mac 위젯 추가 화면에서 Usage와 Overview의 선택 과정 통합 검토 | 한도만 있는 서비스는 두 위젯의 결과가 비슷하다. 새로 추가할 때 ‘자동 요약 / 한도 우선’을 고르게 한다. [기존 두 종류의 ID](../../Sources/CodeRimWidget/CodeRimWidget.swift)와 선택을 복원할 수 없다면 통합을 보류한다. History와 Metric은 유지한다. |
+| **R1 · N08** | 한 번의 갱신에서 낮은 단계 알림까지 연달아 보내는 동작 제거 | Mac [구현](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/ThresholdNotifier.swift)과 [테스트](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/Notch/ThresholdNotifierTests.swift)는 한 번에 100%가 관측되면 80%와 100% 두 건을 만들 수 있다. 79% → 100%는 100% 한 건, 79% → 85% → 100%는 시점별 한 건씩 보낸다. 계정·초기화 주기별 구분은 유지한다. |
+| **R2 · P03, N05** | Mac 노치 설정에서 Ollama Cloud 키 입력란 제거 | [외관 설정 안에 있는 연결 정보](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/NotchSettingsView.swift)를 Providers → Ollama Cloud로 옮긴다. 기존 저장값과 환경 변수 우선순위를 유지하고 기존 안내 경로에는 이동 링크를 둔다. |
+| **R3 · UI01, UI02, U02** | Mac의 구형 독립 사용량 팝오버를 새로 구현하는 작업 제외 | 현재 [메뉴](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/App/StatusItemController.swift)는 설정을 열고 [Usage 화면](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/UsageSettingsView.swift)은 내장 모드를 사용한다. [두 레이아웃 분기](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/MenuBar/MenuPopoverView.swift) 중 제품에서 진입하지 않는 경로까지 옮기면 테스트만 늘어난다. 메뉴 바로가기와 상세 탐색은 유지하고 독립 모드 테스트가 검증하던 공통 동작은 새 화면에서 확인한다. |
+| **R4 · W01, W04, W05** | Mac 위젯 추가 화면에서 Usage와 Overview의 선택 과정 통합 검토 | 한도만 있는 서비스는 두 위젯의 결과가 비슷하다. 새로 추가할 때 ‘자동 요약 / 한도 우선’을 고르게 한다. [기존 두 종류의 ID](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRimWidget/CodeRimWidget.swift)와 선택을 복원할 수 없다면 통합을 보류한다. History와 Metric은 유지한다. |
 
 **제거 대상으로 고르지 않은 기능**  70개 서비스, 저장 계정, iPhone 연동을 일괄 삭제할 근거는 부족하다. 서비스별로 기존 연결 여부, 대체 수단, OS별 검증 가능성을 확인한다. 시험판에서 지원하지 않는 항목은 설정을 남기고 ‘이 버전에서 미지원’으로 표시한다. 연결 해제나 데이터 삭제로 처리하지 않는다.
 
@@ -87,7 +87,7 @@ Mac의 [UsagePace](../../Sources/CodeRim/Notch/UsagePace.swift)는 사용률에�
 | 제안 | 사용자가 얻는 것 | 최소 완료 조건 |
 |---|---|---|
 | **F1 · 이전 미리보기** | Rust 앱 첫 실행 전 기존 설치에서 옮길 수 있는 항목과 빠지는 기능을 확인한다. 원본 로그가 사라졌다면 재수집만으로 옛 DB를 복원할 수 없다. | 기존 DB를 변경하지 않고 제공업체별 합계·기간·삭제 기준과 누락 항목을 비교한다. 계정은 재연결 필요 여부만 표시한다. 취소하면 기존 설치 상태가 유지된다. |
-| **F2 · 화면 공유 모드** | 회의 중에도 한도와 진행 중인 작업 수는 보면서 대화 제목, 프로젝트명, 계정 정보를 가릴 수 있다. | 메뉴·트레이에서 한 번에 전환한다. 노치, 펼친 카드, 설정, 새 알림 모두에서 민감한 이름을 가린다. 모바일 공유와 이미 전달된 알림의 범위는 별도로 안내한다. |
+| **F2 · 이름 가리기 제거** | 초기 제안인 화면 공유 모드는 폐기했다. 같은 컴퓨터에서 계정과 세션을 구분하고 검색할 수 있어야 한다. | 기존 가리기 설정이 있어도 메뉴, 노치, 설정, 새 알림에서 이름을 표시한다. 인증 정보와 iPhone 제목 전송은 계속 별도로 관리한다. |
 | **F3 · 다시 사용 가능할 때 한 번 알림** | 한도를 다 쓴 뒤 초기화 여부를 반복해서 확인할 필요가 줄어든다. | 사용자가 선택한 계정과 한도에 대해 새 측정으로 잔여량 회복을 확인한 때만 한 번 알린다. 시각만 지났거나 계정이 바뀌면 알리지 않는다. |
 | **F4 · 직전 기간과 차이 보기** | 이번 주 토큰이 늘어난 원인을 프로젝트·모델별로 찾을 수 있다. | 같은 길이와 경과 시각을 맞춰 비교한다. 예를 들어 이번 주 수요일 오전이면 지난주 수요일 같은 시각까지만 비교한다. 이전 값이 0이면 절대 차이만 표시하고 기록이 불완전하면 경고한다. |
 | **F5 · `coderim doctor`** | 사용자와 유지보수자가 원본 로그를 공유하지 않고도 CLI 경로·스냅샷·갱신 문제를 좁힌다. | 기본은 로컬 읽기 전용이다. 스키마 호환 여부, 마지막 측정 시각, 활성 상태와 조치만 출력한다. 네트워크 요청, 계정 조회, 전체 경로·제목·키 출력은 제외한다. |
@@ -96,7 +96,7 @@ Mac의 [UsagePace](../../Sources/CodeRim/Notch/UsagePace.swift)는 사용률에�
 
 1. **노치와 수집의 의존성을 분리한다.** 한도 조회, 알림 판정, 로컬 집계, 내보내기를 화면이 사라져도 각각 검증할 수 있게 한다. 숨김과 모니터링 해제는 다른 명령이다.
 2. **기존 결과와 비교한 뒤 전환한다.** [공통 사례와 플랫폼별 테스트](architecture.md#checks)를 재사용한다. 기존 구현 간 차이는 채택할 동작을 기록한다. 특히 캐시 입력 중복, 복사된 세션, 삭제 이후 재유입과 계정 전환 후 늦은 응답을 검사한다.
-3. **숫자 검증과 화면 검증을 나눈다.** 기존 Mac [분석 레이아웃 테스트](../../Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift)에서는 정상 표시된 `110,000`을 OCR이 `110,00ą`로 읽은 사례가 있었다. 숫자와 접근성 텍스트는 직접 검증하고 화면 캡처로 잘림·겹침을 검사한다.
+3. **숫자 검증과 화면 검증을 나눈다.** 기존 Mac [분석 레이아웃 테스트](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift)에서는 정상 표시된 `110,000`을 OCR이 `110,00ą`로 읽은 사례가 있었다. 숫자와 접근성 텍스트는 직접 검증하고 화면 캡처로 잘림·겹침을 검사한다.
 4. **첫 시험판은 기존 앱과 분리한다.** [데이터 위치와 연동 계약](architecture.md#storage)을 기준으로 실제 DB, CLI 링크, 자동 시작, 위젯과 Claude 상태 줄을 임의로 대체하지 않는다. 정식 이전 전에 기존 사용자에게 빠지는 기능과 되돌릴 방법을 안내한다.
 
 [기존 기능에 결정 기록](features.md) · [신규 제안에 채택 항목 기록](README.md#new)

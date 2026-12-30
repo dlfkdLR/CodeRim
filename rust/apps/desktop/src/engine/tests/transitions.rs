@@ -453,13 +453,8 @@ fn diagnostics_are_opt_in_bounded_and_omit_private_measurements() {
         ] {
             assert!(!recorded.contains(forbidden));
         }
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        assert!(!rendered(&app).contains("Open log folder"));
-        app.dispatch(Action::Refresh).unwrap();
-        pump(&mut app);
-        assert_eq!(fs::read_to_string(&file).unwrap(), recorded);
+        assert!(rendered(&app).contains("Open log folder"));
         command(&mut app, "debug-log");
-        app.dispatch(Action::SetPrivacy(false)).unwrap();
         app.dispatch(Action::Refresh).unwrap();
         pump(&mut app);
         assert_eq!(fs::read_to_string(&file).unwrap(), recorded);
@@ -467,7 +462,14 @@ fn diagnostics_are_opt_in_bounded_and_omit_private_measurements() {
             .unwrap();
         let info = rendered(&app);
         assert!(info.contains(env!("CARGO_PKG_VERSION")) && info.contains("MIT"));
-        assert_eq!(info.contains("20141.1"), profile == Profile::Mac);
+        let revision = env!("CARGO_PKG_VERSION_PRE").strip_prefix("rust.").unwrap();
+        let expected = format!(
+            "{}{:02}{:02}.{revision}",
+            env!("CARGO_PKG_VERSION_MAJOR"),
+            env!("CARGO_PKG_VERSION_MINOR").parse::<u64>().unwrap(),
+            env!("CARGO_PKG_VERSION_PATCH").parse::<u64>().unwrap()
+        );
+        assert_eq!(info.contains(&expected), profile == Profile::Mac);
         assert!(app.stop());
         assert!(!Settings::existing(&paths.root).unwrap().diagnostics);
     }
@@ -599,7 +601,7 @@ fn diagnostics_link_uses_only_the_packaged_preview_cli_and_preserves_a_collision
 fn quitting_after_a_disclosure_change_replaces_an_in_flight_phone_snapshot() {
     use coderim_runtime::activity::{Phase, Session};
     for profile in [Profile::Mac, Profile::Windows] {
-        for change in ["keep", "titles", "privacy", "disconnect", "delivered"] {
+        for change in ["keep", "titles", "disconnect", "delivered"] {
             let dir = tempfile::tempdir().unwrap();
             let paths = paths(&dir, profile);
             input(&paths);
@@ -625,7 +627,6 @@ fn quitting_after_a_disclosure_change_replaces_an_in_flight_phone_snapshot() {
             app.post.send(received);
             match change {
                 "titles" | "delivered" => command(&mut app, "phone-titles"),
-                "privacy" => app.dispatch(Action::SetPrivacy(true)).unwrap(),
                 "disconnect" => app.dispatch(Action::Disconnect("codex".into())).unwrap(),
                 _ => {}
             }
@@ -797,17 +798,12 @@ fn revocations_survive_an_unrelated_preferences_edit_and_restart() {
         command(&mut app, "phone-titles");
         command(&mut app, "history-consent");
         command(&mut app, "debug-log");
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
         let after = Settings::existing(&paths.root).unwrap();
-        assert!(after.privacy);
         assert!(
             !after.mobile_titles && !after.diagnostics && !after.monitors["codex"].account_history
         );
         assert!(after.mobile_paired);
         assert_eq!(after.ko, external.ko);
-        // A stale owner may revoke but cannot silently re-enable a permission.
-        assert!(app.dispatch(Action::SetPrivacy(false)).is_err());
-        assert!(app.prefs.privacy);
         app.dispatch(Action::Disconnect("codex".into())).unwrap();
         command(&mut app, "phone-disconnect");
         assert!(app.stop());
@@ -819,9 +815,7 @@ fn revocations_survive_an_unrelated_preferences_edit_and_restart() {
         })
         .unwrap();
         assert!(resumed.services.is_empty());
-        assert!(
-            resumed.prefs.privacy && !resumed.prefs.mobile_paired && !resumed.prefs.mobile_titles
-        );
+        assert!(!resumed.prefs.mobile_paired && !resumed.prefs.mobile_titles);
         assert!(!resumed.prefs.diagnostics && !resumed.prefs.monitors["codex"].account_history);
         assert_eq!(resumed.prefs.ko, external.ko);
     }
@@ -944,6 +938,15 @@ fn imported_monitors_do_not_read_logs_or_account_history_before_resuming() {
         command(&mut app, "resume");
         pump(&mut app);
         assert!(!app.prefs.monitors["codex"].paused);
+        if profile == Profile::Mac {
+            assert!(
+                app.render()
+                    .rows
+                    .iter()
+                    .any(|r| r.action == Some(Action::Command("expand/history".into())))
+            );
+            command(&mut app, "expand/history");
+        }
         assert!(rendered(&app).contains("Read ChatGPT account history"));
         assert!(app.stats["codex"].events > events);
         assert!(app.stop());
@@ -951,7 +954,7 @@ fn imported_monitors_do_not_read_logs_or_account_history_before_resuming() {
 }
 
 #[test]
-fn privacy_applies_during_rollback_and_survives_termination_before_the_reply() {
+fn rollback_handles_failure_or_termination_without_replacing_preferences() {
     for finish in [true, false] {
         let dir = tempfile::tempdir().unwrap();
         let paths = paths(&dir, Profile::Mac);
@@ -961,21 +964,10 @@ fn privacy_applies_during_rollback_and_survives_termination_before_the_reply() {
         pump(&mut app);
         app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
         pump(&mut app);
-        app.activity
-            .current
-            .sessions
-            .push(coderim_runtime::activity::Session {
-                provider: "codex",
-                title: "Synthetic private task".into(),
-                ..Default::default()
-            });
         let ticket = app.transfer.job.begin();
         app.transfer.committing = true;
         let original = fs::read(paths.root.join("preferences.json")).unwrap();
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        assert!(app.render().privacy);
-        assert!(!rendered(&app).contains("Synthetic private task"));
-        assert!(app.render().notification.is_none());
+        command(&mut app, "debug-log");
         assert_eq!(
             original,
             fs::read(paths.root.join("preferences.json")).unwrap()
@@ -986,15 +978,12 @@ fn privacy_applies_during_rollback_and_survives_termination_before_the_reply() {
                 transfer::Outcome::Failure(coderim_migration::Error::Changed),
             )
             .unwrap();
-            assert!(app.prefs.privacy && Settings::existing(&paths.root).unwrap().privacy);
         }
         assert!(app.stop());
         drop(app);
         let mut resumed = build(paths.clone(), Arc::default());
         pump(&mut resumed);
-        assert!(resumed.prefs.privacy && !paths.root.join("screen-sharing.request").exists());
-        resumed.dispatch(Action::SetPrivacy(false)).unwrap();
-        assert!(!Settings::existing(&paths.root).unwrap().privacy);
+        assert_eq!(Settings::existing(&paths.root).unwrap(), resumed.prefs);
         assert!(resumed.stop());
     }
 }

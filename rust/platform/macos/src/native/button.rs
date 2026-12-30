@@ -16,16 +16,18 @@ pub(super) enum Click {
     Notch(super::notch::Area, super::notch::Intent),
 }
 
+pub(super) type IntervalKey = (
+    u64,
+    coderim_presentation::usage::PlotStyle,
+    coderim_presentation::usage::Unit,
+);
 struct Interval {
     plot: objc2::rc::Weak<super::chart::Plot>,
-    key: (
-        u64,
-        coderim_presentation::usage::PlotStyle,
-        coderim_presentation::usage::Unit,
-    ),
+    key: IntervalKey,
 }
 pub(super) struct ButtonIvars {
     interval: OnceCell<Interval>,
+    disclosure: Cell<Option<bool>>,
     action: Click,
     draggable: bool,
     highlight: OnceCell<Retained<CALayer>>,
@@ -45,8 +47,7 @@ define_class!(
     impl Button {
         #[unsafe(method(accessibilityPerformPress))]
         fn accessibility_press(&self) -> bool {
-            let enabled = self.isEnabled() && !self.isHiddenOrHasHiddenAncestor()
-                && ((!self.ivars().draggable && self.ivars().interval.get().is_none()) || self.window().is_some());
+            let enabled = self.can_activate();
             if enabled {
                 let _sender = self.retain();
                 // SAFETY: Route an AX press through the same target/action as
@@ -59,16 +60,14 @@ define_class!(
 
         #[unsafe(method(codeRimPress:))]
         fn press(&self, _: &NSControl) {
-            // A synchronous redraw (paging, privacy) can remove this sender.
+            if !self.can_activate() {
+                return;
+            }
+            // A synchronous redraw can remove this sender.
             let _sender = self.retain();
             active(|shell| match &self.ivars().action {
-                Click::Send(_) if self.ivars().interval.get().is_some() && self.window().is_none() => {}
                 Click::Send(action) => shell.dispatch(action.clone()),
-                Click::Notch(area,intent) => {
-                    if self.window().is_some() && !self.isHiddenOrHasHiddenAncestor() {
-                        shell.notch.activate_button(self,*area,intent,shell);
-                    }
-                }
+                Click::Notch(area,intent) => shell.notch.activate_button(self,*area,intent,shell),
             });
         }
 
@@ -81,7 +80,7 @@ define_class!(
         fn focus(&self)->bool {
             // SAFETY: Preserve AppKit's focus choice for this button.
             let accepted:bool=unsafe {msg_send![super(self),becomeFirstResponder]};
-            if accepted && self.card_link() {
+            if accepted && (self.card_link() || self.ivars().disclosure.get().is_some()) {
                 self.ivars().focused.set(true);
                 self.hover_fill(true);
             }
@@ -91,7 +90,7 @@ define_class!(
         fn blur(&self)->bool {
             // SAFETY: Forward to the matching NSResponder method.
             let accepted:bool=unsafe {msg_send![super(self),resignFirstResponder]};
-            if accepted && self.card_link() {
+            if accepted && (self.card_link() || self.ivars().disclosure.get().is_some()) {
                 self.ivars().focused.set(false);
                 self.hover_fill(false);
             }
@@ -104,6 +103,7 @@ define_class!(
                     | NSEventModifierFlags::Control | NSEventModifierFlags::Option) {
                 if matches!(event.keyCode(),36|76) && self.picker_return(event.isARepeat()) { return; }
                 if event.keyCode()==48 && self.account_tab(event.modifierFlags().contains(NSEventModifierFlags::Shift)) { return; }
+                if self.disclosure_key(event) {return;}
                 if let Some(plot)=self.plot()
                     && matches!(event.keyCode(),123|124)
                     && plot.move_interval(event.keyCode()==124) {
@@ -154,7 +154,7 @@ define_class!(
                 return;
             }
             if self.ivars().draggable && event.modifierFlags().contains(NSEventModifierFlags::Option) {
-                active(|shell| shell.notch.begin_drag(event, shell.model.borrow().privacy));
+                active(|shell| shell.notch.begin_drag(event));
             } else {
                 if self.ivars().draggable {
                     active(|shell| shell.notch.begin_press(event.locationInWindow(),shell));
@@ -234,14 +234,25 @@ impl Button {
             key: (chart.scope, chart.style, chart.unit),
         });
     }
-    fn plot(&self) -> Option<Retained<super::chart::Plot>> {
+    pub(super) fn plot(&self) -> Option<Retained<super::chart::Plot>> {
         self.ivars().interval.get()?.plot.load()
+    }
+
+    pub(super) fn interval_key(&self) -> Option<IntervalKey> {
+        self.ivars().interval.get().map(|i| i.key)
     }
 
     pub(super) fn notch_area(&self) -> Option<super::notch::Area> {
         match &self.ivars().action {
             Click::Notch(area, _) => Some(*area),
             _ => None,
+        }
+    }
+
+    pub(super) fn settings_action(&self) -> Option<DesktopAction> {
+        match &self.ivars().action {
+            Click::Send(action) => Some(action.clone()),
+            Click::Notch(..) => None,
         }
     }
 
@@ -261,17 +272,20 @@ impl Button {
     }
 
     /// The settings document is rebuilt when measurements arrive. Compare
-    /// controls by intent, including the two states of the same privacy switch.
+    /// controls by intent.
     pub(super) fn same_control(&self, other: &Button) -> bool {
-        if self.ivars().interval.get().map(|i| i.key) != other.ivars().interval.get().map(|i| i.key)
-        {
+        if self.interval_key() != other.interval_key() {
             return false;
         }
         match (&self.ivars().action, &other.ivars().action) {
-            (
-                Click::Send(DesktopAction::SetPrivacy(_)),
-                Click::Send(DesktopAction::SetPrivacy(_)),
-            ) => true,
+            (Click::Send(DesktopAction::Command(a)), Click::Send(DesktopAction::Command(b))) => {
+                // A disclosure flips its action on each press, but keeps the
+                // same keyboard and VoiceOver target.
+                let group = |key: &str| matches!(key, "expand" | "collapse");
+                a == b
+                    || matches!((a.split_once('/'), b.split_once('/')),
+                    (Some((left, x)), Some((right, y))) if group(left) && group(right) && x == y)
+            }
             (Click::Send(a), Click::Send(b)) => a == b,
             _ => false,
         }
@@ -303,6 +317,12 @@ impl Button {
             )
         };
         self.addTrackingArea(&area);
+    }
+
+    // AppKit or an accessibility client can retain a control after its
+    // document has been replaced. Never dispatch the old page's action.
+    fn can_activate(&self) -> bool {
+        self.window().is_some() && self.isEnabled() && !self.isHiddenOrHasHiddenAncestor()
     }
 
     fn card_link(&self) -> bool {
@@ -373,6 +393,34 @@ impl Button {
         CATransaction::commit();
     }
 
+    pub(super) fn disclosure(&self, expanded: bool) {
+        // SAFETY: AppKit exports the immutable disclosure role.
+        self.setAccessibilityRole(Some(unsafe {
+            objc2_app_kit::NSAccessibilityDisclosureTriangleRole
+        }));
+        self.setAccessibilityExpanded(expanded);
+        self.ivars().disclosure.set(Some(expanded));
+    }
+
+    fn disclosure_key(&self, event: &NSEvent) -> bool {
+        let Some(open) = self.ivars().disclosure.get() else {
+            return false;
+        };
+        if event.modifierFlags().contains(NSEventModifierFlags::Shift) {
+            return false;
+        }
+        let target = match event.keyCode() {
+            123 => false, // Left closes, Right opens.
+            124 => true,
+            36 | 76 | 49 => !open, // Return, keypad Enter, Space.
+            _ => return false,
+        };
+        if target != open && !event.isARepeat() {
+            self.accessibilityPerformPress();
+        }
+        true
+    }
+
     pub(super) fn accessible_button(&self) {
         self.setAccessibilityElement(true);
         // SAFETY: This immutable AppKit role constant is linked for macOS.
@@ -388,6 +436,7 @@ impl Button {
     ) -> Retained<Self> {
         let instance = Self::alloc(mtm).set_ivars(ButtonIvars {
             interval: OnceCell::new(),
+            disclosure: Cell::new(None),
             action,
             draggable,
             highlight: OnceCell::new(),

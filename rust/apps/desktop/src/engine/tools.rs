@@ -56,8 +56,7 @@ struct Grant {
 }
 
 fn allows_launch(prefs: &Settings, profile: Profile, id: &str, key: &str) -> bool {
-    !prefs.privacy
-        && prefs.ordered.iter().any(|item| item == id)
+    prefs.ordered.iter().any(|item| item == id)
         && prefs.monitors.get(id).is_some_and(|m| {
             !m.paused
                 && m.accounts.iter().any(|item| item == key)
@@ -405,8 +404,7 @@ impl App {
         start: impl FnOnce(&Paths, &str) -> Result<()> + Send + 'static,
     ) -> Result<()> {
         let id = &launch.provider;
-        if self.prefs.privacy
-            || !self.accounts.visible
+        if !self.accounts.visible
             || self.accounts.owner.as_ref() != Some(id)
             || self.accounts.job.busy()
             || (self.paths.profile == Profile::Windows && self.active_tool(id))
@@ -575,11 +573,11 @@ mod tests {
                 assert!(prepare().is_err());
                 assert_eq!(fs::read_to_string(&label).unwrap(), "b-changed");
                 authorize(&p, &settings, &launch, 202).unwrap();
-                let mut private = settings.clone();
-                private.privacy = true;
-                private.save(&p.root).unwrap();
+                let mut paused = settings.clone();
+                paused.monitors.get_mut(id).unwrap().paused = true;
+                paused.save(&p.root).unwrap();
                 assert!(consume(&p, id, 203).is_err());
-                assert!(authorize(&p, &private, &launch, 204).is_err());
+                assert!(authorize(&p, &paused, &launch, 204).is_err());
             }
         }
     }

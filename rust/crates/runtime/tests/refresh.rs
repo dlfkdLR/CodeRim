@@ -585,3 +585,43 @@ fn remote_quota_recovery_requires_stable_owners_and_identifiable_limits() {
         assert!(choices.iter().all(Option::is_none));
     }
 }
+
+#[test]
+fn coverage_follows_only_the_accepted_local_history() {
+    use coderim_runtime::history::LocalCoverage;
+    let mut service = Service::new("codex", "local", Profile::Mac).unwrap();
+    let now = Timestamp::from_millisecond(12_345).unwrap();
+    let earlier = Timestamp::from_millisecond(12_344).unwrap();
+    let history = |id, at| {
+        let mut row = Provider::new(id, true).unwrap();
+        row.history = Some(coderim_contracts::History {
+            updated_at: at,
+            state: State::Partial,
+            ..Default::default()
+        });
+        row
+    };
+    let expected = Some(LocalCoverage {
+        periods: [false, true, true, true],
+        week: Some([false, true, false, false, false, true, false]),
+    });
+    let other = Some(LocalCoverage {
+        periods: [true; 4],
+        week: Some([true; 7]),
+    });
+    let old = service.local_job.begin();
+    let current = service.local_job.begin();
+    assert!(!service.apply_local_with_coverage(&current, history("claude", now), other));
+    assert!(service.apply_local_with_coverage(&current, history("codex", now), expected));
+    assert!(!service.apply_local_with_coverage(&old, history("codex", earlier), other));
+    assert_eq!(service.coverage_at(now), expected);
+    assert_eq!(service.coverage_at(earlier), None);
+
+    let replacement = service.local_job.begin();
+    assert!(service.apply_local(&replacement, history("codex", now)));
+    assert_eq!(service.coverage_at(now), None);
+    let current = service.local_job.begin();
+    assert!(service.apply_local_with_coverage(&current, history("codex", now), expected));
+    service.invalidate_local();
+    assert_eq!(service.coverage_at(now), None);
+}

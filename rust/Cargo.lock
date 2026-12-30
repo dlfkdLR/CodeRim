@@ -107,7 +107,7 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
 name = "coderim-apple-bridge"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-contracts",
  "coderim-mobile",
@@ -120,7 +120,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-claude-bridge"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-contracts",
  "jiff",
@@ -132,7 +132,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-cli"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-contracts",
  "coderim-domain",
@@ -149,7 +149,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-compat"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-domain",
  "coderim-ingest",
@@ -160,7 +160,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-contracts"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "jiff",
  "libc",
@@ -172,7 +172,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-desktop"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-contracts",
  "coderim-domain",
@@ -190,11 +190,12 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "tokio",
 ]
 
 [[package]]
 name = "coderim-domain"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "jiff",
  "serde",
@@ -203,7 +204,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-ingest"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-domain",
  "hmac",
@@ -216,7 +217,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-macos"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "block2",
  "coderim-contracts",
@@ -235,7 +236,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-migration"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-contracts",
  "coderim-domain",
@@ -253,7 +254,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-mobile"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-contracts",
  "jiff",
@@ -267,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-presentation"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -276,7 +277,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-providers"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "base64 0.22.1",
  "coderim-contracts",
@@ -297,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-relay"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "base64 0.22.1",
  "coderim-contracts",
@@ -312,7 +313,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-runtime"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "base64 0.22.1",
  "coderim-contracts",
@@ -329,6 +330,7 @@ dependencies = [
  "plist",
  "reqwest",
  "rusqlite",
+ "security-framework 2.11.1",
  "serde",
  "serde_json",
  "sha2",
@@ -343,7 +345,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-site"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-contracts",
  "serde",
@@ -352,7 +354,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-storage"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-domain",
  "coderim-ingest",
@@ -371,7 +373,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-update-worker"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -387,7 +389,7 @@ dependencies = [
 
 [[package]]
 name = "coderim-windows"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "coderim-presentation",
  "coderim-update-worker",
@@ -2588,7 +2590,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "xtask"
-version = "2.1.41-rust.1"
+version = "2.1.41-rust.3"
 dependencies = [
  "serde",
  "serde_json",

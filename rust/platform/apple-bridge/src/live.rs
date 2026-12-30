@@ -180,16 +180,7 @@ pub(crate) fn card(s: &Activity, now: f64, forced_stale: bool, l: Locale) -> Val
     let stale = forced_stale || s.stale(now);
     let p = s.providers.first();
     let focus = s.focus.as_ref();
-    let healthy = |state| matches!(state, State::Ready | State::Partial);
-    let current = !stale
-        && p.is_some_and(|p| {
-            healthy(p.state)
-                && p.updated_at.is_some_and(|at| now - at <= 300.)
-                && !p
-                    .windows
-                    .iter()
-                    .any(|w| w.resets_at.is_some_and(|at| at <= now))
-        });
+    let current = !stale && p.is_some_and(|p| p.limits_current(now));
     let windows: Vec<_> = p
         .into_iter()
         .flat_map(|p| &p.windows)
@@ -212,7 +203,7 @@ pub(crate) fn card(s: &Activity, now: f64, forced_stale: bool, l: Locale) -> Val
         })
         .collect();
     let tokens = p
-        .filter(|p| !stale && healthy(p.local_state))
+        .filter(|p| !stale && matches!(p.local_state, State::Ready | State::Partial))
         .and_then(|p| p.today_tokens);
     let today = tokens.map_or_else(|| "—".into(), |n| count(n, n >= 10_000));
     let today_spoken = tokens.map_or_else(
@@ -235,7 +226,7 @@ pub(crate) fn card(s: &Activity, now: f64, forced_stale: bool, l: Locale) -> Val
         l.phase(Phase::Unavailable)
     } else if p.is_some_and(|p| p.state == State::NeedsAuth) {
         l.t("Sign in on desktop", "컴퓨터에서 로그인")
-    } else if !current && p.is_some() {
+    } else if !current && tokens.is_none() && p.is_some() {
         l.t("Waiting for usage", "사용량 대기 중")
     } else {
         l.phase(Phase::Idle)

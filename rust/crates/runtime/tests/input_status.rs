@@ -29,6 +29,12 @@ fn access_failures_survive_reopen_retry_and_scoped_clear() {
         fs::create_dir(&good).unwrap();
         let mut db = History::open(&base, Source::Codex, profile).unwrap();
         let bounds = Bounds::at(NOW, TimeZone::UTC, WeekStart::Monday).unwrap();
+        let week = |db: &History| {
+            db.project_with_coverage(bounds, &TimeZone::UTC)
+                .unwrap()
+                .1
+                .and_then(|c| c.week)
+        };
         let read = |state, expected| {
             let row =
                 History::read_projection(&path, Source::Codex, profile, bounds, &TimeZone::UTC)
@@ -54,12 +60,14 @@ fn access_failures_survive_reopen_retry_and_scoped_clear() {
         assert!(scan.incomplete);
         assert_eq!(db.store.history_revision().unwrap(), revision);
         read(State::Unavailable, 0);
+        assert_eq!(week(&db), None);
 
         let original = good.join("sample.jsonl");
         fs::write(&original, log(1200)).unwrap();
         let roots = [lost.clone(), good.clone()];
         assert!(db.refresh(&roots, NOW).unwrap().incomplete);
         read(State::Partial, 1200);
+        assert_eq!(week(&db), None);
         let stats = db.store.statistics().unwrap();
         assert_eq!(
             (stats.files, stats.unavailable, stats.scanned, stats.events),
@@ -75,6 +83,7 @@ fn access_failures_survive_reopen_retry_and_scoped_clear() {
         fs::create_dir(&lost).unwrap();
         assert!(!db.refresh(&roots, NOW).unwrap().incomplete);
         read(State::Ready, 1200);
+        assert_eq!(week(&db), (profile == Profile::Mac).then_some([false; 7]));
         assert!(!db.store.analyze(&Query::all(NOW)).unwrap().partial);
         fs::rename(&original, lost.join("archived.jsonl")).unwrap();
         db.refresh(&roots, NOW).unwrap();
@@ -94,6 +103,35 @@ fn access_failures_survive_reopen_retry_and_scoped_clear() {
         ));
         read(State::Unavailable, 0);
     }
+}
+
+#[test]
+fn a_damaged_claude_row_marks_only_the_day_of_detection() {
+    let root = tempfile::tempdir().unwrap();
+    let folder = root.path().join("projects");
+    fs::create_dir(&folder).unwrap();
+    let row = serde_json::json!({
+        "type":"assistant", "timestamp":"2026-01-14T03:00:00Z", "sessionId":"prior",
+        "message":{"id":"sample", "role":"assistant", "model":"claude-sonnet-4-6",
+            "usage":{"input_tokens":120,"output_tokens":20}}
+    });
+    fs::write(folder.join("session.jsonl"), format!("{row}\ninvalid\n")).unwrap();
+    let mut db = History::open(root.path(), Source::Claude, Profile::Mac).unwrap();
+    db.refresh(&[folder], NOW).unwrap();
+    let bounds = Bounds::at(NOW, TimeZone::UTC, WeekStart::Monday).unwrap();
+    let (provider, coverage) = db.project_with_coverage(bounds, &TimeZone::UTC).unwrap();
+    assert_eq!(provider, db.project(bounds, &TimeZone::UTC).unwrap());
+    let history = provider.history.unwrap();
+    assert_eq!(history.state, State::Partial);
+    assert_eq!(history.total_tokens, 140);
+    let days = history.days.last_chunk::<7>().unwrap();
+    assert_eq!((days[5].tokens, days[6].tokens), (140, 0));
+    let coverage = coverage.unwrap();
+    assert_eq!(coverage.periods, [true; 4]);
+    assert_eq!(
+        coverage.week,
+        Some([false, false, false, false, false, false, true])
+    );
 }
 
 #[test]

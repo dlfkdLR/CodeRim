@@ -17,7 +17,6 @@ pub(super) enum Update {
 impl App {
     pub(super) fn can_sign_in(&self, id: &str) -> bool {
         matches!(id, "copilot" | "gemini" | "gemini-cli")
-            && !self.prefs.privacy
             && self.section == Section::Providers
             && self.selected.as_deref() == Some(id)
             && self

@@ -4,9 +4,9 @@
 
 기준은 `6ae4bb71`이다. **ID**는 CLI·위젯·저장 설정의 기준이다. **결정** 칸에 유지·개선·제거·보류 중 하나를 적는다. 서비스는 유지하고 특정 로그인 방식만 빼려면 메모에 플랫폼과 연결 방법을 적는다. 서비스 이름을 누르면 연결 안내가 열린다.
 
-- **Mac**은 [등록 코드](../../Sources/CodeRim/Notch/NotchController.swift)에 따라 그룹을 나눴다. 연결 열에는 [기존 가이드](../../docs/ko/providers.md)의 대표 경로를 요약했다. 플랜, 권한, OS에 따라 대체 경로가 다르다.
+- **Mac**은 [등록 코드](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchController.swift)에 따라 그룹을 나눴다. 연결 열에는 [기존 가이드](../../docs/ko/providers.md)의 대표 경로를 요약했다. 플랜, 권한, OS에 따라 대체 경로가 다르다.
 - **Win JS**의 ●는 [Windows의 번들 스크립트 목록](../../Windows/src/CodeRim.Core/Providers/ScriptProviders.cs)에 있는 16개 ID다. 빈칸은 그 목록 밖이라는 뜻이다. [Windows 카탈로그](../../Windows/src/CodeRim.Core/Resources/providers.json)에도 70개 ID가 모두 존재한다. 실계정 연결 성공 여부는 별도 검증이 필요하다.
-- **ID 주의**  `gemini`는 Antigravity, `gemini-cli`는 Gemini CLI다. `opencode`는 Go, `opencode-zen`은 Zen이다. `glm`은 상류의 `zai`와 연결된다. [ID 변환](../../Sources/CodeRim/Providers/ExtendedProviderCatalog.swift) · [CLI·위젯 ID](../../Sources/CodeRimShared/CompanionProviderID.swift)
+- **ID 주의**  `gemini`는 Antigravity, `gemini-cli`는 Gemini CLI다. `opencode`는 Go, `opencode-zen`은 Zen이다. `glm`은 상류의 `zai`와 연결된다. [ID 변환](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Providers/ExtendedProviderCatalog.swift) · [CLI·위젯 ID](../../Sources/CodeRimShared/CompanionProviderID.swift)
 - **변경 영향**  한 서비스를 제외할 때는 기존 선택·캐시, CLI 인수, 위젯 선택, 모바일 필터, 로고, 웹 목록과 가이드를 함께 확인한다. 로컬 기록이 있는 두 서비스는 DB와 저장 계정 처리도 결정해야 한다.
 
 ## 전용 수집과 한도 연동 · 2개
@@ -20,7 +20,7 @@
 
 ## 기본 어댑터와 대체 경로 · 8개
 
-[HybridNotchProvider](../../Sources/CodeRim/Providers/HybridNotchProvider.swift)가 기존 도구의 연결과 CodexBar 조회를 연결한다. OpenCode Go는 Mac 활동 감시도 포함한다.
+[HybridNotchProvider](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Providers/HybridNotchProvider.swift)가 기존 도구의 연결과 CodexBar 조회를 연결한다. OpenCode Go는 Mac 활동 감시도 포함한다.
 
 | ID | 서비스 | 대표 연결 경로 | 표시 내용 | Win JS | 결정 | 메모 |
 |---|---|---|---|:---:|---|---|

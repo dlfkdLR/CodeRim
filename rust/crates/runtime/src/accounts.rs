@@ -9,13 +9,18 @@ use coderim_providers::{Failure, Identity, MeasuredAccount, Request};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
+// Reject obsolete account references instead of interpreting their synthetic
+// folders as ordinary, signed-in tool profiles.
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct Account {
     pub label: String,
     pub workspace: String,
     pub scope: String,
     pub folder: PathBuf,
     pub default_folder: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub require_codex_account_id: bool,
 }
 impl Account {
     pub fn new(identity: Identity, folder: PathBuf, default_folder: bool) -> Result<Self, Failure> {
@@ -25,10 +30,15 @@ impl Account {
             scope: identity.scope,
             folder,
             default_folder,
+            require_codex_account_id: false,
         };
         value.check()?;
         Ok(value)
     }
+    pub fn needs_codex_id(&self, id: &str) -> bool {
+        id == "codex" && self.require_codex_account_id
+    }
+
     fn check(&self) -> Result<(), Failure> {
         if !self.folder.is_absolute()
             || self.scope.len() != 64
@@ -69,7 +79,7 @@ impl Account {
         let key = opaque_id().map_err(|_| Failure::Unavailable)?;
         let raw = serde_json::to_string(self).map_err(|_| Failure::Invalid)?;
         vault
-            .store(id, &key, &raw)
+            .create(id, &key, &raw)
             .map_err(|_| Failure::AccessDenied)?;
         if Self::load(vault, id, &key).as_ref() != Ok(self) {
             let _ = vault.remove(id, &key);
@@ -87,6 +97,7 @@ impl Account {
     }
     pub fn apply(&self, request: &mut Request) -> Result<(), Failure> {
         self.check()?;
+        request.require_codex_account_id = self.needs_codex_id(&request.id);
         select_folder(request, &self.folder, self.default_folder)
     }
 }
@@ -140,7 +151,10 @@ pub fn checked_fetch(
     };
     let selected = Account::load(vault, &request.id, key)?;
     selected.apply(request)?;
-    if probe(request)?.scope != selected.scope {
+    // For profiles with an in-band account ID the quota response already
+    // verifies the principal without starting another app-server.
+    let in_band = request.require_codex_account_id;
+    if !in_band && probe(request)?.scope != selected.scope {
         return Err(Failure::NeedsAuth);
     }
     let value = fetch(request);
@@ -151,21 +165,21 @@ pub fn checked_fetch(
     }
     // The refresh policy may retain old readings on a temporary outage.
     // Recheck the identity even when the service failed before returning data.
-    let checked = probe(request);
-    if matches!(checked, Err(Failure::Cancelled)) {
-        return Err(Failure::Cancelled);
+    if !in_band {
+        match probe(request) {
+            Err(Failure::Cancelled) => return Err(Failure::Cancelled),
+            Ok(identity) if identity.scope == selected.scope => (),
+            _ => return Err(Failure::NeedsAuth),
+        }
     }
     let matches_reading = match request.measured_account() {
         MeasuredAccount::Verified(owner) => owner == selected.scope,
         MeasuredAccount::Unknown => false,
         // No response, or an adapter without in-band identity. In either
         // case both explicit profile probes must still match.
-        MeasuredAccount::Unreported => true,
+        MeasuredAccount::Unreported => !in_band,
     };
-    if !matches_reading
-        || !checked.is_ok_and(|identity| identity.scope == selected.scope)
-        || Account::load(vault, &request.id, key).as_ref() != Ok(&selected)
-    {
+    if !matches_reading || Account::load(vault, &request.id, key).as_ref() != Ok(&selected) {
         return Err(Failure::NeedsAuth);
     }
     value
@@ -239,5 +253,7 @@ pub fn identify(
         return Err(Failure::Invalid);
     }
     select_folder(&mut request, &folder, default_folder)?;
-    Account::new(probe(&request)?, folder, default_folder)
+    let mut profile = Account::new(probe(&request)?, folder, default_folder)?;
+    profile.require_codex_account_id = request.require_codex_account_id;
+    Ok(profile)
 }

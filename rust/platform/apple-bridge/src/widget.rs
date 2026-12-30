@@ -431,7 +431,13 @@ impl Context<'_> {
             .history
             .as_ref()
             .filter(|h| h.state.readable() && !h.days.is_empty());
-        if row.limits.state == State::AccessDenied && local.is_none() && history.is_none() {
+        let local_metric =
+            self.request.kind == Kind::Metric && self.request.metric == Metric::TodayTokens;
+        if !local_metric
+            && row.limits.state == State::AccessDenied
+            && local.is_none()
+            && history.is_none()
+        {
             return self.empty(State::AccessDenied, false);
         }
         let limits =
@@ -523,6 +529,52 @@ impl Context<'_> {
         })
     }
 
+    fn empty_tokens(&self, row: &Provider) -> Entry {
+        let r = self.request;
+        let (state, label, note) = match row.local_usage.as_ref().map(|u| u.state) {
+            Some(State::Loading) => return self.empty(State::Loading, false),
+            Some(state @ (State::AccessDenied | State::Error)) => (
+                state,
+                r.text("기록을 읽을 수 없음", "Cannot read usage"),
+                r.text(
+                    "세션 파일 접근 권한을 확인하세요.",
+                    "Check access to the session files.",
+                ),
+            ),
+            Some(State::Disabled) => (
+                State::Disabled,
+                r.text("기기 기록 수집 꺼짐", "Collection is off"),
+                r.text(
+                    "제공업체 설정에서 수집을 켜세요.",
+                    "Turn on collection in Providers.",
+                ),
+            ),
+            _ if matches!(row.id.as_str(), "codex" | "claude") => (
+                State::Unavailable,
+                r.text("로컬 사용량 없음", "No local usage"),
+                r.text(
+                    "세션을 시작한 뒤 CodeRim에서 새로고침하세요.",
+                    "Start a session, then refresh in CodeRim.",
+                ),
+            ),
+            _ => (
+                State::Unsupported,
+                r.text("기기 기록 미지원", "No local tracking"),
+                r.text(
+                    "Codex 또는 Claude Code를 선택하세요.",
+                    "Choose Codex or Claude Code.",
+                ),
+            ),
+        };
+        Entry {
+            mode: "empty",
+            state,
+            label: label.into(),
+            note: note.into(),
+            ..Entry::default()
+        }
+    }
+
     fn metric(
         &self,
         row: &Provider,
@@ -538,9 +590,7 @@ impl Context<'_> {
             other => other,
         };
         match metric {
-            Metric::TodayTokens => self
-                .tokens(local)
-                .unwrap_or_else(|| self.empty(row.limits.state, false)),
+            Metric::TodayTokens => self.tokens(local).unwrap_or_else(|| self.empty_tokens(row)),
             Metric::TodayCost | Metric::MonthCost => {
                 self.cost(metric == Metric::TodayCost, history)
             }

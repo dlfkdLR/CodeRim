@@ -4,6 +4,10 @@ use super::*;
 use coderim_presentation::notch::{Limit, Session, SessionPhase};
 use objc2::rc::autoreleasepool;
 
+pub(in crate::native) fn reading_without_pointer(n: &Notch) -> bool {
+    n.assisted.get() && n.clear_deadline.get().is_none() && n.fold_deadline.get().is_none()
+}
+
 /// Keep re-renders triggered by real AppKit events on the same reference
 /// viewport. The real monitor and its accessibility settings stay untouched.
 pub(in crate::native) fn on_viewport(
@@ -55,7 +59,7 @@ fn text_heights(p: Layout) -> Result<(), String> {
     for scale in [1., 1.25, 1.5] {
         for label in &labels {
             let measure = || {
-                paint::Text::new(label, px(18.) / 0.714 * scale, 0., &paint::white(1.), false)
+                paint::Text::new(label, card::BODY_FONT * scale, 0., &paint::white(1.), false)
                     .height(width)
             };
             let (a, b) = (measure(), measure());
@@ -75,6 +79,59 @@ fn text_heights(p: Layout) -> Result<(), String> {
     Ok(())
 }
 
+fn summary_labels(display: Display) -> Result<(), String> {
+    use coderim_presentation::Size;
+    let mut count = 0;
+    for edge in [Edge::Left, Edge::Right, Edge::Top, Edge::Bottom] {
+        for size in [Size::Small, Size::Medium, Size::Large] {
+            let state = DesktopState {
+                edge,
+                size,
+                ..DesktopState::sample()
+            };
+            let p = Layout::on_display(display, &state, true, 0);
+            let slot = p.slot(0);
+            let center = paint::point(p.ring_center(0, 0.));
+            for ko in [true, false] {
+                let mut ring = state.rings[0].clone();
+                let local = [0, 1, 999, 1_000, 123_456, 999_949, 1_234_567_890, i64::MAX]
+                    .into_iter()
+                    .map(|n| (Some(n), false, false));
+                for (total, stale, partial) in
+                    local.chain([(None, true, false), (None, false, true)])
+                {
+                    ring.card.device_tokens = total;
+                    ring.card.stale = stale;
+                    ring.card.partial = partial;
+                    ring.used_percent = total.is_none().then_some(99.99);
+                    let (value, caption) = scene::summary_label(&ring, false, ko);
+                    let caption = caption.ok_or("Missing summary caption")?;
+                    let mut top = center.y - 22. * p.scale;
+                    for (line, area) in scene::summary_lines(center, p.scale, &value, caption) {
+                        if area.top() > top + 1e-6
+                            || area.y < slot.y
+                            || area.x < slot.x
+                            || area.right() > slot.right()
+                            || area.height <= 0.
+                            || line.size().width <= 0.
+                        {
+                            return Err(format!(
+                                "Summary label outside {edge:?} {size:?} ring slot {slot:?}: {area:?}"
+                            ));
+                        }
+                        top = area.y;
+                    }
+                    count += 1;
+                }
+            }
+        }
+    }
+    println!(
+        "PASS {count} device token and incomplete quota labels inside their ring slots, all sizes and edges in English and Korean"
+    );
+    Ok(())
+}
+
 fn card(p: Layout, windows: usize, groups: usize, flags: usize, n: usize) -> Result<(), String> {
     let mut state = DesktopState {
         ko: true,
@@ -85,7 +142,11 @@ fn card(p: Layout, windows: usize, groups: usize, flags: usize, n: usize) -> Res
     let mut access = Access::current(&state);
     access.text_scale = [1., 1.25, 1.5][flags % 3];
     let model = &mut state.rings[0].card;
-    model.today = (flags & 2 != 0).then(|| "1,200".into());
+    model.today = (flags & 2 != 0).then(|| match flags {
+        3 | 7 => coderim_presentation::count(i64::MAX, false),
+        2 => "1,200 · 일부 기록".into(),
+        _ => "1,200".into(),
+    });
     if flags & 4 == 0 {
         model.account = None;
         model.plan = None;
@@ -129,18 +190,29 @@ fn card(p: Layout, windows: usize, groups: usize, flags: usize, n: usize) -> Res
     }
     let h = tip.content.height;
     let frame = tip.frame(p, 0.).body;
-    if !h.is_finite()
-        || h + 1e-6 < frame.height
-        || frame.height > p.card_height + 1e-6
-        || tip
-            .content
-            .links
-            .iter()
-            .any(|l| l.frame.width <= 0. || l.frame.height <= 0.)
-    {
+    if !h.is_finite() || h + 1e-6 < frame.height || frame.height > p.card_height + 1e-6 {
         return Err(format!(
             "Invalid card {windows}/{groups}/{flags}/{n}: {frame:?}"
         ));
+    }
+    for (i, link) in tip.content.links.iter().enumerate() {
+        let f = link.frame;
+        let overlap = tip.content.links[..i]
+            .iter()
+            .position(|other| f.intersection(other.frame).is_some());
+        if link.label.is_empty()
+            || f.x < 0.
+            || f.y < 0.
+            || f.right() > p.card_width
+            || f.top() > h
+            || f.width < 20.
+            || f.height < 20.
+            || overlap.is_some()
+        {
+            return Err(format!(
+                "Invalid card target {i} in {windows}/{groups}/{flags}/{n}: {f:?}, overlap={overlap:?}"
+            ));
+        }
     }
     tip.scroll_by(h);
     let last = tip.content.links.len() - 1;
@@ -164,6 +236,7 @@ pub(in crate::native) fn measurements() -> Result<(), String> {
         0,
     );
     autoreleasepool(|_| text_heights(p))?;
+    autoreleasepool(|_| summary_labels(p.display))?;
     let mut count = 0;
     for windows in [0, 1, 2, 4, 10] {
         for groups in [0, 1, 2, 5] {
@@ -176,7 +249,7 @@ pub(in crate::native) fn measurements() -> Result<(), String> {
         }
     }
     println!(
-        "PASS {count} measured Korean card layouts with reachable footers and 456 text measurements at 100/125/150%"
+        "PASS {count} measured Korean card layouts with reachable footers, separate 20pt action targets and 456 text measurements at 100/125/150%"
     );
     Ok(())
 }
@@ -228,7 +301,7 @@ pub(in crate::native) fn cursors(mtm: MainThreadMarker) -> Result<(), String> {
                 let controls = flags & 8 != 0 && expanded;
                 let p = Layout::on_display(display, &state, expanded, 0);
                 n.panel.setFrame_display(p.frame.into(), false);
-                let mut d = Drawing::new(p, &state, 0.);
+                let mut d = Drawing::new(p, &state, 0., Access::current(&state));
                 d.interactive = !menu;
                 d.update(p, &state, selected, controls, false, 0.);
                 n.surface.ivars().replace(Some(d));

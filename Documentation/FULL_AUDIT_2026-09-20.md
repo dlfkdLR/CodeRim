@@ -90,7 +90,7 @@
 
 ### SEC-001 — Medium: lookalike issuer가 신뢰 경계를 통과
 
-- **파일/위치:** [Sources/CodeRim/Notch/GrokCredentials.swift](../Sources/CodeRim/Notch/GrokCredentials.swift), isTrusted
+- **파일/위치:** [Sources/CodeRim/Notch/GrokCredentials.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/GrokCredentials.swift), isTrusted
 - **재현:** https://auth.x.ai.example.invalid::cli 키를 넣은 합성 항목을 로드
 - **원인:** 단순 문자열 prefix 비교
 - **영향:** 다른 issuer의 로컬 자격 증명을 xAI 용도로 오인
@@ -99,7 +99,7 @@
 
 ### SEC-002 — Medium: 같은 호스트의 다른 포트로 credential header가 전달
 
-- **파일/위치:** [Sources/CodeRim/Notch/BoundedHTTP.swift](../Sources/CodeRim/Notch/BoundedHTTP.swift), redirect handling
+- **파일/위치:** [Sources/CodeRim/Notch/BoundedHTTP.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/BoundedHTTP.swift), redirect handling
 - **재현:** 동일 127.0.0.1의 서로 다른 포트 사이에서 redirect
 - **원인:** host만 비교하여 scheme/port를 누락
 - **영향:** 다른 origin에 쿠키·토큰 노출 가능
@@ -108,7 +108,7 @@
 
 ### SEC-003 — Low: 공개 오류 로그에 내부 요청 URL·조직 식별자 포함 가능
 
-- **파일/위치:** [Sources/CodeRim/Notch/NotchUsageStore.swift](../Sources/CodeRim/Notch/NotchUsageStore.swift), failure logging
+- **파일/위치:** [Sources/CodeRim/Notch/NotchUsageStore.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchUsageStore.swift), failure logging
 - **재현:** Command Code orgId가 들어간 실패 URL의 NSError를 합성
 - **원인:** raw Error를 privacy public으로 기록
 - **영향:** 진단 로그에 조직 식별 정보 노출; 토큰 노출은 관측하지 않음
@@ -117,7 +117,7 @@
 
 ### SEC-004 — Medium: 선택 Keychain 테스트가 실제 서비스의 항목을 덮거나 삭제
 
-- **파일/위치:** [Tests/CodeRimTests/Notch/OllamaUsageTests.swift](../Tests/CodeRimTests/Notch/OllamaUsageTests.swift), credential integration fixture
+- **파일/위치:** [Tests/CodeRimTests/Notch/OllamaUsageTests.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/Notch/OllamaUsageTests.swift), credential integration fixture
 - **재현:** 기존 테스트의 store/delete가 production service를 사용
 - **원인:** 테스트 저장소 식별자 주입 불가
 - **영향:** 개발자의 저장 자격 증명 손실 가능
@@ -135,7 +135,7 @@
 
 ### BUG-001 — Medium: Int64 최댓값과 큰 외부 count에서 정수 변환 trap
 
-- **파일/위치:** [Sources/CodeRim/Limits/AccountLimitProvider.swift](../Sources/CodeRim/Limits/AccountLimitProvider.swift), integer / response ID parsing
+- **파일/위치:** [Sources/CodeRim/Limits/AccountLimitProvider.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Limits/AccountLimitProvider.swift), integer / response ID parsing
 - **재현:** 9223372036854775807,1e30,bool,소수 RPC ID fixture
 - **원인:** Double 반올림 후 강제 Int 변환
 - **영향:** 앱 종료 또는 잘못된 RPC 응답 매칭
@@ -144,7 +144,7 @@
 
 ### BUG-002 — Medium: 극단적인 날짜가 reset/elapsed 표시를 종료
 
-- **파일/위치:** [Sources/CodeRim/Notch/ResetCopy.swift](../Sources/CodeRim/Notch/ResetCopy.swift), text; ElapsedCopy; LimitFreshness
+- **파일/위치:** [Sources/CodeRim/Notch/ResetCopy.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/ResetCopy.swift), text; ElapsedCopy; LimitFreshness
 - **재현:** resetsAt 1e308 및 statusUpdatedAt -1e308
 - **원인:** 표시 계층의 무조건 Int 변환
 - **영향:** 외부 응답 또는 활동 레코드로 앱 종료
@@ -153,7 +153,7 @@
 
 ### BUG-003 — Medium: 짧은 동일 세션 archive가 이미지 수를 1에서 0으로 덮음
 
-- **파일/위치:** [Sources/CodeRim/Persistence/SQLiteDatabase.swift](../Sources/CodeRim/Persistence/SQLiteDatabase.swift), metadata checkpoint upsert / schema 17
+- **파일/위치:** [Sources/CodeRim/Persistence/SQLiteDatabase.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Persistence/SQLiteDatabase.swift), metadata checkpoint upsert / schema 17
 - **재현:** full [metadata,token,image] 뒤 prefix [metadata,token] 수집
 - **원인:** 파일별 counter가 세션 공통 metadata를 덮어씀
 - **영향:** 이미지 수 유실; unchanged refresh로 복원되지 않음
@@ -162,7 +162,7 @@
 
 ### BUG-004 — Medium: 이전 계정의 늦은 응답이 새 계정 placeholder를 제거
 
-- **파일/위치:** [Sources/CodeRim/Notch/NotchUsageStore.swift](../Sources/CodeRim/Notch/NotchUsageStore.swift), refresh apply generation guard
+- **파일/위치:** [Sources/CodeRim/Notch/NotchUsageStore.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchUsageStore.swift), refresh apply generation guard
 - **재현:** fetch 대기 중 invalidateAccount 후 이전 응답 완료
 - **원인:** version 확인과 absent snapshot 제거 순서
 - **영향:** 계정 변경 직후 ring/한도 상태 소실
@@ -207,7 +207,7 @@
 
 ### BUG-009 — Medium: Settings Usage에서 명시적 새로고침 액션 누락
 
-- **파일/위치:** [Sources/CodeRim/MenuBar/MenuPopoverView.swift](../Sources/CodeRim/MenuBar/MenuPopoverView.swift), embedded header refresh
+- **파일/위치:** [Sources/CodeRim/MenuBar/MenuPopoverView.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/MenuBar/MenuPopoverView.swift), embedded header refresh
 - **재현:** embedded mode에서 footer 없는 Usage 열기
 - **원인:** compact footer를 숨기면서 유일한 refresh도 숨김
 - **영향:** 수동 모드에서 현재 한도/토큰 갱신 경로 부족
@@ -216,7 +216,7 @@
 
 ### BUG-010 — Medium: 이동 취소·늦은 completion·표시 정책 변경 경합
 
-- **파일/위치:** [Sources/CodeRim/Notch/NotchWindowController.swift](../Sources/CodeRim/Notch/NotchWindowController.swift), apply(edge:) / apply(visibility:)
+- **파일/위치:** [Sources/CodeRim/Notch/NotchWindowController.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchWindowController.swift), apply(edge:) / apply(visibility:)
 - **재현:** top 요청 후 원래 edge 복귀; completion 누락; folded 상태에서 alwaysShow 변경
 - **원인:** 중간 target 및 compositor completion에 의존, 시작 상태 capture
 - **영향:** 잘못된 edge/접힌 alwaysShow/끝나지 않는 이동
@@ -225,7 +225,7 @@
 
 ### BUG-011 — Medium: 선택 공급자가 많으면 ring이 화면 밖으로 밀림
 
-- **파일/위치:** [Sources/CodeRim/Notch/NotchViewModel.swift](../Sources/CodeRim/Notch/NotchViewModel.swift), visibleCapacity / visibleSnapshots
+- **파일/위치:** [Sources/CodeRim/Notch/NotchViewModel.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchViewModel.swift), visibleCapacity / visibleSnapshots
 - **재현:** 1440x900 right에 10 공급자: 앞 두 ring이 화면 밖
 - **원인:** 전체 count로 무제한 shape length 계산
 - **영향:** 앞/뒤 공급자와 컨트롤 접근 불가
@@ -234,7 +234,7 @@
 
 ### BUG-012 — Medium: Ollama 모델 수가 많으면 상세 카드 내용이 잘림
 
-- **파일/위치:** [Sources/CodeRim/Notch/TooltipCard.swift](../Sources/CodeRim/Notch/TooltipCard.swift), TooltipShell / maxHeight
+- **파일/위치:** [Sources/CodeRim/Notch/TooltipCard.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/TooltipCard.swift), TooltipShell / maxHeight
 - **재현:** 30 model count rows: natural675.87pt >334.29pt reserve
 - **원인:** 최대 4개 quota window를 모든 provider 최대 크기로 가정
 - **영향:** 아래쪽 사용량과 활동 내역 접근 불가
@@ -243,7 +243,7 @@
 
 ### BUG-013 — Low: 레이아웃 테스트가 실제 기본 DB/계정 reader에 접근 가능
 
-- **파일/위치:** [Tests/CodeRimTests/LayoutUsageIsolation.swift](../Tests/CodeRimTests/LayoutUsageIsolation.swift), layout store factory
+- **파일/위치:** [Tests/CodeRimTests/LayoutUsageIsolation.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/LayoutUsageIsolation.swift), layout store factory
 - **재현:** UsageStore()/ProfileUsageStore() 기본값으로 layout 실행
 - **원인:** UI 테스트 fixture에 production defaults 사용
 - **영향:** 테스트 오염·사용자 데이터 접근·비결정적 외부 호출
@@ -252,7 +252,7 @@
 
 ### BUG-014 — Medium: 현재 작업본에서 공개된 legacy rename/Homebrew 보호가 빠짐
 
-- **파일/위치:** [Sources/CodeRim/Services/AppIdentityMigration.swift](../Sources/CodeRim/Services/AppIdentityMigration.swift), published migration restoration
+- **파일/위치:** [Sources/CodeRim/Services/AppIdentityMigration.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Services/AppIdentityMigration.swift), published migration restoration
 - **재현:** b9902c4와 snapshot byte comparison
 - **원인:** dirty 이전 branch에 release fix가 누락
 - **영향:** 향후 release에서 기존 앱 이름·아이콘 문제가 재발
@@ -261,7 +261,7 @@
 
 ### BUG-015 — Low: native 애니메이션 테스트가 사용자 설정·커서와 부정확한 대기에 의존
 
-- **파일/위치:** [Tests/CodeRimTests/Notch/NotchRenderTests.swift](../Tests/CodeRimTests/Notch/NotchRenderTests.swift), NotchEdgeCrossfadeTests / NotchEdgeArrivalTests
+- **파일/위치:** [Tests/CodeRimTests/Notch/NotchRenderTests.swift](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/Notch/NotchRenderTests.swift), NotchEdgeCrossfadeTests / NotchEdgeArrivalTests
 - **재현:** 원격 CI의 nominal 4초 대기 두 번이 포함된 testItLandsFoldedAndThenOpens가 42.395초 소요. Reduce Motion 및 실제 마우스 위치도 고정하지 않아 fade 우회 또는 hover fold 가능.
 - **원인:** pump 횟수에 0.02를 곱한 값을 실제 경과 시간으로 취급하고, 애니메이션 검사가 OS 설정과 사용자 커서를 공유.
 - **영향:** 테스트 지연과 관련 없는 상태 변경으로 실제 fade 문제의 진단이 흐려짐.

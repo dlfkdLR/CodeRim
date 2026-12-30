@@ -13,47 +13,13 @@ impl Page {
         let [back, desc, ..] = model.rows.as_slice() else {
             return false;
         };
-        if !matches!(
-            back.action,
-            Some(DesktopAction::OpenSection(
-                Section::Providers | Section::Notch
-            ))
-        ) || desc.action.is_some()
-        {
+        if !matches!(back.action, Some(DesktopAction::OpenSection(_))) || desc.action.is_some() {
             return false;
         }
+        // The unified toolbar owns Back even when the document is scrolled.
         let mtm = self.mtm;
         let x = Self::PAD;
-        let nav = Button::new(
-            mtm,
-            &back.title,
-            NSRect::ZERO,
-            Click::Send(back.action.clone().expect("validated back action")),
-            false,
-        );
-        nav.setBordered(false);
-        nav.icon("chevron.backward", &back.title);
-        nav.setImagePosition(NSCellImagePosition::ImageLeading);
-        nav.setContentTintColor(Some(&NSColor::controlAccentColor()));
-        nav.setTitle(&NSString::from_str(&format!("  {}", back.title)));
-        nav.sizeToFit();
-        let width = (nav.frame().size.width + 4.).min(self.width * 0.58);
-        nav.setFrame(rect(x - 2., self.y, width, 26.));
-        self.view.addSubview(&nav);
-        let all = self.wrapped(
-            &back.detail,
-            11.,
-            0.,
-            &NSColor::secondaryLabelColor(),
-            rect(
-                x + width + 8.,
-                self.y + 5.,
-                self.width - width - 8.,
-                17. * self.scale,
-            ),
-        );
-        all.setAlignment(NSTextAlignment::Right);
-        self.y += all.frame().size.height.max(21.) + 12.;
+        self.y += 5.;
         let top = self.y;
         let background = self.panel();
         let ring = model.rings.iter().find(|s| &s.id == id);

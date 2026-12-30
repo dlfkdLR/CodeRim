@@ -23,6 +23,59 @@ pub enum Authorization {
     Denied,
 }
 
+/// Sparkle owns the persisted preferences. This is a snapshot for the desktop UI.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UpdateMode {
+    Manual,
+    Notify,
+    Install,
+}
+
+impl UpdateMode {
+    /// The mode selector and its native target use one ordering. Sparkle is
+    /// still the source of truth for the current selection.
+    pub const ALL: [Self; 3] = [Self::Manual, Self::Notify, Self::Install];
+
+    pub fn options(self, ko: bool) -> crate::Options {
+        let labels = Self::ALL.map(|mode| match (mode, ko) {
+            (Self::Manual, true) => "수동 확인",
+            (Self::Notify, true) => "새 버전 알림",
+            (Self::Install, true) => "자동 설치",
+            (Self::Manual, false) => "Manual",
+            (Self::Notify, false) => "Notify me",
+            (Self::Install, false) => "Auto-install",
+        });
+        crate::Options {
+            selection: Self::ALL.iter().position(|mode| *mode == self).unwrap(),
+            labels: labels.into_iter().map(str::to_owned).collect(),
+            segmented: false,
+        }
+    }
+
+    pub fn checks(self) -> bool {
+        self != Self::Manual
+    }
+    pub fn installs(self) -> bool {
+        self == Self::Install
+    }
+
+    pub fn toggle_checks(self) -> Self {
+        if self.checks() {
+            Self::Manual
+        } else {
+            Self::Notify
+        }
+    }
+
+    pub fn toggle_install(self) -> Self {
+        if self.installs() {
+            Self::Notify
+        } else {
+            Self::Install
+        }
+    }
+}
+
 /// Read-only OS observations. Returning from Settings does not grant consent
 /// to enable any CodeRim preference.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -30,7 +83,7 @@ pub struct SystemStatus {
     pub login: Option<bool>,
     pub needs_approval: bool,
     pub notifications: Authorization,
-    pub automatic_updates: Option<bool>,
+    pub automatic_updates: Option<UpdateMode>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

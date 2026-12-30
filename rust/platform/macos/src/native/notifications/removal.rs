@@ -8,7 +8,6 @@ use std::ptr::NonNull;
 #[derive(Clone, Copy)]
 pub(super) enum Removal {
     OlderLaunch,
-    Privacy(u64),
     Tasks(u64),
 }
 
@@ -37,7 +36,6 @@ impl Removal {
         let current = key.starts_with(prefix);
         match self {
             Self::OlderLaunch => !current,
-            Self::Privacy(through) => !current || serial <= through,
             Self::Tasks(through) => current && target != "usage" && serial <= through,
         }
     }

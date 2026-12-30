@@ -173,6 +173,7 @@ class Checks(unittest.TestCase):
 
     def test_mac_record_rejects_stale_inputs_identity_signing_and_architecture(self):
         names = {"rust/Cargo.toml", "rust/Cargo.lock", "rust/rust-toolchain.toml",
+                 "Config/RustPreview.env", "rust/apple/mac_channel.py", "rust/apple/mac_appcast.py",
                  "rust/apple/macos.py", "rust/apple/mac_distribution.py",
                  "rust/platform/macos/src/lib.rs", "rust/platform/apple-bridge/src/lib.rs",
                  "rust/crates/runtime/src/lib.rs", "rust/apps/desktop/src/main.rs", p.CATALOG,
@@ -182,7 +183,7 @@ class Checks(unittest.TestCase):
         record = {"inputs": values, "version": VERSION, "baseCommit": HEAD, "architectures": p.MAC_ARCHES,
                   "inputDigest": p.sha(json.dumps(values, sort_keys=True).encode()),
                   "codeSigning": "ad hoc", "identifier": p.MAC_ID, "build": "20141.1",
-                  "notarized": False, "sparkleFeedConfigured": False, "rustc": "rustc 1.99.1 (ab12 2026-05-04)",
+                  "notarized": False, "sparkleFeedConfigured": True, "rustc": "rustc 1.99.1 (ab12 2026-05-04)",
                   "xcode": ["Xcode 27.3", "Build version 27C47"], "private": "do-not-copy"}
         p.emit(self.src, record)
         actual = p.mac_record(self.src, source, self.out / "evidence.json")
@@ -191,7 +192,7 @@ class Checks(unittest.TestCase):
         with self.assertRaises(p.Invalid):
             p.mac_record(self.src, {**source, "inputs": {**values, p.CATALOG: "f" * 64}})
         for field, value in [("inputDigest", HASH), ("version", "old"), ("architectures", p.MAC_ARCHES[:1]),
-                             ("notarized", True), ("sparkleFeedConfigured", True), ("baseCommit", "other")]:
+                             ("notarized", True), ("sparkleFeedConfigured", False), ("baseCommit", "other")]:
             self.src.write_text(json.dumps({**record, field: value}))
             with self.assertRaises(p.Invalid):
                 p.mac_record(self.src, source)
@@ -208,6 +209,7 @@ class Checks(unittest.TestCase):
   desc "Local usage and limits in the menu bar"
   homepage "https://github.com/dlfkdLR/CodeRim"
 
+  auto_updates true
   depends_on macos: :sonoma
 
   app "CodeRim Preview.app"

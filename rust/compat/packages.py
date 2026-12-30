@@ -19,6 +19,9 @@ import xml.etree.ElementTree as XML
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "rust/apple"))
+from mac_channel import channel as mac_channel
+
 MAC_ID = "dev.coderim.CodeRim.RustPreview"
 PHONE_ID = MAC_ID + ".Mobile"
 CATALOG = "rust/crates/contracts/resources/providers.json"
@@ -35,7 +38,7 @@ SITE_FILES = {
     "robots.txt", "sitemap.xml", "vercel.json",
 }
 STATIC_INPUTS = {"website/" + name for name in SITE_FILES} | {
-    "rust/Cargo.toml", "rust/Cargo.lock", "rust/rust-toolchain.toml", "rust/dependencies.csv",
+    "Config/RustPreview.env", "rust/Cargo.toml", "rust/Cargo.lock", "rust/rust-toolchain.toml", "rust/dependencies.csv",
     "rust/apps/site/resources/page.html", "website/scripts/test-language.py",
     "rust/dependencies.py", "rust/crates/mobile/README.md", "rust/crates/providers/README.md",
     "Tests/Scripts/rust_validation_tests.py", "Tests/Scripts/companion_cli_tests.py",
@@ -53,7 +56,7 @@ SOURCE_EXT = {".rs", ".toml", ".py", ".swift", ".strings", ".command", ".modulem
               ".sh", ".ps1", ".manifest", ".wxs", ".cs", ".csproj", ".mjs", ".sql", ".xml"}
 SOURCE_TREES = ("rust/apps", "rust/crates", "rust/platform", "rust/apple", "rust/compat", "rust/xtask",
                 "MobileRelay/test", "MobileRelay/src")
-RESOURCE_TREES = ("Tests/Fixtures", "website/assets", WIN_ASSETS + "/ProviderLogos", STORE + "/Assets",
+RESOURCE_TREES = ("Assets/GlyphOutlines", "Tests/Fixtures", "website/assets", WIN_ASSETS + "/ProviderLogos", STORE + "/Assets",
                   MAC_ASSETS + "/ProviderLogos", "iOS/CodeRimMobile/Assets.xcassets")
 IGNORED_DIRS = {"target", "dist", "__pycache__", "node_modules", "DerivedData", "obj"}
 
@@ -318,6 +321,7 @@ def mac_record(file, source, evidence=None):
     report = load(file)
     inputs = report["inputs"]
     required = {"rust/Cargo.toml", "rust/Cargo.lock", "rust/rust-toolchain.toml",
+                "Config/RustPreview.env", "rust/apple/mac_channel.py", "rust/apple/mac_appcast.py",
                 "rust/apple/macos.py", "rust/apple/mac_distribution.py",
                 "rust/platform/macos/src/lib.rs", "rust/platform/apple-bridge/src/lib.rs",
                 "rust/crates/runtime/src/lib.rs", "rust/apps/desktop/src/main.rs", CATALOG,
@@ -326,7 +330,7 @@ def mac_record(file, source, evidence=None):
             and report["build"] == apple_version(source["version"])[1]
             and report["architectures"] == MAC_ARCHES and report["identifier"] == MAC_ID
             and report["codeSigning"] == "ad hoc" and report["notarized"] is False
-            and report["sparkleFeedConfigured"] is False, "Mac build provenance")
+            and report["sparkleFeedConfigured"] is True, "Mac build provenance")
     require(required <= inputs.keys() and inputs.items() <= source["inputs"].items()
             and report["inputDigest"] == sha(json.dumps(inputs, sort_keys=True).encode()),
             "Mac input hashes")
@@ -361,7 +365,7 @@ def mac_signing(app):
 def mac_resources(app, source):
     inputs = source["inputs"]
     resources = app / "Contents/Resources"
-    expected = {"providers.json": CATALOG, "pricing.json": PRICING, "LICENSE": "LICENSE",
+    expected = {"NOTICE.txt": "NOTICE", "providers.json": CATALOG, "pricing.json": PRICING, "LICENSE": "LICENSE",
                 "AppIcon.icns": "Assets/AppIcon.icns",
                 "ThirdPartyLicenses/CodexBar.txt": MAC_ASSETS + "/ThirdPartyLicenses/CodexBar.txt"}
     for name in ("LaunchClaude.command", "LaunchCodex.command"):
@@ -411,6 +415,7 @@ def local_cask(data, original, final, version, checksum):
   desc "Local usage and limits in the menu bar"
   homepage "https://github.com/dlfkdLR/CodeRim"
 
+  auto_updates true
   depends_on macos: :sonoma
 
   app "CodeRim Preview.app"
@@ -430,9 +435,9 @@ def mac_package(work, dest, final, source):
     app = work / "CodeRim Preview.app"
     entries = tree(app, mac=True)
     info = apple_info(app / "Contents", version, MAC_ID, "coderim-desktop")
-    require(info["CodeRimPreviewVersion"] == version and "SUFeedURL" not in info
-            and all(info.get(k) is False for k in ("SUAllowsAutomaticUpdates", "SUAutomaticallyUpdate",
-                                                     "SUEnableAutomaticChecks")), "Mac update settings")
+    settings = {k: v for k, v in info.items() if k.startswith("SU")}
+    require(info["CodeRimPreviewVersion"] == version
+            and plistlib.dumps(settings) == plistlib.dumps(mac_channel()), "Mac update settings")
     apple_info(app / "Contents/PlugIns/CodeRimWidget.appex/Contents",
                version, MAC_ID + ".widget", "CodeRimWidget", extension=True)
     mac_signing(app)
@@ -446,7 +451,7 @@ def mac_package(work, dest, final, source):
     return {**record, "builder": "rust/apple/macos.py", "inputChecksums": sums,
             "buildRecord": "evidence/macOS/macos-build.json",
             "appTreeDigest": sha(canonical(entries)), "signature": "ad-hoc",
-            "notarized": False, "automaticUpdates": False,
+            "notarized": False, "automaticUpdates": settings["SUAutomaticallyUpdate"],
             "limitations": ["Local Cask is tied to this folder.", "No Developer ID or notarization."]}
 
 

@@ -1,5 +1,5 @@
 //! Only reached from the explicit synthetic flow. The visible values are
-//! loaded through the engine's actual store, account and privacy boundaries.
+//! loaded through the engine's actual store and account boundaries.
 use super::*;
 use crate::native::chart::Plot;
 use coderim_presentation::usage::{Item, PlotStyle, Unit};

@@ -1,6 +1,31 @@
 use super::*;
 use std::ptr::NonNull;
 
+fn pointer_navigation(
+    previous: Option<NSPoint>,
+    current: NSPoint,
+    was_inside: bool,
+    inside: bool,
+) -> bool {
+    (inside || was_inside) && previous.is_some_and(|p| p != current)
+}
+
+#[test]
+fn stationary_pointer_and_unrelated_motion_do_not_end_accessibility_navigation() {
+    let p = NSPoint::new(10., 20.);
+    let q = NSPoint::new(10., 21.);
+    for was_inside in [true, false] {
+        for inside in [true, false] {
+            assert!(!pointer_navigation(None, p, was_inside, inside));
+            assert!(!pointer_navigation(Some(p), p, was_inside, inside));
+            assert_eq!(
+                pointer_navigation(Some(p), q, was_inside, inside),
+                was_inside || inside
+            );
+        }
+    }
+}
+
 impl Notch {
     pub(super) fn watch(&self) {
         if !self.monitors.borrow().is_empty() {
@@ -49,7 +74,7 @@ impl Notch {
         if self.drag_state.get().is_some()
             || self.popup.borrow().is_some()
             || self.edge.get().is_some()
-            || !model.visible
+            || !model.notch_visible()
             || !self.panel.isVisible()
         {
             return;
@@ -57,8 +82,23 @@ impl Notch {
         let point = self.panel.convertPointFromScreen(NSEvent::mouseLocation());
         self.inspect(point, model);
     }
+    // VoiceOver and keyboard navigation have no corresponding pointer enter.
+    // A display poll must keep pass-through current without dismissing the
+    // selection, even if the pointer rests on another service.
+    pub(super) fn assist(&self, on: bool) {
+        if on {
+            self.clear_deadline.set(None);
+            self.fold_deadline.set(None);
+        }
+        if self.assisted.replace(on) != on {
+            self.position_targets();
+        }
+    }
     fn leave_card(&self) {
-        if self.choice.borrow().is_none() || self.clear_deadline.get().is_some() {
+        if self.assisted.get()
+            || self.choice.borrow().is_none()
+            || self.clear_deadline.get().is_some()
+        {
             return;
         }
         let limit = Deadline::new(now(), motion::CARD_GRACE);
@@ -77,7 +117,7 @@ impl Notch {
         });
     }
     pub fn hover(&self, inside: bool, model: &DesktopState) {
-        if self.drag_state.get().is_some() || !model.visible {
+        if self.drag_state.get().is_some() || !model.notch_visible() {
             return;
         }
         let changed = self.hovering.replace(inside) != inside;
@@ -132,10 +172,15 @@ impl Notch {
         if !self.available(model) || self.popup.borrow().is_some() {
             return;
         }
-        self.pointer.set(Some(point));
+        let previous_point = self.pointer.replace(Some(point));
         let Some(mut hit) = self.surface.ivars().borrow().as_ref().map(|d| d.hit(point)) else {
             return;
         };
+        if self.assisted.get()
+            && pointer_navigation(previous_point, point, self.hit.get().inside, hit.inside)
+        {
+            self.assist(false);
+        }
         let opening = hit.inside && self.layout().is_some_and(|p| !p.open);
         self.hover(hit.inside, model);
         // Reduced motion can reveal the entire stack synchronously. In
@@ -170,8 +215,11 @@ impl Notch {
             d.account_dirty = true;
             redraw = true;
         }
-        if let Some(Area::Ring(i)) = hit.area
-            && let Some(r) = self.layout().and_then(|p| model.rings.get(i + p.first))
+        if !self.assisted.get()
+            && let Some(Area::Ring(i)) = hit.area
+            && let Some(r) = self
+                .layout()
+                .and_then(|p| model.notch_rings().nth(i + p.first))
         {
             self.clear_deadline.set(None);
             if self.choice.borrow().as_ref() != Some(&r.id) {
@@ -191,9 +239,10 @@ impl Notch {
         let action = self
             .peek
             .take()
-            .filter(|p| Some(p.serial) == model.expand_serial && !model.privacy)
+            .filter(|p| Some(p.serial) == model.expand_serial)
             .and_then(|p| p.focus(t))?;
         self.expansion.set(None);
+        self.assist(false);
         self.choice.borrow_mut().take();
         self.hovering.set(false);
         self.fold_deadline.set(None);
@@ -204,7 +253,9 @@ impl Notch {
         self.activate_at(intent, shell, now());
     }
     pub(super) fn activate_at(&self, intent: &Intent, shell: &Shell, t: f64) {
-        if !self.panel.isVisible() || self.edge.get().is_some() {
+        // The floating panel can receive a click while another window has
+        // a sheet. Recheck on release, before consuming a peek or refresh.
+        if !self.panel.isVisible() || self.edge.get().is_some() || !shell.can_navigate() {
             return;
         }
         if matches!(intent, Intent::Accounts) {
@@ -213,7 +264,7 @@ impl Notch {
         }
         let action = {
             let model = shell.model.borrow();
-            if !model.visible {
+            if !model.notch_visible() {
                 return;
             }
             match intent {
@@ -232,7 +283,7 @@ impl Notch {
                     }
                     None
                 }
-                Intent::More | Intent::Family(_) => {
+                Intent::More | Intent::Family { .. } => {
                     self.disclose(intent, &model);
                     None
                 }
@@ -242,8 +293,7 @@ impl Notch {
                         Some(action)
                     } else if let Intent::Ring(id, scope) = intent {
                         let Some(r) = model
-                            .rings
-                            .iter()
+                            .notch_rings()
                             .find(|r| &r.id == id && r.card.scope == *scope)
                         else {
                             return;
@@ -277,6 +327,14 @@ impl Notch {
             }
         };
         if let Some(action) = action {
+            if self.assisted.get()
+                && action != DesktopAction::Refresh
+                && !matches!(&action, DesktopAction::Command(key) if key.starts_with("ring-refresh/"))
+            {
+                self.assist(false);
+                self.forget_card();
+                self.render(&shell.model.borrow());
+            }
             shell.dispatch(action);
         }
     }
@@ -299,11 +357,7 @@ impl Notch {
             };
             match intent {
                 Intent::More => card.disclosure.all = !card.disclosure.all,
-                Intent::Family(id) => {
-                    if !card.disclosure.folded.remove(id) {
-                        card.disclosure.folded.insert(id.clone());
-                    }
-                }
+                Intent::Family { id, reveal_all } => card.disclosure.toggle_family(id, *reveal_all),
                 _ => return,
             }
             d.update(
@@ -316,6 +370,11 @@ impl Notch {
             );
         }
         self.sync_targets(model);
+        if self.hit.get().card {
+            // A disclosure can move the card out from under a stationary
+            // pointer. With Reduce Motion there is no next display tick.
+            self.inspect_frame(model);
+        }
         self.surface.setNeedsDisplay(true);
         self.start_frames();
     }
@@ -336,19 +395,26 @@ impl Notch {
         let Some(p) = self.layout().filter(|p| p.open) else {
             return;
         };
-        let Some(first) = p.page(forward, model.rings.len()) else {
+        let Some(first) = p.page(forward, model.notch_count()) else {
             return;
         };
         let selected = self
             .choice
             .borrow()
             .as_ref()
-            .and_then(|choice| model.rings.iter().position(|r| &r.id == choice));
+            .and_then(|choice| model.notch_rings().position(|r| &r.id == choice));
         self.forget_card();
         self.page.set(first);
         if preserve_selection && let Some(previous) = selected {
-            let index = (first + previous.saturating_sub(p.first)).min(model.rings.len() - 1);
-            self.choice.replace(Some(model.rings[index].id.clone()));
+            let index = (first + previous.saturating_sub(p.first)).min(model.notch_count() - 1);
+            self.choice.replace(Some(
+                model
+                    .notch_rings()
+                    .nth(index)
+                    .expect("visible page ring")
+                    .id
+                    .clone(),
+            ));
         }
         self.render(model);
     }
@@ -408,6 +474,9 @@ impl Notch {
         };
         if inside {
             self.position_targets();
+            // Scroll events change the row under the pointer without a
+            // mouse-moved event. Keep hover, cursor and hit testing aligned.
+            self.inspect(point, model);
             self.start_frames();
             return;
         }
@@ -415,7 +484,7 @@ impl Notch {
         if let Some(forward) = wheel.direction(t, x, y) {
             self.wheel.set(wheel);
             if let Some(p) = self.layout()
-                && p.page(forward, model.rings.len()).is_some()
+                && p.page(forward, model.notch_count()).is_some()
             {
                 let screen_point = self.panel.convertPointToScreen(point);
                 self.move_page(forward, model, false);
@@ -423,13 +492,20 @@ impl Notch {
             }
         }
     }
-    pub fn begin_drag(&self, event: &NSEvent, privacy: bool) {
+    fn can_drag(&self) -> bool {
+        let mut allowed = false;
+        active(|shell| allowed = std::ptr::eq(self, &shell.notch) && shell.can_navigate());
+        allowed
+    }
+    pub fn begin_drag(&self, event: &NSEvent) {
         self.pressed.take();
-        if let Some(p) = self.layout() {
+        if let Some(p) = self.layout()
+            && self.can_drag()
+        {
+            self.assist(false);
             let offset = p.offset_points();
             self.drag_state.set(Some(Drag {
                 start: self.panel.convertPointToScreen(event.locationInWindow()),
-                privacy,
                 offset,
                 latest: offset,
             }));
@@ -476,7 +552,7 @@ impl Notch {
                 self.controls.set(false);
             }
         }
-        if drag.latest != drag.offset {
+        if drag.latest != drag.offset && self.can_drag() {
             self.render(&DesktopState {
                 macos_offset_points: Some(drag.latest),
                 ..model.clone()

@@ -9,7 +9,7 @@
 <a id="shell"></a>
 ## 1. 시작과 설정
 
-[Mac 메뉴](../../Sources/CodeRim/App/StatusItemController.swift) · [설정 탐색](../../Sources/CodeRim/Settings/SettingsNavigation.swift) · [General](../../Sources/CodeRim/Settings/Panes/GeneralSettingsView.swift) · [Win 앱](../../Windows/src/CodeRim.Windows/)
+[Mac 메뉴](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/App/StatusItemController.swift) · [설정 탐색](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/SettingsNavigation.swift) · [General](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/GeneralSettingsView.swift) · [Win 앱](../../Windows/src/CodeRim.Windows/)
 
 | ID | 기능 | 범위 | 지금 사용자가 할 수 있는 일 | 결정 | 메모 |
 |---|---|---|---|---|---|
@@ -24,7 +24,7 @@
 <a id="notch"></a>
 ## 2. 화면 가장자리 노치와 알림
 
-[기본값](../../Sources/CodeRim/App/AppPreferences.swift) · [설정 항목](../../Sources/CodeRim/Settings/Panes/NotchSettingsView.swift) · [동작과 배치](../../Sources/CodeRim/Notch/NotchWindowController.swift) · [Windows 동작](../WINDOWS.ko.md)
+[기본값](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/App/AppPreferences.swift) · [설정 항목](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/NotchSettingsView.swift) · [동작과 배치](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchWindowController.swift) · [Windows 동작](../WINDOWS.ko.md)
 
 | ID | 기능 | 범위 | 현재 동작 | 결정 | 메모 |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@
 <a id="activity"></a>
 ## 3. 작업과 세션 활동
 
-[감시기 등록](../../Sources/CodeRim/Notch/NotchController.swift) · [세션 이동](../../Sources/CodeRim/Notch/SessionFocus.swift) · [Win 활동 처리](../../Windows/src/CodeRim.Core/Services/ActivityReader.cs)
+[감시기 등록](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchController.swift) · [세션 이동](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/SessionFocus.swift) · [Win 활동 처리](../../Windows/src/CodeRim.Core/Services/ActivityReader.cs)
 
 | ID | 기능 | 범위 | 현재 동작 | 결정 | 메모 |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@
 <a id="providers"></a>
 ## 4. 제공업체 연결과 한도
 
-[70개 항목](providers.md) · [연결 흐름](../../Sources/CodeRim/Notch/ProviderConnector.swift) · [한도 저장소](../../Sources/CodeRim/Notch/NotchUsageStore.swift) · [Claude 연동](../CLAUDE.ko.md)
+[70개 항목](providers.md) · [연결 흐름](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/ProviderConnector.swift) · [한도 저장소](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchUsageStore.swift) · [Claude 연동](../CLAUDE.ko.md)
 
 | ID | 기능 | 범위 | 현재 동작 | 결정 | 메모 |
 |---|---|---|---|---|---|
@@ -73,7 +73,7 @@
 <a id="accounts"></a>
 ## 5. 계정과 계정 히스토리
 
-[계정 동작](../ACCOUNTS.ko.md) · [Mac 계정 처리](../../Sources/CodeRim/Accounts/) · [프로필](../../Sources/CodeRim/Profile/) · [Win 계정 처리](../../Windows/src/CodeRim.Windows/ViewModels/DashboardStore.NativeAccounts.cs)
+[계정 동작](../ACCOUNTS.ko.md) · [Mac 계정 처리](https://github.com/dlfkdLR/CodeRim/tree/v2.1.41/Sources/CodeRim/Accounts) · [프로필](https://github.com/dlfkdLR/CodeRim/tree/v2.1.41/Sources/CodeRim/Profile) · [Win 계정 처리](../../Windows/src/CodeRim.Windows/ViewModels/DashboardStore.NativeAccounts.cs)
 
 | ID | 기능 | 범위 | 현재 동작 | 결정 | 메모 |
 |---|---|---|---|---|---|
@@ -86,7 +86,7 @@
 <a id="usage"></a>
 ## 6. 토큰 분석과 기록 관리
 
-[사용량 규칙](../USAGE.ko.md) · [분석 화면](../../Sources/CodeRim/Settings/Panes/UsageSettingsAnalytics.swift) · [상세 설정](../../Sources/CodeRim/Settings/Panes/ProviderSettingsView.swift) · [Win 분석](../../Windows/src/CodeRim.Windows/Views/UsagePane.SettingsAnalytics.cs)
+[사용량 규칙](../USAGE.ko.md) · [분석 화면](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/UsageSettingsAnalytics.swift) · [상세 설정](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/ProviderSettingsView.swift) · [Win 분석](../../Windows/src/CodeRim.Windows/Views/UsagePane.SettingsAnalytics.cs)
 
 | ID | 기능 | 범위 | 현재 동작 | 결정 | 메모 |
 |---|---|---|---|---|---|
@@ -109,7 +109,7 @@
 <a id="companions"></a>
 ## 7. CLI와 데스크톱 위젯
 
-[Mac 명령·종료 코드·JSON](../CLI_WIDGETS.ko.md) · [Win CLI](../../Windows/src/CodeRim.CLI/Program.cs) · [위젯 구성](../../Sources/CodeRimWidget/CodeRimWidget.swift)
+[Mac 명령·종료 코드·JSON](../CLI_WIDGETS.ko.md) · [Win CLI](../../Windows/src/CodeRim.CLI/Program.cs) · [위젯 구성](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRimWidget/CodeRimWidget.swift)
 
 | ID | 기능 | 범위 | 현재 동작 | 결정 | 메모 |
 |---|---|---|---|---|---|
@@ -127,7 +127,7 @@
 <a id="mobile"></a>
 ## 8. iPhone과 릴레이
 
-[컴퓨터 연결](../../Sources/CodeRim/Services/MobileConnectionStore.swift) · [Win 연결](../../Windows/src/CodeRim.Windows/Services/MobileConnectionStore.cs) · [iOS 앱](../../iOS/CodeRimMobile/) · [릴레이](../../MobileRelay/src/) · [배포 조건](../IPHONE.ko.md)
+[컴퓨터 연결](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Services/MobileConnectionStore.swift) · [Win 연결](../../Windows/src/CodeRim.Windows/Services/MobileConnectionStore.cs) · [iOS 앱](../../iOS/CodeRimMobile/) · [릴레이](../../MobileRelay/src/) · [배포 조건](../IPHONE.ko.md)
 
 | ID | 기능 | 범위 | 현재 동작 | 결정 | 메모 |
 |---|---|---|---|---|---|

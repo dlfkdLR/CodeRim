@@ -79,16 +79,13 @@ pub(super) fn check(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> R
         "Return missed scoped refresh",
     )?;
     let stale = n.make_menu(&state, false);
-    let hidden = DesktopState {
-        privacy: true,
-        ..state.clone()
-    };
-    shell.apply(hidden.clone());
-    let private = n.make_menu(&hidden, false);
+    let mut changed = state.clone();
+    changed.rings.clear();
+    shell.apply(changed);
     stale.performActionForItemAtIndex(3);
     previous.keyDown(&enter);
     require(
-        private.numberOfItems() == 4 && actions.try_recv().is_err(),
+        actions.try_recv().is_err(),
         "Superseded keyboard or menu target remained actionable",
     )?;
     for case in 0..8 {
@@ -101,7 +98,7 @@ pub(super) fn check(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> R
             2 => {
                 next.rings.remove(0);
             }
-            3 => next.privacy = true,
+            3 => next.visible = false,
             4 => next.task_revision += 1,
             5 => next.rings[0].card.refreshing = true,
             6 => next.rings[0].card.refresh = None,

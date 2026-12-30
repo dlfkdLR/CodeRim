@@ -104,7 +104,7 @@ impl App {
                     &["Automatic", "Time remaining", "Date and time"],
                 ),
             ),
-            "finished-chime" | "waiting-chime" if !p.privacy => {
+            "finished-chime" | "waiting-chime" => {
                 let name = if key == "finished-chime" {
                     &p.finished_chime
                 } else {
@@ -161,9 +161,7 @@ impl App {
                 p.automatic_resets = i == 0;
                 p.relative_resets = i == 1;
             }
-            "finished-chime" | "waiting-chime"
-                if self.paths.profile == Profile::Mac && !p.privacy =>
-            {
+            "finished-chime" | "waiting-chime" if self.paths.profile == Profile::Mac => {
                 let name = options.labels[i].clone();
                 if !self.chimes.contains(&name) {
                     return Ok(());

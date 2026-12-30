@@ -190,7 +190,7 @@ impl Settings {
             .setFrame(rect(width - 3., 0., 6., size.height));
         self.resize_handle.setHidden(hidden || compact);
         self.sidebar.setSubviews(&NSArray::new());
-        let row_h = (34. * scale).min(((size.height - 76.) / 6.).floor());
+        let row_h = (34. * scale).min(((size.height - 40.) / 6.).floor());
         for (i, section) in Section::ALL.iter().copied().enumerate() {
             let title = section.title(ko);
             let selected = section == model.section;
@@ -251,33 +251,6 @@ impl Settings {
             button.setToolTip(Some(&NSString::from_str(title)));
             self.sidebar.addSubview(&button);
         }
-        let privacy = localized(ko, "화면 공유 모드", "Screen sharing mode");
-        let button = Button::new(
-            mtm,
-            "",
-            rect(7., 12., width - 14., 31.),
-            Click::Send(DesktopAction::SetPrivacy(!model.privacy)),
-            false,
-        );
-        button.setBordered(false);
-        button.icon(
-            if model.privacy {
-                "eye.slash.fill"
-            } else {
-                "eye"
-            },
-            privacy,
-        );
-        if !compact {
-            button.setTitle(&NSString::from_str(&format!("  {privacy}")));
-            button.setImagePosition(NSCellImagePosition::ImageLeading);
-            button.setFont(Some(&NSFont::systemFontOfSize(12. * scale)));
-        }
-        if model.privacy {
-            button.setContentTintColor(Some(&NSColor::controlAccentColor()));
-        }
-        button.setAccessibilitySelected(model.privacy);
-        self.sidebar.addSubview(&button);
         if hidden { 0. } else { width }
     }
 }
@@ -382,7 +355,7 @@ impl Settings {
             .selected_provider
             .as_deref()
             .filter(|_| model.section == Section::Providers && !model.reviewing);
-        let back = provider.is_some() || page.is_some_and(|p| p.can_go_back);
+        let back = model.settings_back();
         let section = provider
             .and_then(coderim_contracts::provider)
             .map(|d| d.display_name())
@@ -393,7 +366,6 @@ impl Settings {
         let search = searchable(model);
         let context = Some((
             model.section,
-            model.privacy,
             search,
             page.map_or(0, |p| p.navigation_epoch),
         ));
@@ -448,7 +420,7 @@ impl Settings {
             "arrow.clockwise",
             localized(ko, "모두 새로고침", "Refresh all"),
         );
-        let room = (width - if back { 330. } else { 298. }).max(152.);
+        let room = (width - if back.is_some() { 330. } else { 298. }).max(152.);
         let refresh_w = if refresh { 32. } else { 0. };
         let search_w = if search {
             (room - scope_w - refresh_w).clamp(90., 240.)
@@ -463,7 +435,11 @@ impl Settings {
         self.refresh
             .setFrame(rect(scope_w + search_w + 2., 11., 30., 28.));
         self.search.setHidden(!search);
-        let placeholder = NSString::from_str(if page.is_some() && !scope {
+        let placeholder = NSString::from_str(if model.section == Section::General {
+            localized(ko, "설정 검색", "Search settings")
+        } else if model.section == Section::Providers {
+            localized(ko, "제공업체 검색", "Search providers")
+        } else if page.is_some() && !scope {
             localized(ko, "사용량 전체 검색", "Search all usage")
         } else {
             localized(ko, "검색", "Search")
@@ -487,8 +463,18 @@ impl Settings {
                 if *id == *back_id() {
                     let caption = NSString::from_str(localized(ko, "뒤로", "Back"));
                     item.setLabel(&caption);
-                    item.setToolTip(Some(&caption));
-                    item.setHidden(!back);
+                    let target = if let Some(DesktopAction::OpenSection(section)) = &back {
+                        let detail = model
+                            .rows
+                            .first()
+                            .filter(|row| row.action == back && !row.detail.is_empty())
+                            .map_or(String::new(), |row| format!(" · {}", row.detail));
+                        NSString::from_str(&format!("{} · {}{detail}", caption, section.title(ko)))
+                    } else {
+                        caption
+                    };
+                    item.setToolTip(Some(&target));
+                    item.setHidden(back.is_none());
                 }
             }
         }

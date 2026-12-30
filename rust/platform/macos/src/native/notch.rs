@@ -4,6 +4,7 @@ use super::{
     Shell, active, after,
     button::{Button, Click},
     localized,
+    menu::can_refresh,
 };
 use crate::layout::{
     Bounds, CARD_CORNER, CardRect, Display, LABEL, LABEL_GAP, Layout, Shape, TAIL, TAIL_WIDTH, px,
@@ -103,7 +104,7 @@ pub(super) enum Intent {
     Pin,
     Page(bool),
     More,
-    Family(String),
+    Family { id: String, reveal_all: bool },
     Send(DesktopAction),
     Read(String),
 }
@@ -168,7 +169,7 @@ define_class!(
         fn down(&self,event:&NSEvent){
             active(|shell| {
                 if event.modifierFlags().contains(NSEventModifierFlags::Option) {
-                    shell.notch.begin_drag(event,shell.model.borrow().privacy);
+                    shell.notch.begin_drag(event);
                 } else {
                     shell.notch.begin_press(event.locationInWindow(),shell);
                 }
@@ -222,9 +223,14 @@ impl Surface {
 #[derive(Clone, Copy)]
 struct Drag {
     start: NSPoint,
-    privacy: bool,
     offset: f64,
     latest: f64,
+}
+
+fn settle(motions: &mut [&mut Motion]) {
+    for value in motions {
+        **value = Motion::at(value.target());
+    }
 }
 
 pub(super) struct Notch {
@@ -241,6 +247,7 @@ pub(super) struct Notch {
     hit: Cell<Hit>,
     pressed: RefCell<Option<press::Press>>,
     pub(super) choice: RefCell<Option<String>>,
+    assisted: Cell<bool>,
     pinned: Cell<bool>,
     controls: Cell<bool>,
     policy: Cell<Option<bool>>,
@@ -304,6 +311,7 @@ impl Notch {
             hit: Cell::default(),
             pressed: RefCell::default(),
             choice: RefCell::default(),
+            assisted: Cell::default(),
             pinned: Cell::default(),
             controls: Cell::default(),
             policy: Cell::default(),
@@ -338,6 +346,7 @@ impl Notch {
         self.stop_frames();
         self.close_popup();
         self.hovering.set(false);
+        self.assisted.set(false);
         self.pinned.set(false);
         self.controls.set(false);
         self.drag_state.set(None);
@@ -382,12 +391,13 @@ impl Notch {
     }
     fn held(&self, model: &DesktopState) -> bool {
         !model.hover
+            || self.assisted.get()
             || self.pinned.get()
             || self.popup.borrow().is_some()
             || self.peek.get().is_some_and(|p| p.visible(now()))
     }
     pub fn render(&self, model: &DesktopState) {
-        if !model.visible || self.suspended() {
+        if !model.notch_visible() || self.suspended() {
             if let Some(s) = model.expand_serial {
                 self.last_expansion.set(Some(s));
             }
@@ -399,7 +409,7 @@ impl Notch {
         self.render_on(model, &screen);
     }
     pub(super) fn follow_display(&self, model: &DesktopState) {
-        if !model.visible || self.suspended() || self.drag_state.get().is_some() {
+        if !model.notch_visible() || self.suspended() || self.drag_state.get().is_some() {
             return;
         }
         let current = self.layout();
@@ -419,54 +429,67 @@ impl Notch {
         }
     }
     pub(super) fn render_on(&self, model: &DesktopState, screen: &NSScreen) {
-        let (restricted, same_privacy, keep_choice, page) = {
+        let (restricted, keep_choice, page) = {
             let state = self.surface.ivars().borrow();
             let old = state.as_ref();
-            let same_privacy = old.is_some_and(|d| d.privacy == model.privacy);
             let restricted = old.is_some_and(|d| d.changed_scope(model));
             let survives = |id: &str| {
                 let (_, scope) = old?.generation.iter().find(|(prior, _)| prior == id)?;
                 model
-                    .rings
-                    .iter()
+                    .notch_rings()
                     .position(|r| r.id == id && r.card.scope == *scope)
             };
             let choice = self.choice.borrow();
             let keep = restricted
-                && same_privacy
                 && old.is_some_and(|d| d.revision == model.task_revision)
                 && choice.as_deref().and_then(survives).is_some();
             // On reordering or unrelated removal, anchor the page to the
             // first surviving service, except for an explicit page command.
             let first = self.page.get();
             let page = old
-                .filter(|d| same_privacy && first == d.layout.first)
+                .filter(|d| first == d.layout.first)
                 .and_then(|d| d.cells.iter().find_map(|c| survives(&c.ring.id)))
                 .unwrap_or(first);
-            (restricted, same_privacy, keep, page)
+            (restricted, keep, page)
         };
         if restricted {
             // Drop the left and right sides of every crossfade synchronously.
             let choice = keep_choice.then(|| self.choice.borrow().clone()).flatten();
-            let pin = self.pinned.get() && same_privacy;
-            let inside = self.hovering.get() && same_privacy;
+            let pin = self.pinned.get();
+            let inside = self.hovering.get();
+            let assisted = keep_choice && self.assisted.get();
             self.panel.orderOut(None);
             self.panel.setIgnoresMouseEvents(true);
             self.edge.set(None);
             self.arrival.set(None);
             self.reset();
             self.choice.replace(choice);
+            self.assisted.set(assisted);
             self.pinned.set(pin);
             self.hovering.set(inside);
         }
-        if same_privacy {
-            self.page.set(page);
-        }
-        if self
-            .drag_state
-            .get()
-            .is_some_and(|d| d.privacy == model.privacy)
-        {
+        self.page.set(page);
+        if self.drag_state.get().is_some() {
+            // Leave the captured view, readings and offset in place until
+            // mouse-up. Accessibility changes still apply to this scene.
+            let reduce = model.reduce_motion
+                || NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion();
+            let changed = self
+                .surface
+                .ivars()
+                .borrow_mut()
+                .as_mut()
+                .is_some_and(|d| d.drag_motion(reduce));
+            if changed {
+                if reduce {
+                    for target in self.targets.borrow().iter() {
+                        target.button.stop_feedback();
+                    }
+                }
+                self.position_targets();
+                self.surface.setNeedsDisplay(true);
+                self.start_frames();
+            }
             return;
         }
         if self
@@ -475,6 +498,7 @@ impl Notch {
             .is_some_and(|old| old != model.hover)
         {
             self.pinned.set(false);
+            self.assisted.set(false);
             self.hovering.set(false);
             self.controls.set(false);
             self.choice.borrow_mut().take();
@@ -551,7 +575,7 @@ impl Notch {
             .choice
             .borrow()
             .as_ref()
-            .and_then(|id| model.rings.iter().position(|r| &r.id == id));
+            .and_then(|id| model.notch_rings().position(|r| &r.id == id));
         if let Some(index) = chosen
             && (index < layout.first || index >= layout.first + layout.count)
         {
@@ -580,7 +604,7 @@ impl Notch {
         }
         let partial = {
             let mut slot = self.surface.ivars().borrow_mut();
-            let scene = slot.get_or_insert_with(|| Drawing::new(layout, model, t));
+            let scene = slot.get_or_insert_with(|| Drawing::new(layout, model, t, access));
             scene.interactive = interactive;
             scene.update(layout, model, selected, controls, false, t);
             scene
@@ -609,13 +633,13 @@ impl Notch {
     }
 
     fn offer(&self, model: &DesktopState, t: f64) {
-        let Some(serial) = model.expand_serial.filter(|_| !model.privacy) else {
+        let Some(serial) = model.expand_serial else {
             self.expansion.set(None);
             if self.peek.take().is_some() {
                 self.pressed.take();
                 self.fold_deadline.set(None);
                 self.clear_deadline.set(None);
-                if !self.hovering.get() {
+                if !self.hovering.get() && !self.assisted.get() {
                     self.forget_card();
                 }
             }
@@ -635,7 +659,7 @@ impl Notch {
                     return;
                 }
                 s.notch.expansion.set(None);
-                if !s.notch.hovering.get() {
+                if !s.notch.hovering.get() && !s.notch.assisted.get() {
                     s.notch.choice.borrow_mut().take();
                 }
                 s.reposition();
@@ -643,6 +667,7 @@ impl Notch {
         });
     }
     fn cancel_location(&self) {
+        self.assisted.set(false);
         self.forget_card();
         self.close_popup();
         self.pointer.set(None);

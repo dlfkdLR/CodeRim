@@ -5,7 +5,6 @@ pub(super) use coderim_runtime::diagnostics::Event;
 impl App {
     pub(super) fn diagnose(&mut self, event: Event, id: Option<&str>) {
         if self.prefs.diagnostics
-            && !self.prefs.privacy
             && diagnostics::record(&self.paths.root, event, id, Timestamp::now()).is_err()
         {
             self.message(
@@ -29,9 +28,6 @@ impl App {
     }
 
     pub(super) fn reveal_diagnostics(&self) -> Result<()> {
-        if self.prefs.privacy {
-            return Ok(());
-        }
         let folder = diagnostics::directory(&self.paths.root)?.canonicalize()?;
         #[cfg(target_os = "macos")]
         {
@@ -62,15 +58,18 @@ impl App {
 
     pub(super) fn diagnostic_rows(&self, r: &mut view::Rows) {
         let p = &self.prefs;
+        let mac = self.paths.profile == Profile::Mac;
         r.toggle("디버그 로그", "Debug logging", p.diagnostics, "debug-log");
-        r.info(
-            "로컬 진단 기록",
-            "Local diagnostics",
-            self.text(
-                "최근 128건의 시각, 서비스 ID와 결과 코드만 저장합니다. 화면 공유 모드에서는 기록을 멈춥니다.",
-                "Keeps the last 128 timestamps, service IDs and result codes. Paused in screen sharing mode.",
-            )
+        let retention = self.text(
+            "최근 128건의 시각, 서비스 ID와 결과 코드만 저장합니다.",
+            "Keeps only the last 128 timestamps, service IDs and result codes.",
         );
+        if mac {
+            r.cmd("로그 폴더 열기", "Open log folder", retention, "open-log");
+        } else {
+            r.info("로컬 진단 기록", "Local diagnostics", retention);
+        }
+        let mut methods = Vec::new();
         for id in &p.ordered {
             let method = match id.as_str() {
                 "codex" => "Codex · app-server",
@@ -78,7 +77,14 @@ impl App {
                 "ollama-local" => "Ollama · localhost",
                 _ => continue,
             };
-            r.info("조회 방식", "Data source", method);
+            if mac {
+                methods.push(method);
+            } else {
+                r.info("조회 방식", "Data source", method);
+            }
+        }
+        if !methods.is_empty() {
+            r.info("조회 방식", "Data sources", methods.join("\n"));
         }
     }
 }
@@ -96,7 +102,7 @@ pub(super) fn apple_build() -> String {
 
 #[derive(Default)]
 pub(super) struct Inspection {
-    pub collapsed: BTreeSet<String>,
+    pub expanded: BTreeSet<String>,
     pub notifications: coderim_presentation::focus::Authorization,
 }
 

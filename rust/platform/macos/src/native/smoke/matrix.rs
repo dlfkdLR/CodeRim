@@ -71,6 +71,77 @@ fn paired_views(shell: &Shell, scene: &str, regular: bool) -> Result<(), String>
         })
     };
     match scene {
+        "local-setup-search-ko" => require(
+            sends(DesktopAction::SelectProvider("claude".into())) == 1
+                && sends(DesktopAction::Connect("claude".into())) == 0,
+            "Claude setup search should offer settings without connecting",
+        )?,
+        "local-recovery-ko" => require(
+            sends(DesktopAction::OpenSection(Section::Diagnostics)) >= 1
+                && sends(DesktopAction::OpenAccounts("codex".into())) == 0,
+            "Interrupted deletion must lead to recovery rather than another provider",
+        )?,
+        "local-setup-codex-ko"
+        | "local-setup-claude-ko"
+        | "local-setup-paired-ko"
+        | "local-setup-optout-ko" => {
+            let id = if scene == "local-setup-claude-ko" {
+                "claude"
+            } else {
+                "codex"
+            };
+            let paired = scene == "local-setup-paired-ko";
+            let detect = scene == "local-setup-claude-ko" || scene == "local-setup-codex-ko";
+            require(
+                sends(DesktopAction::Command(format!("connect-device/{id}"))) == 1
+                    && sends(DesktopAction::Connect(id.into())) == 1
+                    && labels("기기 사용량만")
+                    && labels("기기 사용량과 계정 한도")
+                    && labels("iPhone 공유 대상") == paired
+                    && views.iter().any(|v| {
+                        v.downcast_ref::<objc2_app_kit::NSSwitch>()
+                            .is_some_and(|s| s.state() == isize::from(detect))
+                    }),
+                &format!(
+                    "Missing local-only choice, discovery preference or phone guidance in {scene}"
+                ),
+            )?;
+        }
+        "local-empty-ko" => require(
+            labels("이 Mac에서 찾은 서비스 없음")
+                && sends(DesktopAction::Command("detect-local".into())) == 1
+                && sends(DesktopAction::SelectProvider("codex".into())) == 1
+                && sends(DesktopAction::SelectProvider("claude".into())) == 1
+                && !labels("확인 중")
+                && !labels("example.com"),
+            "No-login guidance must include one usable Check again button",
+        )?,
+        "local-general-ko" | "local-search-usage-ko" | "method-general" => {
+            use coderim_presentation::widget::{Page, Route};
+            for id in ["codex", "claude"] {
+                let expected = usize::from(id != "codex" || scene != "local-search-usage-ko");
+                require(
+                    sends(DesktopAction::OpenAccounts(id.into())) == expected
+                        && sends(DesktopAction::OpenWidget(Route {
+                            provider: id.into(),
+                            page: Page::Overview,
+                        })) == expected,
+                    "Each detected service must have one Usage button and one Accounts button",
+                )?;
+            }
+            if scene == "method-general" {
+                require(
+                    labels("API key connection") && !labels("example.invalid"),
+                    "An unnamed connection retained a previous account label",
+                )?;
+            }
+        }
+        "disabled-general" => require(
+            labels("Device usage and account limits off")
+                && sends(DesktopAction::OpenAccounts("codex".into())) == 0
+                && sends(DesktopAction::SelectProvider("codex".into())) == 1,
+            "A disabled local service must point to its settings",
+        )?,
         "providers" => {
             for (id, reading) in [("codex", "60%"), ("claude", "35%")] {
                 require(
@@ -84,6 +155,85 @@ fn paired_views(shell: &Shell, scene: &str, regular: bool) -> Result<(), String>
             require(
                 sends(DesktopAction::OpenAccounts("codex".into())) >= 2 && labels("40% left"),
                 "Account shortcut or remaining percentage missing",
+            )?;
+        }
+        "week-coverage-ko" | "week-coverage-en" => {
+            let plot = views
+                .iter()
+                .find_map(|v| v.downcast::<Plot>().ok())
+                .ok_or("Missing overview week")?;
+            let points = plot.subviews();
+            require(points.count() == 7, "Expected seven unfiltered days")?;
+            let ko = scene.ends_with("-ko");
+            let note = if ko { "일부 기록" } else { "Partial" };
+            let legend = if ko {
+                "● 일부 집계   — 미확인"
+            } else {
+                "● Partial   — Unknown"
+            };
+            let shared = views
+                .iter()
+                .filter_map(|v| {
+                    v.downcast_ref::<NSTextField>()
+                        .map(|field| field.stringValue().to_string())
+                })
+                .filter(|text| text.ends_with(note))
+                .collect::<Vec<_>>();
+            require(
+                labels(legend)
+                    && shared.len() == 1
+                    && shared[0] != note
+                    && views
+                        .iter()
+                        .filter(|v| {
+                            v.downcast_ref::<Button>().is_some_and(|b| {
+                                b.accessibilityLabel()
+                                    .is_some_and(|s| s.to_string().ends_with(note))
+                            })
+                        })
+                        .count()
+                        == 3,
+                "Expect one visible history note, an accessible note per metric and a week key",
+            )?;
+            for (i, expected) in [
+                (4, if ko { "0 토큰" } else { "0 tokens" }),
+                (
+                    5,
+                    if ko {
+                        "확인된 토큰 없음"
+                    } else {
+                        "No verified tokens"
+                    },
+                ),
+                (
+                    6,
+                    if ko {
+                        "1,200 토큰 · 일부 기록"
+                    } else {
+                        "1,200 tokens on this Mac · Partial history"
+                    },
+                ),
+            ] {
+                let point = points.objectAtIndex(i);
+                require(
+                    point.accessibilityLabel().is_some_and(|label| {
+                        label.to_string().contains(expected)
+                            && point.toolTip().as_ref() == Some(&label)
+                    }),
+                    "Incorrect overview day accessibility or tooltip",
+                )?;
+            }
+            // Date labels are siblings of the plot. Bring them into the
+            // compact screenshot with their corresponding bars.
+            let mut region = plot.frame();
+            region.size.height += 30.;
+            page.scrollRectToVisible(region);
+            let visible = scroll.documentVisibleRect();
+            require(
+                region.origin.y >= visible.origin.y - 1.
+                    && region.origin.y + region.size.height
+                        <= visible.origin.y + visible.size.height + 1.,
+                "Week or adjacent date axis cannot be brought into view",
             )?;
         }
         "today" => {
@@ -107,6 +257,71 @@ fn paired_views(shell: &Shell, scene: &str, regular: bool) -> Result<(), String>
         }
         _ => {}
     }
+    Ok(())
+}
+
+// Check the model, the visible label and the VoiceOver string together.
+// This runs in both languages at the smallest supported content size.
+fn partial_interval(shell: &Shell, scene: &str, model: &DesktopState) -> Result<(), String> {
+    use super::super::button::Button;
+    use coderim_presentation::usage::Item;
+    let usage = model.usage.as_ref().ok_or("Missing usage model")?;
+    let warnings: Vec<_> = usage
+        .sections
+        .iter()
+        .flat_map(|s| &s.content)
+        .filter_map(|item| match item {
+            Item::Warning(text) => Some(text.as_str()),
+            _ => None,
+        })
+        .collect();
+    let [message] = warnings.as_slice() else {
+        return Err(format!(
+            "Expected one range warning in {scene}, got {warnings:?}"
+        ));
+    };
+    let selected = scene.starts_with("partial-day-");
+    let key = match (selected, scene.ends_with("-ko")) {
+        (true, true) => "이전 누적값",
+        (true, false) => "earlier token count",
+        (false, _) => "1 MiB",
+    };
+    require(
+        message.contains(key),
+        &format!("Wrong warning in {scene}: {message}"),
+    )?;
+    let page = shell
+        .settings
+        .scroll
+        .documentView()
+        .ok_or("Missing usage document")?;
+    let views = page.subviews();
+    let mut matching = views
+        .iter()
+        .filter_map(|view| view.downcast::<NSTextField>().ok())
+        .filter(|field| field.stringValue().to_string() == *message);
+    let field = matching.next().ok_or("Missing visible range warning")?;
+    require(
+        matching.next().is_none()
+            && field
+                .accessibilityLabel()
+                .is_some_and(|label| label.to_string() == *message),
+        "Duplicate range warning or incomplete VoiceOver label",
+    )?;
+    let clear = DesktopAction::Command("usage/clear-date".into());
+    require(
+        views
+            .iter()
+            .filter(|v| v.downcast_ref::<Button>().is_some_and(|b| b.sends(&clear)))
+            .count()
+            == usize::from(selected),
+        "Wrong number of clear-interval actions",
+    )?;
+    field.scrollRectToVisible(field.bounds());
+    require(
+        field.visibleRect().size.height + 1. >= field.bounds().size.height,
+        "Warning not fully visible",
+    )?;
     Ok(())
 }
 
@@ -245,6 +460,50 @@ fn exercise(
     println!(
         "PASS {cases} settings layouts, {labels} measured text fields, two appearances and languages, 100% and 150% type"
     );
+    // The ordinary settings matrix uses generic service models. Also
+    // exercise the actual first-run states in the light appearance.
+    let mut light_cases = 0;
+    for (width, height) in [(980., 680.), (464., 380.)] {
+        s.window.setContentSize(NSSize::new(width, height));
+        for (scene, model) in extras.iter().filter(|(label, _)| {
+            matches!(
+                *label,
+                "local-empty-ko"
+                    | "local-setup-codex-ko"
+                    | "local-setup-claude-ko"
+                    | "local-setup-paired-ko"
+                    | "local-setup-optout-ko"
+                    | "local-general-ko"
+                    | "local-overview-ko"
+                    | "local-codex-ko"
+                    | "local-providers-ko"
+                    | "local-search-usage-ko"
+                    | "local-diagnostics-ko"
+                    | "local-diagnostics-open-ko"
+                    | "local-save-retry-ko"
+                    | "method-general"
+                    | "disabled-general"
+            )
+        }) {
+            for scale in [1., 1.5] {
+                autoreleasepool(|_| {
+                    s.render_scaled(model, true, scale);
+                    paired_views(shell, scene, false)?;
+                    bounds(shell).map_err(|e| format!("light {scene} {width} @ {scale}: {e}"))?;
+                    if width == 980. && scale == 1. || width == 464. && scale == 1.5 {
+                        capture(&root, &format!("light-{scene}-{width}.png"))?;
+                    }
+                    Ok::<(), String>(())
+                })?;
+                light_cases += 1;
+            }
+        }
+    }
+    require(
+        light_cases == 60,
+        "Incomplete automatic discovery appearance coverage",
+    )?;
+    println!("PASS {light_cases} first-run and login layouts in light appearance");
     s.scroll.setScrollerStyle(scroller);
     // SAFETY: use the built-in dark appearance for direct comparisons.
     s.window.setAppearance(
@@ -253,12 +512,20 @@ fn exercise(
     for (width, height) in [(980., 680.), (464., 380.)] {
         s.window.setContentSize(NSSize::new(width, height));
         for (label, model) in extras {
-            for scale in [1.5, 1.] {
-                s.render_scaled(model, true, scale);
-                paired_views(shell, label, width == 980. && scale == 1.)?;
-                bounds(shell).map_err(|e| format!("{label} {width} @ {scale}: {e}"))?;
-            }
-            capture(&root, &format!("{label}-{width}.png"))?;
+            autoreleasepool(|_| {
+                for scale in [1.5, 1.] {
+                    s.render_scaled(model, true, scale);
+                    paired_views(shell, label, width == 980. && scale == 1.)?;
+                    bounds(shell).map_err(|e| format!("{label} {width} @ {scale}: {e}"))?;
+                    if label.starts_with("partial-") {
+                        partial_interval(shell, label, model)?;
+                        if width == 464. && scale == 1.5 {
+                            capture(&root, &format!("large-{label}-{width}.png"))?;
+                        }
+                    }
+                }
+                capture(&root, &format!("{label}-{width}.png"))
+            })?;
         }
     }
     println!(
@@ -271,10 +538,12 @@ fn exercise(
 pub fn verify_layout(
     frames: &[DesktopState],
     extras: &[(&str, DesktopState)],
+    initial: DesktopState,
+    update: impl FnMut(DesktopAction) -> Result<DesktopState, String>,
 ) -> Result<(), String> {
     let mtm = MainThreadMarker::new().ok_or("Layout inspection requires the main thread")?;
     autoreleasepool(|_| {
-        let (tx, _rx) = mpsc::channel();
+        let (tx, rx) = mpsc::channel();
         let shell = Shell::install(mtm, DesktopState::default(), tx, true)?;
         shell.app.finishLaunching();
         shell.start();
@@ -295,7 +564,12 @@ pub fn verify_layout(
             "PASS deferred settings, first AppKit open {:.3}ms",
             elapsed.as_secs_f64() * 1000.
         );
-        let result = exercise(&shell, frames, extras);
+        // performClick can flush implicit Core Animation transactions.
+        // Capture the hidden window before the toolbar field switches to layer compositing.
+        objc2_quartz_core::CATransaction::begin();
+        let result = settings_paths::first_launch(&shell, &rx, initial, update)
+            .and_then(|()| exercise(&shell, frames, extras));
+        objc2_quartz_core::CATransaction::commit();
         shell.shutdown();
         result
     })
@@ -308,14 +582,51 @@ fn outer(shell: &Shell, extras: &[(&str, DesktopState)]) -> Result<(), String> {
     use objc2_app_kit::NSPopUpButton;
     let s = &shell.settings;
     let root = s.window.contentView().ok_or("No window content")?;
+    // First-use windows exercise the toolbar and sidebar together with the
+    // real account, search and device-only controls. Content-size tests alone
+    // cannot catch an inaccessible search field or compact toolbar overflow.
+    let dashboard = [
+        "overview", "today", "limits", "controls", "projects", "sessions", "seven",
+    ];
+    let local = [
+        "local-empty-ko",
+        "local-setup-codex-ko",
+        "local-setup-claude-ko",
+        "local-setup-paired-ko",
+        "local-setup-optout-ko",
+        "local-setup-search-ko",
+        "local-recovery-ko",
+        "local-general-ko",
+        "local-overview-ko",
+        "local-search-usage-ko",
+        "local-providers-ko",
+        "local-codex-ko",
+        "local-notch-ko",
+        "local-diagnostics-ko",
+        "local-diagnostics-both-ko",
+        "local-save-retry-ko",
+        "local-about-ko",
+    ];
+    let cases = [
+        (980., 680., 1., false),
+        (840., 560., 1., false),
+        (980., 680., 1.25, false),
+        (667., 560., 1., false),
+        (668., 560., 1., false),
+        (980., 680., 1., true),
+    ];
     let mut checks = 0;
-    for (width, requested_height, scale) in [
-        (980., 680., 1.),
-        (840., 560., 1.),
-        (980., 680., 1.25),
-        (667., 560., 1.),
-        (668., 560., 1.),
-    ] {
+    for (width, requested_height, scale, light) in cases {
+        // SAFETY: use only the immutable built-in AppKit appearances.
+        let style = unsafe {
+            if light {
+                NSAppearanceNameAqua
+            } else {
+                NSAppearanceNameDarkAqua
+            }
+        };
+        s.window
+            .setAppearance(NSAppearance::appearanceNamed(style).as_deref());
         // A 768pt desktop can leave only 674pt between the menu bar and Dock.
         // Request the reference frame, then exercise the same screen fitting
         // as the settings window. Keep checking the entire visible viewport.
@@ -325,16 +636,19 @@ fn outer(shell: &Shell, extras: &[(&str, DesktopState)]) -> Result<(), String> {
         frame.size = NSSize::new(width, requested_height);
         s.window.setFrame_display(frame, false);
         crate::native::settings::constrain(&s.window);
-        for (scene, model) in extras {
-            if !matches!(
-                *scene,
-                "overview" | "today" | "limits" | "controls" | "projects" | "sessions" | "seven"
-            ) {
-                continue;
-            }
+        let check_scene = |scene: &&str| -> Result<(), String> {
+            let model = &extras
+                .iter()
+                .find(|(name, _)| name == scene)
+                .ok_or_else(|| format!("Missing outer window state {scene}"))?
+                .1;
             s.render_scaled(model, true, scale);
             // SAFETY: This retained test window owns the titlebar and content.
             let frame = unsafe { root.superview() }.ok_or("No titlebar host")?;
+            // The content subtree alone can retain the previous toolbar title
+            // width after a change from e.g. Codex to Claude Code.
+            s.window.layoutIfNeeded();
+            s.window.displayIfNeeded();
             frame.layoutSubtreeIfNeeded();
             bounds(shell).map_err(|e| format!("outer {scene} {width} @{scale}: {e}"))?;
             let size = s.scroll.contentSize();
@@ -379,9 +693,58 @@ fn outer(shell: &Shell, extras: &[(&str, DesktopState)]) -> Result<(), String> {
                     .filter_map(|v| v.downcast::<NSTextField>().ok())
                     .any(|t| t.stringValue().to_string().contains(value) && visible(&t))
             };
+            if scale == 1.
+                && (width >= 840.
+                    || matches!(
+                        *scene,
+                        "local-general-ko" | "local-search-usage-ko" | "local-codex-ko"
+                    ))
+            {
+                let appearance = if light { "light-" } else { "" };
+                capture(&frame, &format!("outer-{appearance}{scene}-{width}.png"))?;
+            }
+            if local.contains(scene) {
+                paired_views(shell, scene, false)?;
+            }
             if scale == 1. && width >= 840. {
-                capture(&frame, &format!("outer-{scene}-{width}.png"))?;
                 match *scene {
+                    "local-empty-ko" => require(
+                        action(DesktopAction::Command("detect-local".into())),
+                        "Check again is not visible on first launch",
+                    )?,
+                    "local-setup-codex-ko" | "local-setup-claude-ko" | "local-setup-paired-ko" => {
+                        let id = if *scene == "local-setup-claude-ko" {
+                            "claude"
+                        } else {
+                            "codex"
+                        };
+                        require(
+                            action(DesktopAction::Command(format!("connect-device/{id}")))
+                                && action(DesktopAction::Connect(id.into())),
+                            &format!("Setup choices for {id} not both visible at {width}"),
+                        )?;
+                    }
+                    "local-general-ko" | "local-search-usage-ko" => {
+                        use coderim_presentation::widget::{Page, Route};
+                        for id in ["codex", "claude"] {
+                            if id == "codex" && *scene == "local-search-usage-ko" {
+                                continue;
+                            }
+                            require(
+                                action(DesktopAction::OpenAccounts(id.into()))
+                                    && action(DesktopAction::OpenWidget(Route {
+                                        provider: id.into(),
+                                        page: Page::Overview,
+                                    })),
+                                &format!("Missing initial {id} actions in {scene} at {width}"),
+                            )?;
+                        }
+                    }
+                    "local-codex-ko" => require(
+                        action(DesktopAction::OpenAccounts("codex".into()))
+                            && text("계정 한도 조회"),
+                        "Local service settings must show Accounts and the limit preference",
+                    )?,
                     "today" => paired_views(shell, scene, true)?,
                     "overview" => {
                         require(
@@ -436,12 +799,19 @@ fn outer(shell: &Shell, extras: &[(&str, DesktopState)]) -> Result<(), String> {
                     size.width, size.height
                 );
             }
+            Ok(())
+        };
+        for scene in local.iter().chain(dashboard.iter().filter(|_| !light)) {
+            autoreleasepool(|_| check_scene(scene))?;
             checks += 1;
         }
     }
-    require(checks == 35, "Missing outer frame cases")?;
+    require(
+        checks == cases.len() * local.len() + (cases.len() - 1) * dashboard.len(),
+        "Missing outer frame cases",
+    )?;
     println!(
-        "PASS {checks} AppKit outer frames, 667/668 switch, projects, sessions, 7 days, paired plots, limits and notch preview"
+        "PASS {checks} AppKit outer frames, 667/668 switch, first use, local search, service settings, projects, sessions, 7 days, paired plots, limits and notch preview"
     );
     Ok(())
 }

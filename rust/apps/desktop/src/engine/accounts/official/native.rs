@@ -91,6 +91,7 @@ impl Driver for Native {
             program,
             folder,
             home,
+            post,
         } = *run;
         let mut command = Command::new(program);
         command
@@ -110,7 +111,8 @@ impl Driver for Native {
         // logout, credential import/export, tokens or passwords are involved.
         match id {
             "codex" => {
-                command.env("CODEX_HOME", folder).arg("login");
+                command.env("CODEX_HOME", folder);
+                return codex::login(command, ticket, post);
             }
             "claude" => {
                 if folder != home.join(".claude") {

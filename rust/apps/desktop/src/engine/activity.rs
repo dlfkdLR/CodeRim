@@ -254,9 +254,7 @@ impl App {
                 && (self.paths.profile == Profile::Windows
                     || self.prefs.completion_banners
                     || self.prefs.play_sound
-                    || (self.prefs.peek_on_completion
-                        && self.prefs.visible
-                        && !self.prefs.privacy)),
+                    || (self.prefs.peek_on_completion && self.prefs.visible)),
             mobile: self.mobile.client.is_connected(),
             activity_view: self.section == Section::Usage
                 && self.chat_index_enabled()
@@ -298,10 +296,7 @@ impl App {
         self.schedule_activity(true);
     }
     pub(super) fn schedule_activity(&mut self, discover: bool) {
-        if !self.consumers().expand_on_completion()
-            || !self.prefs.peek_on_completion
-            || self.prefs.privacy
-        {
+        if !self.consumers().expand_on_completion() || !self.prefs.peek_on_completion {
             self.activity.expand = None;
         }
         let enabled = |id: &str| {
@@ -403,7 +398,7 @@ impl App {
         let ticket = self.activity.job.begin();
         let observer = self.activity.observer.clone();
         let discover = std::mem::take(&mut self.activity.force_discovery);
-        let hide_names = self.prefs.privacy || !self.prefs.show_sessions;
+        let hide_names = !self.prefs.show_sessions;
         if !self.reader.submit(move || {
             if !ticket.active() {
                 return;
@@ -454,12 +449,11 @@ impl App {
         {
             let title = contract::provider(item.provider).map_or("CodeRim", |s| s.name.as_str());
             let label = self.phase(item.phase);
-            let mut body =
-                if self.prefs.privacy || !self.prefs.show_sessions || item.title.is_empty() {
-                    label.to_owned()
-                } else {
-                    format!("{} · {label}", item.title)
-                };
+            let mut body = if !self.prefs.show_sessions || item.title.is_empty() {
+                label.to_owned()
+            } else {
+                format!("{} · {label}", item.title)
+            };
             if events.len() > 1 {
                 let more = events.len() - 1;
                 if self.prefs.ko {
@@ -470,7 +464,7 @@ impl App {
             }
             self.serial += 1;
             let waiting = item.phase == Phase::Waiting;
-            let activity = if self.prefs.privacy || !self.prefs.show_sessions {
+            let activity = if !self.prefs.show_sessions {
                 None
             } else {
                 if self.activity.targets.len() >= 32 {
@@ -498,6 +492,7 @@ impl App {
                 },
             });
             if activity.is_some()
+                && (self.paths.profile != Profile::Mac || self.prefs.shows_in_notch(item.provider))
                 && self.prefs.peek_on_completion
                 && self.consumers().expand_on_completion()
             {
@@ -544,7 +539,7 @@ impl App {
             .iter()
             .enumerate()
             .map(|(i, &(provider, key))| {
-                if !self.prefs.privacy && self.prefs.show_sessions {
+                if self.prefs.show_sessions {
                     if let Some(s) = sessions.get(i) {
                         if !s.title.is_empty() {
                             return s.title.clone();
@@ -566,7 +561,7 @@ impl App {
         tree.ordered
             .iter()
             .map(|&(i, depth)| {
-                let id = if self.prefs.privacy || !self.prefs.show_sessions {
+                let id = if !self.prefs.show_sessions {
                     format!("session-{i}")
                 } else {
                     tree.nodes[i].1.to_owned()
@@ -638,8 +633,7 @@ impl App {
                     },
                     title,
                     detail: text.join(" · "),
-                    action: (!self.prefs.privacy
-                        && self.prefs.show_sessions
+                    action: (self.prefs.show_sessions
                         && !(s.provider == "claude" && s.parent.is_some() && s.owner.is_none()))
                     .then(|| Action::Command(self.activity_command(s))),
                 }
@@ -651,7 +645,6 @@ impl App {
         self.prefs.show_detail
             && self.prefs.collects(id)
             && self.prefs.show_sessions
-            && !self.prefs.privacy
             && self.services.contains_key(id)
             && self.prefs.monitors.get(id).is_some_and(|m| !m.paused)
             && !self.clearing.contains(id)
@@ -808,8 +801,7 @@ impl App {
     }
     fn valid_jump(&self, target: &Target) -> bool {
         let item = &target.item;
-        !self.prefs.privacy
-            && self.prefs.show_sessions
+        self.prefs.show_sessions
             && self.services.contains_key(item.provider)
             && self
                 .prefs
@@ -1023,33 +1015,39 @@ impl App {
         }
     }
     pub(super) fn open_local_session(&mut self, item: &Session) {
-        if self.prefs.privacy || !self.services.contains_key(item.provider) {
+        if !self.services.contains_key(item.provider) {
             return;
         }
-        self.section = Section::Usage;
-        if let Some(source) = local_source(item.provider) {
-            // A delayed focus reply may arrive after the user has disabled
-            // session analytics. The fallback must not restore its filter.
-            let select = self.chat_enabled(item.provider);
-            self.activity.local_target = select.then(|| item.clone());
-            self.usage.reset();
+        self.begin_usage_route();
+        let source = local_source(item.provider);
+        if let Some(source) = source {
             self.source = source;
-            self.selection = if select {
-                Selection {
-                    session: Some(item.key.clone()),
-                    range: analytics::Range::All,
-                    ..Selection::default()
-                }
-            } else {
-                Selection::default()
+        }
+        // A delayed focus reply may arrive after the user has disabled
+        // session analytics. Never restore the filter in that case.
+        let mac = self.paths.profile == Profile::Mac;
+        let select = source.is_some()
+            && self.chat_enabled(item.provider)
+            && (!mac
+                || (!self.clear_pending(item.provider)
+                    && !matches!(item.key.as_str(), "" | "unknown")
+                    && (self.prefs.show_agents || item.parent.is_none())));
+        self.activity.local_target = select.then(|| item.clone());
+        if select {
+            let selection = Selection {
+                session: Some(item.key.clone()),
+                range: analytics::Range::All,
+                ..Selection::default()
             };
-            self.search.clear();
-            self.analyze();
+            if mac {
+                // The Mac overview always shows device totals. Use the same
+                // session detail and Back path as a selection in the list.
+                self.push_usage(usage::Detail::Session, selection);
+            } else {
+                self.selection = selection;
+                self.analyze();
+            }
         } else {
-            self.activity.local_target = None;
-            self.usage.reset();
-            self.selection = Selection::default();
-            self.search.clear();
             self.analyze();
         }
         self.request(Effect::ShowSettings, Response::Native);
@@ -1141,6 +1139,10 @@ fn chat_rows_page_after_search_and_hide_cached_entries_when_protected() {
             app.open_local_session(&target);
             assert!(app.selection.session.is_none());
             assert!(app.activity.local_target.is_none());
+            if profile == Profile::Mac {
+                let page = app.render().usage.unwrap();
+                assert!(page.detail.is_none() && !page.can_go_back && page.tabs[0].selected);
+            }
             app.effect = None;
             app.source = Source::Codex;
         }
@@ -1148,14 +1150,30 @@ fn chat_rows_page_after_search_and_hide_cached_entries_when_protected() {
         app.prefs.show_sessions = true;
         app.source = Source::Claude;
         hidden(&mut app);
+        if profile == Profile::Mac {
+            app.prefs.show_agents = false;
+            for (key, parent) in [("child", Some("parent")), ("unknown", None), ("", None)] {
+                let protected = Session {
+                    parent: parent.map(str::to_owned),
+                    key: key.into(),
+                    ..target.clone()
+                };
+                app.open_local_session(&protected);
+                assert!(app.activity.local_target.is_none() && app.selection.session.is_none());
+                assert!(app.render().usage.unwrap().detail.is_none());
+                app.effect = None;
+            }
+            app.incomplete_clear.insert("claude".into());
+            app.open_local_session(&target);
+            assert!(app.selection.session.is_none() && app.activity.local_target.is_none());
+            app.incomplete_clear.remove("claude");
+            app.effect = None;
+        }
         app.open_local_session(&target);
         assert_eq!(app.chat_rows().len(), 1);
         assert_eq!(app.chat_rows()[0].detail, "Claude task");
         app.effect = None;
         app.source = Source::Codex;
-        app.prefs.privacy = true;
-        hidden(&mut app);
-        app.prefs.privacy = false;
         app.prefs.monitor("codex").unwrap().paused = true;
         hidden(&mut app);
         app.prefs.monitor("codex").unwrap().paused = false;

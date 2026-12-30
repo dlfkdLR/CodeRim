@@ -14,7 +14,7 @@ pub(super) struct Press {
 
 impl Notch {
     pub(super) fn available(&self, model: &DesktopState) -> bool {
-        model.visible
+        model.notch_visible()
             && self.panel.isVisible()
             && self.edge.get().is_none()
             && self.arrival.get().is_none()
@@ -42,7 +42,7 @@ impl Notch {
         let focus = if matches!(intent, Intent::Handle | Intent::Ring(..)) {
             self.peek
                 .get()
-                .filter(|peek| Some(peek.serial) == model.expand_serial && !model.privacy)
+                .filter(|peek| Some(peek.serial) == model.expand_serial)
                 .and_then(|peek| peek.focus(t))
         } else {
             None
@@ -50,13 +50,14 @@ impl Notch {
         let mut refresh = None;
         let owner = match area {
             Area::Ring(i) if !d.cells.is_empty() => {
-                let ring = model.rings.get(p.first + i)?;
+                let ring = model.notch_rings().nth(p.first + i)?;
                 if !matches!(intent,Intent::Ring(id,scope) if id == &ring.id && *scope == ring.card.scope)
                 {
                     return None;
                 }
                 if focus.is_none() {
-                    if ring.card.refreshing
+                    if (ring.card.refresh.is_some() && !can_refresh(model))
+                        || ring.card.refreshing
                         || self
                             .last_click
                             .borrow()
@@ -75,8 +76,7 @@ impl Notch {
                     return None;
                 }
                 let ring = model
-                    .rings
-                    .iter()
+                    .notch_rings()
                     .skip(p.first)
                     .take(p.count)
                     .find(|r| r.id == card.id)?;
@@ -107,8 +107,16 @@ impl Notch {
     }
 
     pub(in crate::native) fn begin_press_at(&self, point: NSPoint, shell: &Shell, t: f64) {
-        self.pressed
-            .replace(self.press_at(point, &shell.model.borrow(), t));
+        let press = if shell.can_navigate() {
+            self.press_at(point, &shell.model.borrow(), t)
+        } else {
+            None
+        };
+        if press.is_some() && self.assisted.get() {
+            self.assist(false);
+            self.inspect(point, &shell.model.borrow());
+        }
+        self.pressed.replace(press);
     }
 
     pub(in crate::native) fn end_press(&self, point: NSPoint, shell: &Shell) {
@@ -133,16 +141,35 @@ impl Notch {
         shell: &Shell,
     ) {
         let t = now();
-        if self
-            .targets
-            .borrow()
-            .iter()
-            .any(|h| h.area == area && std::ptr::eq(&*h.button, button))
-            && self
-                .press_for(area, &shell.model.borrow(), t)
-                .is_some_and(|p| &p.intent == intent)
+        if !shell.can_navigate()
+            || !self
+                .targets
+                .borrow()
+                .iter()
+                .any(|h| h.area == area && std::ptr::eq(&*h.button, button))
         {
-            self.activate_at(intent, shell, t);
+            return;
         }
+        let Some(press) = self
+            .press_for(area, &shell.model.borrow(), t)
+            .filter(|p| &p.intent == intent)
+        else {
+            return;
+        };
+        // Real mouse presses use begin_press/end_press. Keyboard and AX
+        // expansion must remain available when the mouse is elsewhere.
+        if press.focus.is_none() {
+            match intent {
+                Intent::Handle => {
+                    self.assist(true);
+                    self.render(&shell.model.borrow());
+                    return;
+                }
+                Intent::Ring(..) if press.refresh.is_none() => self.assist(true),
+                Intent::More | Intent::Family { .. } => self.assist(true),
+                _ => {}
+            }
+        }
+        self.activate_at(intent, shell, t);
     }
 }

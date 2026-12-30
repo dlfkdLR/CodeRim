@@ -1,6 +1,7 @@
 use std::cell::RefCell;
-use std::sync::Arc;
+use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, RwLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use block2::{DynBlock, RcBlock};
@@ -22,17 +23,20 @@ use objc2_user_notifications::{
 use super::enqueue;
 
 // Center callbacks may run off the main queue while removal is still pending.
-// Share only the two monotonically increasing revocation boundaries.
+// Share only revocation boundaries and live opaque quota serials. Account
+// and provider identities stay in the desktop engine.
 #[derive(Default)]
 struct Revocations {
     all: AtomicU64,
     tasks: AtomicU64,
+    limits: RwLock<BTreeSet<u64>>,
 }
 
 impl Revocations {
     fn withdrawn(&self, task: bool, serial: u64) -> bool {
         serial <= self.all.load(Ordering::Acquire)
             || task && serial <= self.tasks.load(Ordering::Acquire)
+            || !task && !self.limits.read().is_ok_and(|live| live.contains(&serial))
     }
 }
 
@@ -59,7 +63,9 @@ impl Binding {
         if self.revoked.withdrawn(target != "usage", serial) {
             return None;
         }
-        if matches!(target, "usage" | "task") {
+        if target == "usage" {
+            Some(DesktopAction::OpenLimitAlert(serial))
+        } else if target == "task" {
             Some(DesktopAction::OpenSection(Section::Usage))
         } else {
             let jump = target.parse::<u64>().ok()?;
@@ -106,7 +112,7 @@ define_class!(
                 let key = response.notification().request().identifier().to_string();
                 if let Some(action) = self.ivars().action(&key) {
                     enqueue(self.ivars().id, move |shell| {
-                        if !shell.model.borrow().privacy
+                        if shell.can_navigate()
                             && shell.notifications.as_ref().is_some_and(|hub| {
                                 hub.delegate.ivars().action(&key).as_ref() == Some(&action)
                             })
@@ -141,7 +147,7 @@ struct Delivery {
 }
 impl Delivery {
     fn enqueue(&mut self, note: Notification, sound: bool) -> Option<u64> {
-        if note.task && self.tasks_blocked {
+        if (note.task && self.tasks_blocked) || self.revoked.withdrawn(note.task, note.serial) {
             return None;
         }
         let start = !self.waiting.iter().any(|item| item.3 == self.generation);
@@ -171,18 +177,39 @@ impl Delivery {
         completed
             .into_iter()
             .filter_map(|(at, note, sound, _)| {
-                (granted && at.elapsed() < Duration::from_secs(90)).then_some((note, sound))
+                (granted
+                    && at.elapsed() < Duration::from_secs(90)
+                    && !self.revoked.withdrawn(note.task, note.serial))
+                .then_some((note, sound))
             })
             .collect()
     }
-    fn clear(&mut self, privacy: bool) -> Option<Removal> {
+    fn clear(&mut self) {
         self.generation = self.generation.wrapping_add(1);
         self.waiting.clear();
         self.revoked
             .all
             .store(self.posted_through, Ordering::Release);
-        privacy.then_some(Removal::Privacy(self.posted_through))
     }
+    fn allow_limits(&mut self, live: &BTreeSet<u64>) -> Vec<u64> {
+        let pending = self.waiting.iter().any(|item| item.3 == self.generation);
+        self.waiting
+            .retain(|(_, note, _, _)| note.task || live.contains(&note.serial));
+        // A permission reply from a fully withdrawn batch cannot consume
+        // a later batch. Keep the same generation for surviving tasks.
+        if pending && !self.waiting.iter().any(|item| item.3 == self.generation) {
+            self.generation = self.generation.wrapping_add(1);
+        }
+        let mut previous = self
+            .revoked
+            .limits
+            .write()
+            .unwrap_or_else(|e| e.into_inner());
+        let removed = previous.difference(live).copied().collect();
+        previous.clone_from(live);
+        removed
+    }
+
     fn allow_tasks(&mut self, enabled: bool) -> Option<Removal> {
         let blocked = !enabled;
         if self.tasks_blocked == blocked {
@@ -321,7 +348,7 @@ impl Hub {
     }
 
     pub(super) fn detach(&self) {
-        self.invalidate(false);
+        self.invalidate();
         if self.registered {
             UNUserNotificationCenter::currentNotificationCenter().setDelegate(None);
         }
@@ -341,8 +368,13 @@ impl Hub {
     pub(super) fn deliver(&self, note: Notification) {
         // An old frame can be in transit when the UI disables task banners.
         // A new sound-only task still follows the independent chime setting.
-        if note.task && note.banner && self.queue.borrow().tasks_blocked {
-            return;
+        {
+            let queue = self.queue.borrow();
+            if (note.task && note.banner && queue.tasks_blocked)
+                || !note.task && queue.revoked.withdrawn(false, note.serial)
+            {
+                return;
+            }
         }
         let Some(system_sound) = route(&note, |name| self.play(name)) else {
             return;
@@ -410,14 +442,21 @@ impl Hub {
         UNUserNotificationCenter::currentNotificationCenter()
             .addNotificationRequest_withCompletionHandler(&request, Some(&done));
     }
-    pub(super) fn invalidate(&self, privacy: bool) {
-        let removal = self.queue.borrow_mut().clear(privacy);
-        if let Some(removal) = removal
-            && self.registered
-        {
-            removal.apply(&self.delegate.ivars().prefix);
+    pub(super) fn invalidate(&self) {
+        self.queue.borrow_mut().clear();
+    }
+    pub(super) fn allow_limits(&self, live: &BTreeSet<u64>) {
+        let removed = self.queue.borrow_mut().allow_limits(live);
+        if self.registered && !removed.is_empty() {
+            let prefix = &self.delegate.ivars().prefix;
+            withdraw(
+                removed
+                    .into_iter()
+                    .map(|serial| format!("{prefix}{serial}.usage")),
+            );
         }
     }
+
     pub(super) fn allow_tasks(&self, enabled: bool) {
         let removal = self.queue.borrow_mut().allow_tasks(enabled);
         if let Some(removal) = removal
@@ -436,6 +475,7 @@ pub(super) fn verify() -> bool {
         prefix: "test.4.".into(),
         revoked: Arc::default(),
     };
+    binding.revoked.limits.write().unwrap().insert(5);
     let note = Notification {
         task: true,
         activity: Some(42),
@@ -448,7 +488,8 @@ pub(super) fn verify() -> bool {
     let key = binding.key(&note);
     binding.action(&key) == Some(DesktopAction::FocusSession(42))
         && binding.action("test.3.5.42").is_none()
-        && binding.action("test.4.5.usage") == Some(DesktopAction::OpenSection(Section::Usage))
+        && binding.action("test.4.5.usage") == Some(DesktopAction::OpenLimitAlert(5))
+        && binding.action("test.4.6.usage").is_none()
         && !key.contains("private")
         && ["Funk.aiff", "Glass.aiff"].into_iter().all(|name| {
             load_sound(&std::path::Path::new("/System/Library/Sounds").join(name))
@@ -483,7 +524,7 @@ mod tests {
         assert!(items.iter().all(|(_, sound)| !*sound));
         queue.enqueue(note(36), true);
         queue.posted_through = 36;
-        assert!(matches!(queue.clear(true), Some(Removal::Privacy(36))));
+        queue.clear();
         assert_eq!(queue.enqueue(note(37), false), Some(1));
         assert!(queue.finish(0, true).is_empty());
         assert_eq!(queue.finish(1, true), [(note(37), false)]);

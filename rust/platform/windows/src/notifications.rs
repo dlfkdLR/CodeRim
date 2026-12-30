@@ -1,6 +1,5 @@
 //! Explorer's v4 balloon callbacks identify the tray icon, not the message.
 //! Hand out one at a time so a click cannot pick a newer session by mistake.
-use crate::model::text;
 use coderim_presentation::{DesktopAction, Notification, NotificationSound, Section};
 use std::collections::VecDeque;
 
@@ -35,7 +34,7 @@ pub(crate) struct Queue {
 }
 
 impl Queue {
-    pub fn enqueue(&mut self, note: &Notification, private: bool, ko: bool) {
+    pub fn enqueue(&mut self, note: &Notification) {
         if self.serial.is_some_and(|latest| note.serial <= latest) {
             return;
         }
@@ -43,7 +42,6 @@ impl Queue {
         if self.waiting.len() == MAX_PENDING {
             self.waiting.pop_front();
         }
-        let activity = if private { None } else { note.activity };
         let sound = match note.sound {
             NotificationSound::Silent => Sound::Silent,
             NotificationSound::System => Sound::Shell,
@@ -51,18 +49,10 @@ impl Queue {
             NotificationSound::Finished(_) => Sound::Finished,
         };
         self.waiting.push_back(Balloon {
-            title: if private {
-                "CodeRim".into()
-            } else {
-                note.title.clone()
-            },
-            body: if private {
-                text(ko, "Open CodeRim for details", "CodeRim에서 확인하세요").into()
-            } else {
-                note.body.clone()
-            },
+            title: note.title.clone(),
+            body: note.body.clone(),
             sound,
-            target: activity,
+            target: note.activity,
         });
     }
 
@@ -92,18 +82,18 @@ impl Queue {
         active.sound
     }
 
-    pub fn dismiss(&mut self, clicked: bool, private: bool) -> Option<DesktopAction> {
+    pub fn dismiss(&mut self, clicked: bool) -> Option<DesktopAction> {
         let active = self.current.take()?;
         if !clicked {
             return None;
         }
         Some(match active.target {
-            Some(serial) if active.shown && !private => DesktopAction::FocusSession(serial),
+            Some(serial) if active.shown => DesktopAction::FocusSession(serial),
             _ => DesktopAction::OpenSection(Section::Usage),
         })
     }
 
-    /// Drop old labels and targets on screen-sharing or Explorer changes.
+    /// Drop old labels and targets when Explorer restarts.
     /// Remember the serial so a redraw never replays a discarded alert.
     pub fn clear(&mut self) -> bool {
         self.waiting.clear();
@@ -134,64 +124,52 @@ mod tests {
     #[test]
     fn callbacks_are_bound_to_the_shown_balloon_and_chime_once() {
         let mut q = Queue::default();
-        q.enqueue(&note(1, true), false, false);
-        q.enqueue(&note(2, false), false, false);
-        q.enqueue(&note(2, false), false, false);
+        q.enqueue(&note(1, true));
+        q.enqueue(&note(2, false));
+        q.enqueue(&note(2, false));
         let first = q.reserve().unwrap();
         assert_eq!(first.title, "private service");
         assert_eq!(first.body, "private conversation");
         assert!(q.reserve().is_none());
         assert_eq!(q.shown(), Sound::NeedsInput);
         assert_eq!(q.shown(), Sound::Silent);
-        assert_eq!(
-            q.dismiss(true, false),
-            Some(DesktopAction::FocusSession(101))
-        );
+        assert_eq!(q.dismiss(true), Some(DesktopAction::FocusSession(101)));
         let second = q.reserve().unwrap();
         assert_eq!(second.sound, Sound::Finished);
         assert_eq!(q.shown(), Sound::Finished);
-        assert_eq!(
-            q.dismiss(true, false),
-            Some(DesktopAction::FocusSession(102))
-        );
+        assert_eq!(q.dismiss(true), Some(DesktopAction::FocusSession(102)));
         assert!(q.reserve().is_none());
-        assert!(q.dismiss(true, false).is_none());
+        assert!(q.dismiss(true).is_none());
     }
 
     #[test]
-    fn suppression_and_screen_sharing_never_restore_old_targets() {
+    fn clearing_old_targets_preserves_new_notifications() {
         let mut q = Queue::default();
-        q.enqueue(&note(1, false), false, false);
+        q.enqueue(&note(1, false));
         let _ = q.reserve().unwrap();
-        q.enqueue(&note(2, true), false, false);
+        q.enqueue(&note(2, true));
         assert!(q.clear());
         assert_eq!(q.shown(), Sound::Silent);
-        assert!(q.dismiss(true, false).is_none());
-        q.enqueue(&note(2, true), false, false);
+        assert!(q.dismiss(true).is_none());
+        q.enqueue(&note(2, true));
         assert!(q.reserve().is_none());
-        q.enqueue(&note(3, true), true, true);
-        let redacted = q.reserve().unwrap();
-        assert_eq!(redacted.title, "CodeRim");
-        assert!(!redacted.body.contains("private"));
+        q.enqueue(&note(3, true));
+        let next = q.reserve().unwrap();
+        assert_eq!(next.title, "private service");
+        assert_eq!(next.body, "private conversation");
         assert_eq!(q.shown(), Sound::NeedsInput);
-        assert_eq!(
-            q.dismiss(true, false),
-            Some(DesktopAction::OpenSection(Section::Usage))
-        );
+        assert_eq!(q.dismiss(true), Some(DesktopAction::FocusSession(103)));
         let quiet = Notification {
             sound: NotificationSound::Silent,
             ..note(4, true)
         };
-        q.enqueue(&quiet, false, false);
+        q.enqueue(&quiet);
         assert_eq!(q.reserve().unwrap().sound, Sound::Silent);
         assert_eq!(q.shown(), Sound::Silent);
-        assert_eq!(
-            q.dismiss(true, true),
-            Some(DesktopAction::OpenSection(Section::Usage))
-        );
-        q.enqueue(&note(5, false), false, false);
+        assert_eq!(q.dismiss(true), Some(DesktopAction::FocusSession(104)));
+        q.enqueue(&note(5, false));
         let _ = q.reserve();
-        assert!(q.dismiss(false, false).is_none());
+        assert!(q.dismiss(false).is_none());
         assert_eq!(q.shown(), Sound::Silent);
     }
 
@@ -199,12 +177,12 @@ mod tests {
     fn queue_is_bounded_and_an_unseen_notification_cannot_jump() {
         let mut q = Queue::default();
         for serial in 0..40 {
-            q.enqueue(&note(serial, false), false, false);
+            q.enqueue(&note(serial, false));
         }
         assert_eq!(q.waiting.len(), MAX_PENDING);
         let _ = q.reserve();
         assert_eq!(
-            q.dismiss(true, false),
+            q.dismiss(true),
             Some(DesktopAction::OpenSection(Section::Usage))
         );
         assert!(!q.clear());

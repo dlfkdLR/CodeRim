@@ -53,6 +53,9 @@ impl Document {
     }
 
     pub(super) fn action(&self, control: &NSControl) -> Option<DesktopAction> {
+        if control.action() != Some(sel!(codeRimSetting:)) || !control.isDescendantOf(self) {
+            return None;
+        }
         let index = usize::try_from(control.tag()).ok()?.checked_sub(1)?;
         self.ivars()
             .0
@@ -99,6 +102,12 @@ impl Document {
     }
 
     pub(super) fn change_setting(&self, sender: &NSControl) {
+        // Layout can ask for a binding on a detached page. Delivery needs
+        // a current control, including menu and segmented-control callbacks.
+        if sender.window().is_none() || !sender.isEnabled() || sender.isHiddenOrHasHiddenAncestor()
+        {
+            return;
+        }
         let _page = self.retain();
         let Some(mut action) = self.action(sender) else {
             return;
@@ -191,9 +200,30 @@ impl Page {
         let Some(action) = row.action.as_ref() else {
             return false;
         };
+        if model.section == Section::General
+            && let DesktopAction::OpenAccounts(provider) = action
+            && matches!(provider.as_str(), "codex" | "claude")
+        {
+            self.local_service(row, provider);
+            return true;
+        }
         let Some(editor) = self.editor(model, index) else {
             return false;
         };
+        if action == &DesktopAction::CheckUpdates && model.section == Section::General {
+            self.view.bind(
+                &editor,
+                DesktopAction::Command("update-mode".into()),
+                &row.title,
+            );
+            let check = self.general_button(
+                row,
+                DesktopAction::CheckUpdates,
+                localized(self.ko, "지금 확인", "Check now"),
+            );
+            self.paired_controls(row, None, &editor, &check);
+            return true;
+        }
         let is_switch = model.form.switches.contains_key(&index);
         let target = editor.frame().size;
         let width = if is_switch {
@@ -204,17 +234,23 @@ impl Page {
         let height = target.height.max(22.);
         let top = self.y;
         let stacked = !is_switch && self.width - width < 142. * self.scale;
+        let leading = match action {
+            DesktopAction::Command(key) if model.section == Section::Notch && is_switch => key
+                .strip_prefix("notch-provider/")
+                .map_or(0., |id| self.brand(id, top + 8., 22)),
+            _ => 0.,
+        };
         let available = if stacked {
             self.width
         } else {
-            self.width - width - 14.
+            self.width - width - leading - 14.
         };
         let label = self.wrapped(
             &row.title,
             13.,
             0.,
             &NSColor::labelColor(),
-            rect(Self::PAD, top + 9., available, 18. * self.scale),
+            rect(Self::PAD + leading, top + 9., available, 18. * self.scale),
         );
         let label_h = label.frame().size.height;
         label.setAccessibilityElement(false);
@@ -225,7 +261,7 @@ impl Page {
         };
         let mid = top + (self.y - top) / 2.;
         if !stacked {
-            label.setFrameOrigin(NSPoint::new(Self::PAD, mid - label_h / 2.));
+            label.setFrameOrigin(NSPoint::new(Self::PAD + leading, mid - label_h / 2.));
         }
         let (x, y) = if stacked {
             (Self::PAD, self.y - height - 8.)

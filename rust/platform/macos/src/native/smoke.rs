@@ -25,6 +25,7 @@ mod placement;
 pub use matrix::verify_layout;
 mod restoration;
 mod settings;
+mod settings_paths;
 mod usage;
 
 fn require(value: bool, message: &str) -> Result<(), String> {
@@ -90,9 +91,10 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
     )?;
     let before = front();
     shell.start();
+    settings::navigation_menus(shell, false)?;
     require(
         shell.settings.get().is_none(),
-        "Startup eagerly created the settings window",
+        "Startup or menu validation eagerly created the settings window",
     )?;
     let panel = &shell.notch.panel;
     require(
@@ -108,16 +110,16 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
     let mut state = DesktopState::sample();
     let screens = NSScreen::screens(mtm);
     state.reduce_motion = true;
-    notch::geometry(shell, &state)?;
+    autoreleasepool(|_| notch::geometry(shell, &state))?;
     // Placement inspects the reset button without taking focus. Construct
     // the document only after the background-only startup checks above.
     shell.settings.render(&shell.model.borrow(), true);
-    placement::exercise(shell, actions)?;
+    autoreleasepool(|_| placement::exercise(shell, actions))?;
     require(before == front(), "Notch changed frontmost application")?;
     // Explicit settings and provider presses may activate a window.
-    notch::actions(shell, actions, &state)?;
-    notch::sessions(shell, actions)?;
-    usage::tracking(shell, actions)?;
+    autoreleasepool(|_| notch::actions(shell, actions, &state))?;
+    autoreleasepool(|_| notch::sessions(shell, actions))?;
+    autoreleasepool(|_| usage::tracking(shell, actions))?;
     shell.apply(state.clone());
     let menu = shell
         .menu
@@ -136,8 +138,8 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
     shell.apply(detail.clone());
     shell.settings.window.close();
     require(
-        !shell.settings.window.isVisible(),
-        "Settings window did not close",
+        !shell.settings.window.isVisible() && !shell.can_find(),
+        "Closed settings retained an active search target",
     )?;
     let reopen = menu.indexOfItemWithTag(super::menu::SETTINGS);
     require(reopen >= 0, "Missing settings item")?;
@@ -267,27 +269,65 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         )?;
     }
 
-    let automatic = super::menu::AUTOMATIC_CHECKS;
+    let checks = super::menu::AUTOMATIC_CHECKS;
+    let install = super::menu::AUTOMATIC_INSTALL;
     require(
-        menu.itemWithTag(automatic).is_none(),
+        menu.itemWithTag(checks).is_none() && menu.itemWithTag(install).is_none(),
         "Unexpected automatic feed",
     )?;
-    shell.update_checks(Some(false));
-    for current in [false, true] {
+    use coderim_presentation::focus::UpdateMode::{Install, Manual, Notify};
+    shell.update_checks(Some(Manual));
+    let update_title = || {
+        shell
+            .menu
+            .item
+            .menu(mtm)
+            .and_then(|m| m.itemWithTag(5))
+            .map(|i| i.title().to_string())
+    };
+    let initial = update_title().ok_or("Missing update menu item")?;
+    // SAFETY: Exercise the same registered void selector and NSObject sender
+    // as the Sparkle main-thread callback, with a live application delegate.
+    let _: () =
+        unsafe { objc2::msg_send![&*shell.delegate, codeRimUpdateAvailable: &*shell.delegate] };
+    let available = update_title().ok_or("Missing update reminder")?;
+    require(available != initial, "Update reminder not shown")?;
+    // SAFETY: Exercise the same registered void selector and NSObject sender
+    // as the Sparkle main-thread callback, with a live application delegate.
+    let _: () =
+        unsafe { objc2::msg_send![&*shell.delegate, codeRimUpdateAvailable: &*shell.delegate] };
+    require(
+        update_title().as_ref() == Some(&available),
+        "Repeated reminder",
+    )?;
+    // SAFETY: Matching void selector, same live sender as above.
+    let _: () =
+        unsafe { objc2::msg_send![&*shell.delegate, codeRimUpdateDismissed: &*shell.delegate] };
+    require(
+        update_title().as_ref() == Some(&initial),
+        "Update reminder not dismissed",
+    )?;
+    for (current, button, next) in [
+        (Manual, checks, Notify),
+        (Notify, install, Install),
+        (Install, checks, Manual),
+        (Manual, install, Install),
+        (Install, install, Notify),
+        (Notify, checks, Manual),
+    ] {
         let status = shell.menu.item.menu(mtm).ok_or("Missing update menu")?;
-        let item = status
-            .itemWithTag(automatic)
-            .ok_or("Missing update setting")?;
+        for (tag, value) in [(checks, current.checks()), (install, current.installs())] {
+            let item = status.itemWithTag(tag).ok_or("Missing update setting")?;
+            require(item.state() == isize::from(value), "Automatic update state")?;
+        }
+        status.performActionForItemAtIndex(status.indexOfItemWithTag(button));
         require(
-            item.state() == isize::from(current),
-            "Automatic update state",
-        )?;
-        status.performActionForItemAtIndex(status.indexOfItemWithTag(automatic));
-        require(
-            shell.menu.automatic.get() == Some(!current),
+            shell.menu.automatic.get() == Some(next),
             "Automatic update action",
         )?;
     }
+    settings_paths::update_choices(shell)?;
+    shell.apply(state.clone());
     shell.update_checks(None);
     let updates = menu.indexOfItemWithTag(5);
     require(updates >= 0, "Missing manual update menu")?;
@@ -437,6 +477,7 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
     }
     autoreleasepool(|_| settings::exercise(shell, &state, actions))?;
     autoreleasepool(|_| restoration::exercise(shell, actions))?;
+    autoreleasepool(|_| settings_paths::exercise(shell, actions))?;
     // Inspect the native palette view before connecting any real provider.
     // The static samples must be labelled and show all three usage bands.
     let mut preview = DesktopState {
@@ -488,6 +529,7 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         }
     }
     println!("PASS six ring previews with accessible usage bands");
+    settings::localize(&mut state, false);
     state.request = Some(Request {
         serial: 1,
         effect: Effect::Input {
@@ -497,6 +539,8 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         },
     });
     shell.apply(state.clone());
+    settings::navigation_menus(shell, true)?;
+    notch::blocked_sheet(shell, actions)?;
     require(
         shell.test_input("fixture-value", true),
         "Missing secure input",
@@ -510,6 +554,7 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         shell.sheet.borrow().is_none() && actions.try_recv().is_err(),
         "Duplicate request",
     )?;
+    settings::localize(&mut state, true);
     state.request = Some(Request {
         serial: 2,
         effect: Effect::ShowQr {
@@ -521,33 +566,19 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
     state.section = Section::Usage;
     shell.apply(state.clone());
     require(shell.sheet.borrow().is_some(), "QR creation")?;
+    settings::navigation_menus(shell, true)?;
+    notch::blocked_sheet(shell, actions)?;
     require(
         shell.settings.search.stringValue().length() > 0,
         "Missing search text",
     )?;
-    shell.dispatch(DesktopAction::SetPrivacy(true));
+    shell.cancel_sheet();
     require(
-        actions.try_recv() == Ok(DesktopAction::Reply(2, Reply::Cancel)),
-        "Privacy did not dismiss QR",
+        actions.try_recv() == Ok(DesktopAction::Reply(2, Reply::Cancel))
+            && shell.settings.search.stringValue().length() > 0,
+        "Closing QR cleared the active search",
     )?;
-    shell.apply(state.clone());
-    require(
-        shell.settings.search.stringValue().length() == 0
-            && shell.model.borrow().rings.is_empty()
-            && shell.model.borrow().rows.is_empty()
-            && shell.model.borrow().chart.is_none()
-            && shell.model.borrow().activity.is_empty()
-            && actions.try_recv() == Ok(DesktopAction::SetPrivacy(true)),
-        "Privacy toggle allowed an outdated sensitive frame",
-    )?;
-    shell.apply(DesktopState {
-        privacy: true,
-        ..DesktopState::default()
-    });
-    require(
-        !shell.privacy_pending.get(),
-        "Missing privacy acknowledgment",
-    )?;
+    shell.apply(DesktopState::default());
     shell.request(
         Request {
             serial: 3,
@@ -585,7 +616,7 @@ fn exercise(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         "PASS Settings menu keeps detail and query, application reopen requests Usage. Invalid session focus falls back."
     );
     println!(
-        "PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, privacy, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; {} display(s), scales {:?}",
+        "PASS AppKit menu, update actions, Cmd+U, Cmd+F, Korean search and caret, keyboard focus after redraw, widget URL, 4 edges, hover, focus, visibility, AX labels and press, Reduce Motion, sound resources, notification routes, secure input, QR, chart, session paging, 6 sections at 5 sizes with 100–150% type; {} display(s), scales {:?}",
         screens.count(),
         screens
             .iter()
@@ -616,6 +647,36 @@ pub fn self_test() -> Result<(), String> {
         )?;
         Ok(())
     })
+}
+
+fn toolbar_back(shell: &Shell) -> Result<(), String> {
+    let bar = shell
+        .settings
+        .window
+        .toolbar()
+        .ok_or("No toolbar for Back")?;
+    let back = bar
+        .items()
+        .iter()
+        .find(|item| item.itemIdentifier().to_string() == "CodeRim.Preview.Back")
+        .ok_or("Missing toolbar Back action")?;
+    require(
+        !back.isHidden() && back.isEnabled() && back.label().length() > 0,
+        "Inactive toolbar Back action",
+    )?;
+    let selector = back.action().ok_or("Missing toolbar Back selector")?;
+    require(
+        selector == objc2::sel!(codeRimBack:),
+        "Toolbar Back selector changed",
+    )?;
+    let target = back.target().ok_or("Missing toolbar Back target")?;
+    // SAFETY: This is the delegate and action installed on the retained toolbar item.
+    let sent = unsafe {
+        shell
+            .app
+            .sendAction_to_from(selector, Some(&target), Some(&back))
+    };
+    require(sent, "Could not activate toolbar Back")
 }
 
 /// Replay an isolated engine scenario through native buttons. No screen
@@ -662,7 +723,7 @@ pub fn verify_flow(
                     .documentView()
                     .ok_or("Missing settings document")
             };
-            for (i, expected) in steps.iter().enumerate() {
+            let mut step = |i: usize, expected: &DesktopAction| -> Result<(), String> {
                 content.layoutSubtreeIfNeeded();
                 let page = document()?;
                 if let DesktopAction::Disconnect(id) = expected {
@@ -672,6 +733,32 @@ pub fn verify_flow(
                         .iter()
                         .filter_map(|item| item.downcast::<NSTextField>().ok());
                     for (index, row) in model.rows.iter().enumerate() {
+                        if index == 0 && matches!(row.action, Some(DesktopAction::OpenSection(_))) {
+                            // Provider navigation lives in the toolbar, including
+                            // the catalog count, even when the detail is scrolled.
+                            let bar = shell
+                                .settings
+                                .window
+                                .toolbar()
+                                .ok_or("Missing settings toolbar")?;
+                            let back = bar
+                                .items()
+                                .iter()
+                                .find(|item| {
+                                    item.itemIdentifier().to_string() == "CodeRim.Preview.Back"
+                                })
+                                .ok_or("Missing provider Back button")?;
+                            require(
+                                !back.isHidden()
+                                    && back.isEnabled()
+                                    && model.settings_back() == row.action
+                                    && back
+                                        .toolTip()
+                                        .is_some_and(|v| v.to_string().contains(&row.detail)),
+                                "Missing provider navigation context",
+                            )?;
+                            continue;
+                        }
                         if let Some(on) = model.form.switches.get(&index) {
                             let found = page
                                 .subviews()
@@ -705,6 +792,19 @@ pub fn verify_flow(
                         )?;
                     }
                 }
+                if shell.model.borrow().settings_back().as_ref() == Some(expected) {
+                    capture(&content, &format!("flow-{:02}.png", i + 1))?;
+                    toolbar_back(&shell)?;
+                    require(
+                        actions.try_recv().as_ref() == Ok(expected) && actions.try_recv().is_err(),
+                        "Unexpected toolbar Back action",
+                    )?;
+                    let next = update(expected.clone())?;
+                    require(next.request.is_none(), "Unexpected sheet after Back")?;
+                    shell.apply(next);
+                    usage::verify(&shell, expected)?;
+                    return Ok(());
+                }
                 let mut target = None;
                 for parent in [&*shell.settings.sidebar, &*page] {
                     target = parent
@@ -727,6 +827,11 @@ pub fn verify_flow(
                     unsafe {
                         add.performClick(None);
                     }
+                    settings::navigation_menus(&shell, true)?;
+                    require(
+                        actions.try_recv().is_err(),
+                        "Menu dismissed the provider picker",
+                    )?;
                     let picker = shell.picker.borrow();
                     let picker = picker.as_ref().ok_or("Provider sheet did not appear")?;
                     let cards = picker
@@ -810,6 +915,7 @@ pub fn verify_flow(
                 shell.apply(next);
                 usage::verify(&shell, expected)?;
                 if matches!(expected, DesktopAction::SelectProvider(_)) {
+                    settings::navigation_menus(&shell, false)?;
                     require(
                         shell.picker.borrow().is_none()
                             && shell.settings.scroll.documentVisibleRect().origin.y.abs() < 0.01,
@@ -828,6 +934,12 @@ pub fn verify_flow(
                         "Selected activity chart is outside the viewport",
                     )?;
                 }
+                Ok(())
+            };
+            // Simulate AppKit draining temporary controls after each event.
+            // The catalog exercises hundreds of pages in a single run loop.
+            for (i, expected) in steps.iter().enumerate() {
+                autoreleasepool(|_| step(i, expected))?;
             }
             let model = shell.model.borrow();
             require(

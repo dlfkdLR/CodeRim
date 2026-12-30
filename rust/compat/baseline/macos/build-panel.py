@@ -10,7 +10,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 
 
-def build(output: Path, cache: Path):
+def build(output: Path, cache: Path, legacy: Path):
+    if not (legacy / "Sources/CSQLite/module.modulemap").is_file():
+        raise ValueError("Build the reference panel against a separate v2.1.41 checkout")
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=legacy, text=True).strip()
+    if revision != "14c332b30fd35cd266b40a4f9384b4b065b63707":
+        raise ValueError("Expected the v2.1.41 reference checkout")
     products = cache / "out/Products/Release"
     intermediate = cache / "out/Intermediates.noindex"
     arch = platform.machine()
@@ -30,18 +35,20 @@ def build(output: Path, cache: Path):
     obj = output / "PanelReference.o"
     subprocess.run(["xcrun", "swiftc", "-whole-module-optimization", "-c", HERE / "PanelReference.swift",
                     *sources, "-parse-as-library", "-module-name", "CodeRim", "-package-name", "coderim",
-                    "-swift-version", "6", *options, "-I", products, "-I", ROOT / "Sources/CSQLite",
+                    "-swift-version", "6", *options, "-I", products, "-I", legacy / "Sources/CSQLite",
                     "-I", cache / "checkouts/CodexBar/Sources/CSQLite3",
                     "-Xcc", f"-fmodule-map-file={intermediate}/GeneratedModuleMaps/CQuickJS.modulemap",
-                    "-o", obj], check=True, cwd=ROOT)
+                    "-o", obj], check=True, cwd=legacy)
     subprocess.run(["xcrun", "swiftc", *options, obj, *inputs, "-Xlinker", "-dead_strip",
                     "-Xlinker", "-rpath", "-Xlinker", products,
-                    "-framework", "Sparkle", "-lsqlite3", "-o", output / "swift-panel"], check=True, cwd=ROOT)
+                    "-framework", "Sparkle", "-lsqlite3", "-o", output / "swift-panel"], check=True, cwd=legacy)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=Path, default=ROOT / ".build/coderim-build")
+    parser.add_argument("--legacy-root", type=Path, required=True, help="Separate v2.1.41 worktree")
+    parser.add_argument("--cache", type=Path)
     parser.add_argument("--output", type=Path, default=ROOT / ".build/rust-rewrite/mac-baseline")
     args = parser.parse_args()
-    build(args.output.resolve(), args.cache.resolve())
+    cache = args.cache or args.legacy_root / ".build/coderim-build"
+    build(args.output.resolve(), cache.resolve(), args.legacy_root.resolve())

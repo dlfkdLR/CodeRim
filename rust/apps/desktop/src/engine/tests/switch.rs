@@ -45,7 +45,10 @@ fn occupied_comparison_cancel_switch_restart_return_and_explicit_discard() {
     let before = app.prefs.clone();
     for section in [Section::General, Section::Providers, Section::Diagnostics] {
         app.dispatch(Action::OpenSection(section)).unwrap();
-        assert!(rendered(&app).contains("History migration and recovery"));
+        assert_eq!(
+            rendered(&app).contains("History migration and recovery"),
+            section != Section::Providers
+        );
     }
     select_original(&mut app, &original);
     let view = rendered(&app);
@@ -136,17 +139,15 @@ fn after_disconnect_or_empty_directory_import_remains_available_and_preserves_em
         };
         for section in [Section::Providers, Section::Diagnostics] {
             app.dispatch(Action::OpenSection(section)).unwrap();
-            assert!(rendered(&app).contains("History migration and recovery"));
+            assert_eq!(
+                rendered(&app).contains("History migration and recovery"),
+                section != Section::Providers
+            );
         }
         command(&mut app, "import");
         let serial = app.render().request.unwrap().serial;
         app.dispatch(Action::Reply(serial, Reply::Cancel)).unwrap();
         assert!(!app.transfer.showing());
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        assert!(rendered(&app).contains("Turn off screen sharing"));
-        command(&mut app, "import");
-        assert!(app.render().request.is_none());
-        app.dispatch(Action::SetPrivacy(false)).unwrap();
         select_original(&mut app, &original);
         command(&mut app, "import-apply");
         pump(&mut app);

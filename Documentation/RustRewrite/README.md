@@ -62,7 +62,7 @@ M0부터 M9까지의 구현은 [Rust 작업 공간](../../rust/README.md)에 있
 | 제안 ID | 해결할 문제와 새 동작 | 대상 플랫폼 | 관련 기능 ID | 완료 조건 | 우선순위 | 결정 |
 |---|---|---|---|---|---|---|
 | F1 | 기존 데이터 이전 미리보기 | Mac·Win | D04, U15 | 원본 무변경과 복구 확인 | M3·8 | [구현 통과](evidence/M3.md) |
-| F2 | 화면 공유 중 이름 가리기 | Mac·Win | N09, S05, A01 | 화면·접근성·새 알림에서 이름 제외 | M5 | [구현 통과](evidence/M5.md) |
+| F2 | 이름 가리기 제거 | Mac·Win | N09, S05, A01 | 기존 설정을 무시하고 계정·프로젝트·세션 이름 표시 | M5 | [전환 검사](../../rust/apps/desktop/src/engine/tests.rs) · [이전 구현](evidence/M5.md) |
 | F3 | 한도 회복 시 한 번 알림 | Mac·Win | N08, P08 | 같은 계정의 새 측정으로 회복 확인 | M9 | [구현 통과](evidence/M9.md) |
 | F4 | 직전 기간과 비교 | Mac·Win | U03, U05, U06 | 경과 시각 일치와 누락 표시 | M9 | [구현 통과](evidence/M9.md) |
 | F5 | 로컬 CLI 진단 | Mac·Win | C02, D01 | 네트워크·계정 조회 없이 진단 | M9 | [구현 통과](evidence/M9.md) |
@@ -88,5 +88,5 @@ M0부터 M9까지의 구현은 [Rust 작업 공간](../../rust/README.md)에 있
 - 기준 커밋의 소스, 설정, 테스트, 한영 문서를 대조했다. 운영 서비스 상태, 전체 제공업체 실계정 연결, Windows·iPhone 실기기 동작은 이번 조사에서 확인하지 않았다.
 - [이전 구조 개편 계획](../REFACTOR_PLAN.ko.md)과 [Rust 정규화 실험](../../Experiments/Normalization/README.ko.md)은 과거의 부분 도입 검토다. 해당 실험은 현재 제품 빌드에 포함되지 않는다. 시험판에서 선택한 [플랫폼별 구현과 남은 경계](rust-architecture.md#platforms)를 확인할 수 있다.
 - [제품 설명](../../PRODUCT.ko.md)에는 Windows 2.1.34와 iPhone 미출시 설명이 남아 있다. 버전은 각 플랫폼의 Release.env를 따랐다. [iPhone 전용 문서](../IPHONE.ko.md)는 내부 TestFlight를 언급한다. 실제 배포 여부는 별도 확인이 필요하다.
-- [시작 안내](../../docs/ko/getting-started.md)와 Mac 소스의 작업 시간·토큰 설정 설명이 다르다. S05는 [Mac 설정](../../Sources/CodeRim/Settings/Panes/NotchSettingsView.swift), [세션 행](../../Sources/CodeRim/Notch/TooltipCard.swift), [Win 설정](../../Windows/src/CodeRim.Windows/Views/DashboardWindow.cs)에 직접 연결된 동작을 기준으로 한다.
-- [기존 Windows 안내](../WINDOWS.ko.md)의 활동 범위 설명과 달리 [Mac 등록 코드](../../Sources/CodeRim/Notch/NotchController.swift)에는 [OpenCode 감시기](../../Sources/CodeRim/Notch/OpenCodeActivityMonitor.swift)도 있다. 상세 로컬 토큰 집계는 두 플랫폼 모두 Codex·Claude에 한정된다.
+- [시작 안내](../../docs/ko/getting-started.md)와 Mac 소스의 작업 시간·토큰 설정 설명이 다르다. S05는 [Mac 설정](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Settings/Panes/NotchSettingsView.swift), [세션 행](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/TooltipCard.swift), [Win 설정](../../Windows/src/CodeRim.Windows/Views/DashboardWindow.cs)에 직접 연결된 동작을 기준으로 한다.
+- [기존 Windows 안내](../WINDOWS.ko.md)의 활동 범위 설명과 달리 [Mac 등록 코드](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/NotchController.swift)에는 [OpenCode 감시기](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Sources/CodeRim/Notch/OpenCodeActivityMonitor.swift)도 있다. 상세 로컬 토큰 집계는 두 플랫폼 모두 Codex·Claude에 한정된다.

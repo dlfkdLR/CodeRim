@@ -168,11 +168,10 @@ mod tests {
     use std::collections::BTreeSet;
 
     #[test]
-    fn static_preview_works_before_provider_selection_and_in_screen_sharing_mode() {
+    fn static_preview_works_before_provider_selection() {
         let mut state = crate::DesktopState {
             accent: RingAccent::Blue,
             remaining: true,
-            privacy: true,
             ..Default::default()
         };
         assert!(state.rings.is_empty());

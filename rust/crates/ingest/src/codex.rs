@@ -219,7 +219,7 @@ fn parse(line: &[u8], platform: Platform) -> ParseResult {
         return Ok(Parsed::Ignored);
     }
     if line.len() > MAX_LINE_BYTES {
-        return Err("line exceeds the 1 MiB safety limit");
+        return Err(crate::OVERSIZED_RECORD);
     }
     if !wire::is_object(line) {
         return if serde_json::from_slice::<serde::de::IgnoredAny>(line).is_ok() {

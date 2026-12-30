@@ -52,10 +52,19 @@ pub struct Request {
     pub data_root: PathBuf,
     pub config: BTreeMap<String, String>,
     pub allow_paid: bool,
+    /// Some profile checks require an authoritative workspace ID.
+    /// A plan or a display name cannot stand in for this identifier.
+    pub require_codex_account_id: bool,
     pub cancelled: Arc<AtomicBool>,
     // A private, per-request side channel. Never put account identifiers in
     // Provider, which is also exported to the CLI, widgets and mobile.
-    measured_account: Option<OnceLock<MeasuredAccount>>,
+    measurement: Option<Measurement>,
+}
+
+#[derive(Default)]
+struct Measurement {
+    account: OnceLock<MeasuredAccount>,
+    identity: OnceLock<Box<Identity>>,
 }
 
 /// Only a verified scope can establish continuity between quota readings.
@@ -76,28 +85,42 @@ impl Request {
             data_root: data_root.to_owned(),
             config: BTreeMap::new(),
             allow_paid: false,
+            require_codex_account_id: false,
             cancelled: Arc::new(AtomicBool::new(false)),
-            measured_account: None,
+            measurement: None,
         }
     }
 
     /// Opt in only for a connected tool's quota measurement. This neither
     /// reads profile history nor refreshes a login.
     pub fn capture_account(&mut self) {
-        self.measured_account = Some(OnceLock::new());
+        self.measurement = Some(Measurement::default());
     }
 
     pub fn measured_account(&self) -> MeasuredAccount {
-        self.measured_account
+        self.measurement
             .as_ref()
-            .and_then(OnceLock::get)
+            .and_then(|m| m.account.get())
             .cloned()
             .unwrap_or_default()
     }
 
+    /// Consume the local account preview from a successful Codex measurement.
+    /// The opaque owner stays available for checking the reading's scope.
+    pub fn take_measured_identity(&mut self) -> Option<Identity> {
+        let measurement = self.measurement.as_mut()?;
+        let identity = measurement.identity.take()?;
+        let MeasuredAccount::Verified(scope) = measurement.account.get()? else {
+            return None;
+        };
+        (self.id == "codex" && scope == &identity.scope && !self.cancelled.load(Ordering::Acquire))
+            .then_some(*identity)
+    }
+
     fn record_account(&self, scope: Option<String>) -> Result<(), Failure> {
-        if let Some(output) = &self.measured_account {
+        if let Some(output) = &self.measurement {
             output
+                .account
                 .set(scope.map_or(MeasuredAccount::Unknown, MeasuredAccount::Verified))
                 .map_err(|_| Failure::Invalid)?;
         }
@@ -109,7 +132,7 @@ impl Request {
     /// Neither the input nor the derived value belongs in a public snapshot.
     fn record_principal(&self, fields: &[&str]) -> Result<(), Failure> {
         use sha2::{Digest, Sha256};
-        if self.measured_account.is_none() {
+        if self.measurement.is_none() {
             return Ok(());
         }
         if fields.is_empty() || fields[0].trim().is_empty() {
@@ -171,6 +194,16 @@ pub fn fetch(request: &Request) -> Result<Provider, Failure> {
 }
 
 pub async fn fetch_async(request: &Request) -> Result<Provider, Failure> {
+    bounded(request, Duration::from_secs(20), collect(request)).await
+}
+
+// A cancelled CLI probe must drop its kill-on-drop process just as a quota
+// check does, including while the executable signature is being verified.
+async fn bounded<T>(
+    request: &Request,
+    limit: Duration,
+    operation: impl Future<Output = Result<T, Failure>>,
+) -> Result<T, Failure> {
     request.check()?;
     let result = {
         let until_cancelled = async {
@@ -184,12 +217,12 @@ pub async fn fetch_async(request: &Request) -> Result<Provider, Failure> {
         tokio::select! {
             biased;
             _ = until_cancelled => Err(Failure::Cancelled),
-            _ = tokio::time::sleep(Duration::from_secs(20)) => Err(Failure::Unavailable),
-            result = collect(request) => result,
+            _ = tokio::time::sleep(limit) => Err(Failure::Unavailable),
+            result = operation => result,
         }
     };
     request.check()?;
-    checked(request, result?)
+    result
 }
 
 fn checked(request: &Request, row: Provider) -> Result<Provider, Failure> {
@@ -209,8 +242,9 @@ fn checked(request: &Request, row: Provider) -> Result<Provider, Failure> {
 }
 
 async fn collect(request: &Request) -> Result<Provider, Failure> {
-    match request.id.as_str() {
-        "codex" => codex::fetch(request).await,
+    let row = match request.id.as_str() {
+        // Codex validates its row before retaining the accompanying identity.
+        "codex" => return codex::fetch(request).await,
         "claude" => claude::fetch(request),
         "jetbrains" => jetbrains::fetch(request),
         _ => {
@@ -221,7 +255,8 @@ async fn collect(request: &Request) -> Result<Provider, Failure> {
             }
             query(&client).await
         }
-    }
+    }?;
+    checked(request, row)
 }
 
 fn preflight(request: &Request) -> Result<(), Failure> {
@@ -290,16 +325,39 @@ pub fn codex_program(request: &Request) -> Result<PathBuf, Failure> {
         .enable_all()
         .build()
         .map_err(|_| Failure::Unavailable)?;
-    runtime.block_on(async {
-        tokio::time::timeout(Duration::from_secs(10), codex::resolve(request))
-            .await
-            .map_err(|_| Failure::Unavailable)?
-    })
+    runtime.block_on(bounded(
+        request,
+        Duration::from_secs(10),
+        codex::resolve(request),
+    ))
 }
 
-/// Explicit profile selection reads account information from the official
-/// app-server or Claude's non-secret profile metadata. No login files copied.
+/// A tool can report a configured connection before there is a first
+/// session or a displayable account. A method never proves account ownership.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum CodexSignIn {
+    ChatGpt,
+    ApiKey,
+    AmazonBedrock,
+    Gcp,
+}
+
+pub enum LocalSignIn {
+    Account(Identity),
+    Method(CodexSignIn),
+}
+
+/// Verification for saving or switching always requires an actual identity.
 pub fn identity(request: &Request) -> Result<Identity, Failure> {
+    match local_sign_in(request)? {
+        LocalSignIn::Account(identity) => Ok(identity),
+        LocalSignIn::Method(_) => Err(Failure::NeedsAuth),
+    }
+}
+
+/// Read the official app-server or Claude's non-secret profile metadata.
+/// Discovery does not copy login files or use a method as an account ID.
+pub fn local_sign_in(request: &Request) -> Result<LocalSignIn, Failure> {
     request.check()?;
     let value = match request.id.as_str() {
         "codex" => {
@@ -310,11 +368,11 @@ pub fn identity(request: &Request) -> Result<Identity, Failure> {
                 .enable_all()
                 .build()
                 .map_err(|_| Failure::Unavailable)?;
-            rt.block_on(async {
-                tokio::time::timeout(Duration::from_secs(15), codex::identity(request))
-                    .await
-                    .map_err(|_| Failure::Unavailable)?
-            })?
+            rt.block_on(bounded(
+                request,
+                Duration::from_secs(15),
+                codex::local_sign_in(request),
+            ))?
         }
         "claude" => {
             let scope = claude::scope(request).ok_or(Failure::NeedsAuth)?;
@@ -334,7 +392,7 @@ pub fn identity(request: &Request) -> Result<Identity, Failure> {
             if claude::scope(request).as_ref() != Some(&scope) {
                 return Err(Failure::NeedsAuth);
             }
-            Identity {
+            LocalSignIn::Account(Identity {
                 label: text("emailAddress")
                     .or_else(|| text("displayName"))
                     .unwrap_or_else(|| format!("Claude · {}", &scope[..8])),
@@ -342,7 +400,7 @@ pub fn identity(request: &Request) -> Result<Identity, Failure> {
                     .or_else(|| text("organizationUuid"))
                     .unwrap_or_else(|| "Claude".into()),
                 scope,
-            }
+            })
         }
         _ => return Err(Failure::Unsupported),
     };

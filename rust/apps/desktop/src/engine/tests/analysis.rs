@@ -55,6 +55,14 @@ pub(super) fn open_usage(paths: Paths) -> App {
     pump(&mut app);
     app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
     pump(&mut app);
+    if app.paths.profile == Profile::Mac {
+        let page = app.render().usage.unwrap();
+        assert!(page.tabs[0].selected, "Mac opens the overview");
+        let analytics = Action::Command("usage/analytics".into());
+        assert!(page.contains(&analytics));
+        app.dispatch(analytics).unwrap();
+        pump(&mut app);
+    }
     app
 }
 
@@ -142,11 +150,6 @@ fn chat_index_only_labels_real_events_and_project_selections_never_merge_by_titl
                 );
             }
         }
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        pump(&mut app);
-        check_selection(&app, 1950);
-        assert!(!rendered(&app).contains("Shared project"));
-        assert!(!rendered(&app).contains("Unique Detailed"));
         assert!(app.stop());
     }
 }

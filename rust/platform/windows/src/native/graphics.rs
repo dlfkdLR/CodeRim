@@ -588,29 +588,27 @@ impl Scene {
                 label(dc, &description, area, line, color, false);
             }
         }
-        if !self.state.privacy {
-            for (i, row) in self
-                .state
-                .activity
-                .iter()
-                .take(self.panel.activity_count)
-                .enumerate()
-            {
-                let mut area = self.panel.activity_area(i);
-                area.x += margin;
-                area.width -= 2 * margin;
-                area.height /= 2;
-                label(dc, &title, area, &row.title, palette.primary, false);
-                area.y += area.height;
-                label(
-                    dc,
-                    &description,
-                    area,
-                    &row.detail,
-                    palette.secondary,
-                    false,
-                );
-            }
+        for (i, row) in self
+            .state
+            .activity
+            .iter()
+            .take(self.panel.activity_count)
+            .enumerate()
+        {
+            let mut area = self.panel.activity_area(i);
+            area.x += margin;
+            area.width -= 2 * margin;
+            area.height /= 2;
+            label(dc, &title, area, &row.title, palette.primary, false);
+            area.y += area.height;
+            label(
+                dc,
+                &description,
+                area,
+                &row.detail,
+                palette.secondary,
+                false,
+            );
         }
         for (area, title, _) in self.panel.controls(self.state.ko) {
             button(area, title);

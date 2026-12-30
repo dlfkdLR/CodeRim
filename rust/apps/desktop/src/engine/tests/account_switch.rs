@@ -288,7 +288,7 @@ fn pending_response(app: &App) -> Completed {
 }
 
 #[test]
-fn pending_reviews_and_confirmations_cannot_outlive_privacy_or_navigation() {
+fn pending_reviews_and_confirmations_cannot_outlive_navigation_or_dismissal() {
     let Trial {
         mut app,
         switch,
@@ -312,7 +312,7 @@ fn pending_reviews_and_confirmations_cannot_outlive_privacy_or_navigation() {
     assert!(can(&app, "account-confirm"));
     command(&mut app, "account-confirm");
     let late = pending_response(&app);
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
+    command(&mut app, "account-close");
     app.complete(late).unwrap();
     assert!(app.prefs.monitors["codex"].selected.is_none());
     assert!(app.accounts.names.is_empty() && app.accounts.review.is_none());
@@ -541,7 +541,7 @@ fn isolated_lookup_preserves_usage_selection_publication_and_alerts() {
 }
 
 #[test]
-fn view_discards_changed_login_closed_window_privacy_and_cancelled_requests() {
+fn view_discards_changed_login_closed_window_and_cancelled_requests() {
     let Trial {
         mut app,
         switch,
@@ -555,16 +555,12 @@ fn view_discards_changed_login_closed_window_privacy_and_cancelled_requests() {
     pump(&mut app);
     assert!(app.accounts.viewed.is_none());
     fs::write(target.join("identity.mock"), "b-next").unwrap();
-    for step in ["account-cancel", "account-close", "privacy"] {
+    for step in ["account-cancel", "account-close"] {
         app.dispatch(Action::OpenAccounts("codex".into())).unwrap();
         command(&mut app, &action);
         let late = app.results.recv_timeout(Duration::from_secs(5)).unwrap();
         assert!(matches!(late, Completed::Viewed(_)));
-        if step == "privacy" {
-            app.dispatch(Action::SetPrivacy(true)).unwrap();
-        } else {
-            command(&mut app, step);
-        }
+        command(&mut app, step);
         app.complete(late).unwrap();
         assert!(app.accounts.viewed.is_none());
         assert!(app.prefs.monitors["codex"].selected.is_none());

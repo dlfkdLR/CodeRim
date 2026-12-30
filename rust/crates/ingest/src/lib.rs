@@ -22,7 +22,7 @@ pub use claude::merge_claude;
 pub use codex::parse_codex_token;
 pub use normalize::{NormalizationState, Normalized, Observation, UNRESOLVED_BASELINE, normalize};
 pub use reader::{
-    MAX_BATCH_BYTES, MAX_BATCH_LINES, MAX_LINE_BYTES, read_batch, read_batch_for,
+    MAX_BATCH_BYTES, MAX_BATCH_LINES, MAX_LINE_BYTES, OVERSIZED_RECORD, read_batch, read_batch_for,
     read_batch_precise,
 };
 

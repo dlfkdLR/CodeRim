@@ -1,3 +1,4 @@
+pub(super) mod browser;
 pub(super) mod official;
 mod viewed;
 use super::activity::ToolStatus;
@@ -15,7 +16,10 @@ pub(super) struct List {
     pub view_lookup: Option<Ticket>,
     pub login: Option<official::Plan>,
     pub signing_in: bool,
+    browser: Option<Box<browser::Browser>>,
     pub names: BTreeMap<String, String>,
+    pub(super) saved_scopes: BTreeMap<String, String>,
+    expanded: Option<String>,
     pub review: Option<Review>,
     pub job: Job,
     inspection: Option<Inspection>,
@@ -45,7 +49,9 @@ impl List {
 }
 
 pub(super) enum Work {
-    Save,
+    // The save button must still refer to the identity shown when clicked.
+    // Picking an arbitrary signed-in folder has no displayed identity.
+    Save(Option<String>),
     Prepare(Option<String>),
     Verify(Box<Review>),
 }
@@ -174,21 +180,120 @@ impl App {
         r.cmd("취소", "Cancel", "", "account-cancel");
     }
 
+    pub(super) fn method_label(&self, id: &str) -> Option<&'static str> {
+        use providers::CodexSignIn::*;
+        Some(match self.local_profiles.method(id)? {
+            ChatGpt => self.text("ChatGPT 로그인", "ChatGPT sign-in"),
+            ApiKey => self.text("API 키 연결", "API key connection"),
+            AmazonBedrock => "Amazon Bedrock",
+            Gcp => "Google Cloud",
+        })
+    }
+
+    pub(super) fn login_problem(&self, id: &str) -> Option<&'static str> {
+        match self.local_profiles.issue(id)? {
+            Failure::AccessDenied if id == "codex" => Some(self.text(
+                "공식 Codex 앱 또는 CLI와 실행 파일 경로를 확인하세요.",
+                "Check the official Codex app or CLI and its executable path.",
+            )),
+            Failure::AccessDenied
+            | Failure::Unavailable
+            | Failure::Invalid
+            | Failure::Unsupported => Some(if id == "codex" {
+                self.text(
+                    "Codex 앱 또는 CLI를 확인한 뒤 다시 시도하세요.",
+                    "Check the Codex app or CLI, then try again.",
+                )
+            } else {
+                self.text(
+                    "Claude Code의 로그인과 폴더 접근 권한을 확인하세요.",
+                    "Check your Claude Code sign-in and folder access.",
+                )
+            }),
+            Failure::Waiting | Failure::RateLimited => Some(self.text(
+                "잠시 후 다시 확인하세요.",
+                "Wait a moment, then check again.",
+            )),
+            _ => None,
+        }
+    }
+
+    pub(super) fn local_login(&self, id: &str) -> Option<coderim_presentation::LocalLogin> {
+        if !self.local_profiles.enabled()
+            || self.prefs.monitors.get(id).is_none_or(|m| m.paused)
+            || (!self.prefs.collects(id) && !self.prefs.allows_limits(id))
+        {
+            return None;
+        }
+        let checking = self.checking_login(id);
+        let identity = self.local_profiles.identity(id);
+        let (title, detail) = if let Some(account) = identity {
+            let mut detail = account.workspace.clone();
+            if self
+                .accounts
+                .saved_scopes
+                .values()
+                .any(|s| s == &account.scope)
+            {
+                detail.push_str(self.text(" · 저장됨", " · Saved"));
+            }
+            (account.label.clone(), detail)
+        } else if let Some(method) = self.method_label(id) {
+            (
+                method.into(),
+                self.text(
+                    "Codex에서 계정 이름을 제공하지 않았습니다.",
+                    "Codex didn't provide an account name.",
+                )
+                .into(),
+            )
+        } else if checking {
+            (
+                self.text("로그인 확인 중…", "Checking sign-in…").into(),
+                String::new(),
+            )
+        } else {
+            let hint = if let Some(problem) = self.login_problem(id) {
+                problem
+            } else if self.prefs.collects(id) {
+                self.text(
+                    "이 Mac의 사용 기록 수집이 켜져 있습니다.",
+                    "Usage collection is on for this Mac.",
+                )
+            } else {
+                self.text(
+                    "공식 도구에서 로그인 후 다시 확인하세요.",
+                    "Sign in with the official tool, then check again.",
+                )
+            };
+            (
+                self.text("로그인 미확인", "Sign-in not verified").into(),
+                hint.into(),
+            )
+        };
+        Some(coderim_presentation::LocalLogin {
+            verified: identity.is_some(),
+            profile: coderim_presentation::Row {
+                title,
+                detail,
+                action: (!checking).then(|| Action::Command("account-detect".into())),
+            },
+        })
+    }
+
     pub(super) fn account_rows(&self, r: &mut Rows, id: &str) {
+        if id == "codex"
+            && self.accounts.signing_in
+            && let Some(browser) = &self.accounts.browser
+        {
+            browser.rows(self, r);
+            r.cmd("로그인 취소", "Cancel sign-in", "", "account-cancel");
+            return;
+        }
         if !matches!(id, "codex" | "claude") {
             return;
         }
-        if self.prefs.privacy {
-            r.info(
-                "계정",
-                "Accounts",
-                self.text(
-                    "화면 공유 중에는 계정 정보를 숨깁니다.",
-                    "Account details hidden during screen sharing.",
-                ),
-            );
-            return;
-        }
+
         if self.login_cleanup.busy() && !self.accounts.job.busy() {
             r.info(
                 "로그인 상태 확인 중…",
@@ -204,10 +309,22 @@ impl App {
             self.login_rows(r, plan, id);
             return;
         }
-        if self.paths.profile == Profile::Mac && self.accounts.visible {
+        // The first-run card already explains the local login. Keep the
+        // distinction from a saved account visible when it is actionable.
+        let local_only = self.local_profiles.enabled()
+            && !self.accounts.job.busy()
+            && self.accounts.review.is_none()
+            && self.accounts.viewed.is_none()
+            && self
+                .prefs
+                .monitors
+                .get(id)
+                .is_some_and(|m| !m.paused && m.accounts.is_empty())
+            && (self.prefs.collects(id) || self.prefs.allows_limits(id));
+        if self.paths.profile == Profile::Mac && self.accounts.visible && !local_only {
             r.info("기본 로그인", "Default sign-in", self.text(
-                "공식 도구의 로그인입니다. 감시 대상 변경과 한도 미리보기는 이 로그인을 바꾸지 않습니다.",
-                "The official tool controls sign-in. Monitoring and limit previews keep this login unchanged."));
+                "CodeRim에서 다른 계정의 사용량이나 한도를 확인해도 기본 로그인은 유지됩니다.",
+                "Viewing usage or limits for another account keeps the default sign-in unchanged."));
             r.info("현재 감시", "Monitoring now", self.monitored_label(id));
         }
         if let Some((key, reading)) = &self.accounts.viewed
@@ -276,7 +393,7 @@ impl App {
                 "",
                 "account-default",
             );
-        } else {
+        } else if !self.local_profiles.enabled() || monitor.is_some_and(|m| m.paused) {
             r.info(
                 "현재 선택",
                 "Active profile",
@@ -291,10 +408,24 @@ impl App {
                     .get(key)
                     .map(String::as_str)
                     .unwrap_or_else(|| self.text("연결 다시 확인", "Reconnect"));
-                if self.paths.profile == Profile::Mac
-                    && !m.paused
-                    && self.accounts.names.contains_key(key)
+                let mac = self.paths.profile == Profile::Mac;
+                let open = self.accounts.expanded.as_ref() == Some(key);
+                if mac
+                    && selected == Some(key)
+                    && (m.paused || !self.accounts.names.contains_key(key))
                 {
+                    r.info("선택한 프로필", "Selected profile", label);
+                    continue;
+                }
+                if mac {
+                    r.cmd(
+                        if open { "접기" } else { "더보기" },
+                        if open { "Show less" } else { "More" },
+                        label,
+                        format!("account-more/{key}"),
+                    );
+                }
+                if mac && open && !m.paused && self.accounts.names.contains_key(key) {
                     r.cmd(
                         "새 CLI 열기…",
                         "Open new CLI…",
@@ -309,7 +440,9 @@ impl App {
                     );
                 }
                 if selected == Some(key) {
-                    r.info("감시 프로필", "Monitored profile", label);
+                    if !mac {
+                        r.info("감시 프로필", "Monitored profile", label);
+                    }
                 } else {
                     if id == "codex"
                         && self.paths.profile == Profile::Mac
@@ -330,12 +463,14 @@ impl App {
                         label,
                         format!("account-switch/{key}"),
                     );
-                    r.cmd(
-                        "저장 계정 제거",
-                        "Forget profile",
-                        label,
-                        format!("account-remove/{key}"),
-                    );
+                    if !mac || open {
+                        r.cmd(
+                            "저장 계정 제거",
+                            "Forget profile",
+                            label,
+                            format!("account-remove/{key}"),
+                        );
+                    }
                 }
             }
         }
@@ -345,18 +480,35 @@ impl App {
                     "공식 도구로 로그인",
                     "Sign in with the official tool",
                     self.text(
-                        "새 폴더에서 별도 프로필로 추가합니다.",
-                        "Add a separate profile in a new directory.",
+                        "별도 프로필을 자동으로 만듭니다. 기본 로그인은 그대로 유지됩니다.",
+                        "Create a separate profile and keep the current default sign-in.",
                     ),
                     "account-new",
                 );
             }
-            r.cmd(
-                "현재 기본 계정 저장",
-                "Save default account",
-                self.text("본인 확인 후 보관", "Verify before saving"),
-                "account-save",
-            );
+            let save = if self.local_profiles.enabled() {
+                self.local_profiles
+                    .pinnable(id)
+                    .filter(|(profile, _)| {
+                        !self.checking_login(id)
+                            && !self
+                                .accounts
+                                .saved_scopes
+                                .values()
+                                .any(|s| s == &profile.scope)
+                    })
+                    .map(|(_, generation)| format!("account-save/{generation}"))
+            } else {
+                Some("account-save".into())
+            };
+            if let Some(action) = save {
+                r.cmd(
+                    "현재 기본 계정 저장",
+                    "Save default account",
+                    self.text("본인 확인 후 보관", "Verify before saving"),
+                    action,
+                );
+            }
             r.cmd(
                 "로그인 폴더 추가",
                 "Add signed-in profile",
@@ -369,9 +521,10 @@ impl App {
             );
         }
     }
-    fn save_profile(&mut self, id: &str, account: Account) -> Result<()> {
+    pub(super) fn save_profile(&mut self, id: &str, account: Account) -> Result<()> {
         let mut next = self.prefs.clone();
-        match account.save(self.vault.as_ref(), id, next.monitor(id)?) {
+        let monitor = next.monitor(id)?;
+        match account.save(self.vault.as_ref(), id, monitor) {
             Ok(key) => {
                 if let Err(error) = next.save_after(&self.paths.root, &self.prefs) {
                     let _ = self.vault.remove(id, &key);
@@ -391,11 +544,15 @@ impl App {
     }
     fn load_names(&mut self, id: &str) {
         self.accounts.names.clear();
+        self.accounts.saved_scopes.clear();
         let Some(m) = self.prefs.monitors.get(id) else {
             return;
         };
         for key in &m.accounts {
             if let Ok(profile) = Account::load(self.vault.as_ref(), id, key) {
+                self.accounts
+                    .saved_scopes
+                    .insert(key.clone(), profile.scope);
                 self.accounts.names.insert(
                     key.clone(),
                     format!("{} · {}", profile.label, profile.workspace),
@@ -405,10 +562,7 @@ impl App {
     }
 
     pub(super) fn open_accounts(&mut self, id: &str) {
-        if self.prefs.privacy
-            || !matches!(id, "codex" | "claude")
-            || !self.services.contains_key(id)
-        {
+        if !matches!(id, "codex" | "claude") || !self.services.contains_key(id) {
             return;
         }
         self.accounts = List {
@@ -417,10 +571,14 @@ impl App {
             ..Default::default()
         };
         self.load_names(id);
+        if let Some(source) = local_source(id) {
+            self.discover_profile(source, Duration::from_secs(3));
+        }
     }
 
     pub(super) fn account_action(&mut self, cmd: &str, arg: &str) -> Result<()> {
         if cmd == "account-close" {
+            self.close_browser();
             self.accounts = List::default();
             return Ok(());
         }
@@ -432,10 +590,21 @@ impl App {
             }
             return Ok(());
         }
-        if self.prefs.privacy
-            || !self.accounts.visible
-            || ((self.accounts.job.busy() || self.login_cleanup.busy()) && cmd != "account-cancel")
-        {
+        if !self.accounts.visible {
+            return Ok(());
+        }
+        if (self.accounts.job.busy() || self.login_cleanup.busy()) && cmd != "account-cancel" {
+            if self.accounts.signing_in
+                && let Ok(key) = arg.parse()
+            {
+                let intent = match cmd {
+                    "account-browser" => browser::Intent::Open,
+                    "account-copy" => browser::Intent::Copy,
+                    "account-return" => browser::Intent::Return,
+                    _ => return Ok(()),
+                };
+                self.browser_action(intent, key);
+            }
             return Ok(());
         }
         let Some(id) = self
@@ -452,29 +621,23 @@ impl App {
         } else {
             self.paths.claude.clone()
         };
-        let default = id == "claude" && folder == self.paths.home.join(".claude");
+        let default = id == "claude" && self.paths.default_claude_folder(&folder);
         match cmd {
+            "account-detect" if !monitor.paused => {
+                if let Some(source) = local_source(&id) {
+                    self.discover_profile(source, Duration::ZERO);
+                }
+            }
+            "account-more" if monitor.accounts.iter().any(|key| key == arg) => {
+                self.accounts.expanded =
+                    (self.accounts.expanded.as_deref() != Some(arg)).then(|| arg.to_owned());
+            }
             "account-new"
                 if self.paths.profile == Profile::Mac
                     && !monitor.paused
                     && monitor.accounts.len() < 12 =>
             {
-                let title = self
-                    .text(
-                        "새 프로필 폴더의 절대 경로",
-                        "Full path for a new profile directory",
-                    )
-                    .into();
-                let detail=self.text("아직 없는 폴더를 입력하세요. 공식 CLI 로그인 창을 엽니다. 프로필은 이 위치에 보관되며 목록에서 제거해도 유지됩니다.",
-                    "Choose a new directory. The official CLI will open sign-in. Its profile stays there when forgotten in CodeRim.").into();
-                self.request(
-                    Effect::Input {
-                        title,
-                        detail,
-                        secret: false,
-                    },
-                    Response::NewProfile(id),
-                );
+                self.new_profile(id)?;
             }
             "account-login" => self.review_login(id, arg.into())?,
             "account-login-confirm" => self.confirm_login(id)?,
@@ -489,7 +652,24 @@ impl App {
             {
                 self.view_saved_limits(monitor, arg.into())?;
             }
-            "account-save" => self.probe_account(id, folder, default, Work::Save)?,
+            "account-save" if !monitor.paused && monitor.accounts.len() < 12 => {
+                let expected = if self.local_profiles.enabled() {
+                    let Some((account, generation)) = self.local_profiles.pinnable(&id) else {
+                        return Ok(());
+                    };
+                    if self.checking_login(&id) || arg.parse::<u64>().ok() != Some(generation) {
+                        self.message(
+                            "로그인 정보가 바뀌었습니다. 저장할 계정을 다시 확인하세요.",
+                            "Sign-in changed. Check the account before saving.",
+                        );
+                        return Ok(());
+                    }
+                    Some(account.scope.clone())
+                } else {
+                    None
+                };
+                self.probe_account(id, folder, default, Work::Save(expected))?;
+            }
             "account-launch" => self.review_tool(&id, arg)?,
             "account-default" if monitor.selected.is_some() => {
                 self.probe_account(id, folder, default, Work::Prepare(None))?
@@ -576,7 +756,13 @@ impl App {
                 )?;
             }
             "account-cancel" => {
-                if self.accounts.signing_in {
+                self.close_browser();
+                if self.accounts.signing_in && !self.login_cleanup.busy() {
+                    self.message(
+                        "계정 추가를 취소했습니다. 기본 계정은 그대로입니다.",
+                        "Account addition cancelled. Your default account is unchanged.",
+                    );
+                } else if self.accounts.signing_in {
                     self.message(
                         "로그인을 취소했습니다. 기본 로그인과 한도 조회 설정을 확인하세요.",
                         "Sign-in cancelled. Review the default login and limit settings.",
@@ -602,8 +788,7 @@ impl App {
         default_folder: bool,
         work: Work,
     ) -> Result<()> {
-        if !self.accounts.visible || self.prefs.privacy || self.accounts.owner.as_ref() != Some(&id)
-        {
+        if !self.accounts.visible || self.accounts.owner.as_ref() != Some(&id) {
             return Ok(());
         }
         self.accounts.viewed = None;
@@ -626,17 +811,22 @@ impl App {
                 let config = vault
                     .config(&id, &monitor)
                     .map_err(|_| Failure::NeedsAuth)?;
-                let identify = |path: PathBuf, default| {
+                let needs_id = |key: Option<&str>| {
+                    key.and_then(|key| Account::load(vault.as_ref(), &id, key).ok())
+                        .is_some_and(|profile| profile.needs_codex_id(&id))
+                };
+                let identify = |path: PathBuf, default, require_id| {
                     if !ticket.active() {
                         return Err(Failure::Cancelled);
                     }
                     let mut request = providers::Request::new(&id, paths.profile, &paths.root);
                     request.cancelled = ticket.cancelled();
                     request.config = config.clone();
+                    request.require_codex_account_id = require_id;
                     accounts::identify(request, path, default, probe)
                 };
-                if matches!(work, Work::Save) {
-                    return identify(folder, default_folder);
+                if matches!(work, Work::Save(_)) {
+                    return identify(folder, default_folder, false);
                 }
                 let source = local_source(&id).ok_or(Failure::Unsupported)?;
                 let (root, default) = if let Some(key) = &monitor.selected {
@@ -650,15 +840,21 @@ impl App {
                         Source::Codex => (paths.codex.clone(), false),
                         Source::Claude => (
                             paths.claude.clone(),
-                            paths.claude == paths.home.join(".claude"),
+                            paths.default_claude_folder(&paths.claude),
                         ),
                     }
                 };
                 // A signed-out default profile must not prevent switching to a
                 // valid one. Never substitute the target's name for an unknown
                 // current identity or infer one from the path.
-                let current = identify(root.clone(), default).ok();
-                let account = identify(folder, default_folder)?;
+                let current =
+                    identify(root.clone(), default, needs_id(monitor.selected.as_deref())).ok();
+                let target = match &work {
+                    Work::Prepare(key) => key.as_deref(),
+                    Work::Verify(review) => review.target.as_deref(),
+                    Work::Save(_) => None,
+                };
+                let account = identify(folder, default_folder, needs_id(target))?;
                 // Probe activity last, after both potentially slow identity calls.
                 // A second, independent discovery is required on confirmation.
                 let tool = activity::check_switch(&paths, source, &root, &account.folder, &ticket);
@@ -698,8 +894,7 @@ impl App {
         }
         let previous = self.accounts.inspection.take();
         self.accounts.review = None;
-        if self.prefs.privacy
-            || !self.accounts.visible
+        if !self.accounts.visible
             || self.accounts.owner.as_deref() != Some(&id)
             || self.prefs.monitors.get(&id) != Some(&monitor)
         {
@@ -712,6 +907,19 @@ impl App {
             );
             return Ok(());
         }
+        if let Work::Save(Some(expected)) = &work
+            && (account.as_ref().map(|a| &a.scope).ok() != Some(expected)
+                || self.local_profiles.identity(&id).map(|a| &a.scope) != Some(expected))
+        {
+            if let Some(source) = local_source(&id) {
+                self.discover_profile(source, Duration::ZERO);
+            }
+            self.message(
+                "현재 로그인을 다시 확인하세요. 계정은 저장하지 않았습니다.",
+                "Check the current sign-in again. No account was saved.",
+            );
+            return Ok(());
+        }
         let Ok(account) = account else {
             self.message(
                 "계정을 확인할 수 없어 기존 선택을 유지했습니다.",
@@ -720,7 +928,7 @@ impl App {
             return Ok(());
         };
         match work {
-            Work::Save => self.save_profile(&id, account)?,
+            Work::Save(_) => self.save_profile(&id, account)?,
             Work::Prepare(key) => {
                 if let Some(ref k) = key
                     && Account::load(self.vault.as_ref(), &id, k).as_ref() != Ok(&account)

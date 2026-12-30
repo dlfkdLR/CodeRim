@@ -69,7 +69,7 @@ fn total(app: &App) -> i64 {
 }
 
 #[test]
-fn activity_views_follow_profile_filters_range_permission_and_privacy() {
+fn activity_views_follow_profile_filters_range_and_permission() {
     for profile in [Profile::Mac, Profile::Windows] {
         let dir = tempfile::tempdir().unwrap();
         let fixture = paths(&dir, profile);
@@ -152,7 +152,7 @@ fn activity_views_follow_profile_filters_range_permission_and_privacy() {
         assert!(!rendered(&app).contains("synthetic-study"));
         app.paths.codex = original;
         app.analyze();
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
+        command(&mut app, "detail");
         pump(&mut app);
         assert!(!rendered(&app).contains("synthetic-study"));
         assert!(app.conversation.data.is_none());

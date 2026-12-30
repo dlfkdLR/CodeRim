@@ -233,9 +233,6 @@ fn mac_migration_explains_offline_steps_before_and_after_switch_until_each_resum
         app.dispatch(Action::OpenSection(Section::Diagnostics))
             .unwrap();
         assert!(rendered(&app).contains("Optional account history"));
-        app.prefs.privacy = true;
-        assert!(!rendered(&app).contains("Optional account history"));
-        app.prefs.privacy = false;
         for (i, id) in ["codex", "claude"].iter().enumerate() {
             app.dispatch(Action::OpenSection(Section::Providers))
                 .unwrap();

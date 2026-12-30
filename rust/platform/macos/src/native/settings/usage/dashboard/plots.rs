@@ -44,26 +44,43 @@ impl Canvas<'_> {
             ));
             return;
         }
-        // Keep both time axes visible in a standard detail window.
+        // A narrow chart should leave its dates visible without scrolling.
+        // Paired plots keep the same time axis and a shared leading inset.
+        let preferred = (self.width * 0.35).max(84. * self.p.scale);
         let h = match chart.style {
+            usage::PlotStyle::Stacked if chart.points.iter().all(|p| p.action.is_none()) => {
+                // Leave room for dates under the read-only overview chart.
+                let available = self.p.view.frame().size.height - self.p.y - 22. * self.p.scale;
+                available.clamp(68., 108.).max(68. * self.p.scale).ceil()
+            }
             usage::PlotStyle::Stacked | usage::PlotStyle::Cost if self.paired_chart => {
                 (84. * self.p.scale).ceil()
             }
-            // The chart reserves 4pt for each endpoint. 174pt of active
-            // height keeps the baseline aligned with the Swift 7-day card.
-            usage::PlotStyle::Stacked => 182.,
-            usage::PlotStyle::Lines => 160.,
-            usage::PlotStyle::Cost => 138.,
+            usage::PlotStyle::Stacked => preferred.clamp(116., 182.).round(),
+            usage::PlotStyle::Lines => preferred.clamp(112., 160.).round(),
+            usage::PlotStyle::Cost => preferred.clamp(112., 138.).round(),
         };
-        let side = (72. * self.p.scale).min(self.width * 0.36);
+        let (max, divisions) = chart::scale(chart);
+        let ticks = (0..=divisions)
+            .map(|i| {
+                let value = max / divisions * i + (max % divisions * i + divisions / 2) / divisions;
+                self.tick(&axis(value, chart.unit))
+            })
+            .collect::<Vec<_>>();
+        let side = if self.paired_chart {
+            72. * self.p.scale
+        } else {
+            ticks
+                .iter()
+                .map(|t| t.frame().size.width.ceil() + 8.)
+                .fold(24., f64::max)
+        }
+        .min(self.width * 0.36);
         let (left, top, w) = (self.x + side, self.p.y, self.width - side);
         let plot = Plot::usage(self.p.mtm, chart, rect(left, top, w, h));
         plot.setToolTip(Some(&NSString::from_str(&chart.title)));
         self.p.view.addSubview(&plot);
-        let (max, divisions) = chart::scale(chart);
-        for i in 0..=divisions {
-            let value = max / divisions * i + (max % divisions * i + divisions / 2) / divisions;
-            let field = self.tick(&axis(value, chart.unit));
+        for (i, field) in ticks.into_iter().enumerate() {
             let size = field.frame().size;
             let available = side - 6.;
             if size.width > available {
@@ -92,6 +109,14 @@ impl Canvas<'_> {
         for i in priority {
             let point = &chart.points[i];
             let field = self.tick(&point.axis);
+            if point.selected {
+                field.setTextColor(Some(&NSColor::labelColor()));
+                field.setFont(Some(&NSFont::monospacedDigitSystemFontOfSize_weight(
+                    10.5 * self.p.scale,
+                    0.27,
+                )));
+                field.sizeToFit();
+            }
             let size = field.frame().size;
             let width = size.width.min(w);
             let x = (left + step * (i as f64 + 0.5) - width / 2.)
@@ -103,13 +128,6 @@ impl Canvas<'_> {
                 continue;
             }
             occupied.push((x, x + width));
-            if point.selected {
-                field.setTextColor(Some(&NSColor::labelColor()));
-                field.setFont(Some(&NSFont::monospacedDigitSystemFontOfSize_weight(
-                    10.5 * self.p.scale,
-                    0.27,
-                )));
-            }
             field.setFrame(rect(x, self.p.y, width, size.height));
             self.p.view.addSubview(&field);
             bottom = bottom.max(self.p.y + size.height);
@@ -136,7 +154,18 @@ impl Canvas<'_> {
     }
 
     pub(super) fn legend(&mut self, series: &[Series]) {
-        let columns = (self.width / (148. * self.p.scale)).floor().clamp(1., 3.) as usize;
+        // Keep the three token classes together if their labels fit.
+        let widest = series
+            .iter()
+            .map(|s| {
+                label_width(self.p.mtm, &s.title, 12. * self.p.scale, 0.24)
+                    + if s.selected { 18. * self.p.scale } else { 0. }
+            })
+            .fold(0., f64::max);
+        let cell = (widest + 22.).clamp(108. * self.p.scale, 148. * self.p.scale);
+        let columns = (((self.width + 12.) / cell).floor() as usize)
+            .min(series.len())
+            .clamp(1, 3);
         let step = (self.width + 12.) / columns as f64;
         for (i, entries) in series.chunks(columns).enumerate() {
             if i > 0 {

@@ -33,7 +33,7 @@ Keep Swift for macOS, iPhone and widgets, C# for Windows, and JavaScript for the
 | [Claude import](../Tests/Fixtures/claude-usage-v1.json) | 10 scenarios: disjoint cache components, ignored breakdowns, duplicate blocks, independent streaming maxima, earliest occurrence, exact-parent agent ownership, filename fallback and invalid/non-accounting rows. Swift exercises real collection/SQLite and reopen; Windows exercises the actual byte decoder and merge. |
 | [Provider refresh](../Tests/Fixtures/provider-refresh-v1.json) | 8 cases: transient failures retain eligible readings; authentication and unsupported states clear history; absent-only providers discard failed quota. Swift exercises the store; Windows exercises its retention policy. |
 
-The normalization/token parser fixtures are consumed by [Swift core tests](../Tests/CodeRimUsageCoreTests/ParserTests) and [C# core tests](../Windows/tests/CodeRim.UsageCore.Tests). Calendar storage tests remain in the runtime test projects. These are synthetic contracts, not live-account evidence or a claim that every provider payload is identical across platforms.
+The normalization/token parser fixtures are consumed by [Swift core tests](https://github.com/dlfkdLR/CodeRim/tree/v2.1.41/Tests/CodeRimUsageCoreTests/ParserTests) and [C# core tests](../Windows/tests/CodeRim.UsageCore.Tests). Calendar storage tests remain in the runtime test projects. These are synthetic contracts, not live-account evidence or a claim that every provider payload is identical across platforms.
 
 Three existing differences remain explicit: Swift omits an invalid zero delta while Windows can retain its repair evidence; Swift rejects an invalid explicit Codex cache-write field while Windows treats it as unknown; Swift accepts a leading `+` in a numeric string while Windows rejects it. Claude fixtures use the shared accepted subset. Swift's stricter identifier validation and Windows' rejection of explicit null cache counters remain platform-specific parser behavior, covered by their existing tests.
 
@@ -50,7 +50,7 @@ python3 Scripts/validate_docs.py
 
 | Area | Owning code and decision |
 | --- | --- |
-| Numeric/domain core | [Swift](../Sources/CodeRimUsageCore), [C#](../Windows/src/CodeRim.UsageCore). Foundation/standard library calculation; runtime integrations depend inward. Windows namespaces remain compatible while assembly ownership changes. |
+| Numeric/domain core | [Swift](https://github.com/dlfkdLR/CodeRim/tree/v2.1.41/Sources/CodeRimUsageCore), [C#](../Windows/src/CodeRim.UsageCore). Foundation/standard library calculation; runtime integrations depend inward. Windows namespaces remain compatible while assembly ownership changes. |
 | Files and storage | Platform-specific readers retain symlink/reparse checks, file identity, bounded reads, snapshots, rewrite verification and cancellation. SQLite retains transactions, epoch checks and normalization compare-and-swap. Existing 18 migrations remain in `SQLiteSchema`. |
 | Provider credentials | `ExtendedProviderConfigurationStore` owns Keychain operations; configuration remains a value projection. `ExtendedNotchProvider` and Windows provider connections keep account/revision guards beside credential commits. No credential persistence moves into the numeric core. |
 | Settings | `SettingsEnvironment` supplies dependencies; `SettingsUsageAnalyticsState` owns activity refresh; `UsageAnalyticsPresentation` projects chart data; views own selection/layout. These existing boundaries remain appropriate. |

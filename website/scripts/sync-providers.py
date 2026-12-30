@@ -33,29 +33,12 @@ for svg in logo_source.glob('*.svg'):
 for name, filename in {'codex': 'OpenAI.svg'}.items():
     emit(assets / f'{name}.svg', (logo_source / filename).read_bytes())
 
-# These unit-box paths are the existing native app's identification artwork.
-# Keep every contour and its even-odd holes; do not redraw third-party marks.
-outlines = (source / 'Sources/CodeRim/Notch/GlyphOutline.swift').read_text()
-for web_id, native_id in {
-    'cursor': 'cursor', 'copilot': 'copilot', 'ollama': 'ollama',
-    'ollama-local': 'ollama', 'gemini-cli': 'gemini', 'gemini': 'antigravity',
-    'glm': 'glm', 'grok': 'grok', 'commandcode': 'commandcode',
-}.items():
-    match = re.search(rf'static let {native_id}: \[\[CGPoint\]\] = (\[.*?\n    \])', outlines, re.S)
-    if not match:
-        raise ValueError(f'Missing native outline: {native_id}')
-    contours = re.findall(r'\[\s*CGPoint.*?\]', match.group(1), re.S)
-    paths = []
-    for contour in contours:
-        points = re.findall(r'CGPoint\(x:\s*([\d.-]+), y:\s*([\d.-]+)\)', contour)
-        if not points:
-            raise ValueError(f'Empty contour: {native_id}')
-        coordinates = [f'{float(x)*100:.4f} {float(y)*100:.4f}' for x, y in points]
-        paths.append('M' + ' L'.join(coordinates) + ' Z')
-    svg = '<!-- Exported from CodeRim GlyphOutline.swift; see assets/NOTICE.txt. -->\n'
-    svg += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 106 106">\n'
-    svg += '<path fill="black" fill-rule="evenodd" d="' + ' '.join(paths) + '"/>\n</svg>\n'
-    emit(assets / f'{web_id}.svg', svg.encode())
+# The original 2.1.41 outlines are preserved as SVG with their even-odd
+# holes. Never reconstruct them from a retired application target.
+outlines = source / 'Assets/GlyphOutlines'
+for name in ('cursor', 'copilot', 'ollama', 'gemini-cli', 'gemini', 'glm', 'grok', 'commandcode'):
+    emit(assets / f'{name}.svg', (outlines / f'{name}.svg').read_bytes())
+emit(assets / 'ollama-local.svg', (outlines / 'ollama.svg').read_bytes())
 
 swift = (source / 'Sources/CodeRimShared/CompanionProviderID.swift').read_text()
 name_block = re.search(r'public var name: String \{(.*?)\n    \}', swift, re.S)

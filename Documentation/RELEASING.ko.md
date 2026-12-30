@@ -2,48 +2,24 @@
 
 [English](RELEASING.md) · **한국어**
 
-## 기여자 검증
+## macOS Rust 시험판
 
-릴리스 전에 변경 코드에 맞는 검사를 실행합니다. 문서 변경은 `python3 Scripts/validate_docs.py`를 사용하며 서명·게시가 필요하지 않습니다. CI 소스 검사·빌드는 `.github/workflows/ci.yml`·`.github/workflows/windows.yml`에 있습니다.
+[기여 안내](../CONTRIBUTING.ko.md)의 검사를 실행하세요. 이전 macOS 앱과 기존 서명 절차는 [v2.1.41 기록](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Documentation/RELEASING.ko.md)에 있습니다. Windows와 iPhone은 별도로 배포합니다.
 
-[기여 안내](../CONTRIBUTING.ko.md)의 의존성 준비 명령을 사용하며 고정 원본 wrapper를 우회하지 않습니다.
-
-`Scripts/build_release.sh`는 도우미·확장·프레임워크·리소스가 있는 ad-hoc Universal 2 앱을 빌드합니다. 적절한 Apple 빌드 도구가 필요하지만 서명 인증서는 필요하지 않습니다. `Scripts/release.sh`는 `CODE_SIGN_IDENTITY`·`CODE_SIGN_TEAM_ID`가 필요한 인증서 경로이며 모든 기여 PR의 전제 조건이 아닙니다. 빌드는 공증·설치·릴리스가 아닙니다.
-
-`SUSignedFeedFailureExpirationInterval`은 `0`이며 `SURequireSignedFeed`·`SUVerifyUpdateBeforeExtraction`을 활성화해 피드 서명 실패가 만료되지 않게 합니다. 앱 시작, 소스 빌드, 원본·ZIP·DMG 앱 검증이 `Scripts/verify_update_policy.sh`의 정책을 적용합니다. 복구·키 교체 시 기존 서명 키를 보관해야 합니다.
-
-## 로컬 인증서 없는 macOS 패키지 검증
+첫 명령이 출력한 새 빌드 폴더를 WORK로 지정하세요. 마지막 명령만 Rust 전용 키체인 서명 계정을 사용합니다. 자세한 절차는 [빌드 가이드](../rust/apple/README.md)를 참고하세요.
 
 ```sh
-Scripts/release_stable.sh
+Scripts/build_release.sh --test-homebrew
+python3 -B rust/apple/mac_appcast.py --check-only "$WORK"
+Scripts/verify_license_notices.sh "$WORK/CodeRim Preview.app"
+python3 -B rust/apple/mac_updates.py --test-installer
+python3 -B rust/apple/mac_appcast.py "$WORK"
 ```
 
-이 로컬 검증에도 로그인 Keychain의 설정 계정 `HechoLP`에 있는 Sparkle Ed25519 개인 키가 필요하며 Git에 넣지 않습니다.
-
-이 경로는 로컬 패키지 검증용이며, 새 macOS 공개 릴리스는 아래 Developer ID 경로를 사용합니다. `vVERSION`이 정확히 HEAD인 검토된 커밋에서 실행합니다. 태그, 깨끗한 폴더, 릴리스 노트, 저장소, 빌드·패키지 서명, Universal 2, 메타데이터, entitlement·전송, 아카이브, 바이트 수, URL, 체크섬을 확인합니다. ZIP·DMG, 개별 SHA-256, `SHA256SUMS.txt`, 서명 appcast를 만듭니다. ad-hoc 빌드는 Apple 공증이 없으며 Hardened Runtime·library validation 동작은 실제 빌드·서명 스크립트를 따릅니다.
-
-`BUILD_NUMBER`는 Sparkle 비교 값이며 증가해야 합니다. 과거 `1.4.10`은 `1410`, `2.0.0`은 `20000`, `2.0.1`은 `20001`, `2.1.0`은 `20100`입니다. 새 버전 숫자를 단순 연결해 더 작은 값을 만들지 않습니다.
-
-## Apple 서명 macOS 공개 릴리스
-
-2.1.37부터 macOS 공개 다운로드는 Developer ID 경로를 사용합니다. 설치 안내는 SHA-256을 확인한 뒤 일반적인 macOS 첫 실행 절차를 따릅니다. Sparkle Ed25519는 이후 업데이트를 인증합니다. 깨끗한 태그 커밋에서 실제 인증서·팀·공증 프로필로 릴리스 스크립트를 실행하고 Hardened Runtime, Team ID, 공증, 스테이플, Gatekeeper를 검증합니다.
-
-```sh
-export CODE_SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
-export CODE_SIGN_TEAM_ID="TEAMID"
-export NOTARY_PROFILE="coderim-notary"
-Scripts/release_public.sh
-```
-
-유지관리자는 깨끗한 불변 태그 작업 폴더, 소스 release·update-feed·Homebrew tap 접근, 설정 계정 `HechoLP`의 로그인 Keychain Sparkle Ed25519 개인 키가 필요합니다. 개인 키, 인증서, Apple 자격 증명, 공증 프로필을 커밋하지 않습니다. 메타데이터에는 공개 키만 넣습니다.
-
-1. 필수 CI 통과 후 검토된 릴리스 커밋을 병합하고 정확한 커밋에 태그를 붙입니다. 기존 태그를 다시 쓰지 않습니다.
-2. 정확한 macOS 파일을 빌드·검증하고 GitHub 릴리스에 ZIP, DMG, 체크섬, `appcast.xml`을 올립니다.
-3. 익명 파일 접근을 확인한 뒤 같은 서명 appcast를 `update-feed`에 게시합니다.
-4. 정확한 ZIP 게시 후에만 `dlfkdLR/homebrew-tap`의 `Casks/coderim.rb`를 실제 URL·버전·SHA-256으로 갱신합니다. macOS 14, `auto_updates true`, 신뢰 안내를 유지합니다.
-5. tap style·audit·새 설치·제거를 검사하고 설치 버전·build·아키텍처·updater·메뉴 막대·Settings·노치·실제 합계를 확인합니다. 로컬 검사, CI, 설치 UI, 게시는 별도 증거입니다.
-
-공개 기본 저장소는 `dlfkdLR/CodeRim`, feed는 `update-feed`입니다. 다른 대상은 `CODERIM_RELEASE_REPOSITORY`·`CODERIM_UPDATE_FEED_BRANCH`를 의도적으로 함께 설정해야 합니다. 이전 CodexMeter feed·저장소 리다이렉트와 공개 보관된 1.0.4 bridge는 호환 경계입니다. 이전 저장소 삭제·재생성, 공개 파일·태그 다시 쓰기를 하지 않습니다.
+1. Cargo 버전과 잠금 파일, 두 언어의 사용 안내와 웹사이트 출력을 맞추세요. 더 높은 빌드 번호를 사용하고 검증한 커밋에 새 태그를 붙이세요.
+2. GitHub 시험판 초안에 Universal ZIP, DMG, 서명된 XML과 세 파일의 SHA-256 목록을 올리세요. 업로드된 해시를 확인하고 정식 최신 버전으로 지정하지 않고 게시하세요. 로컬 Cask나 빌드 디렉터리는 올리지 마세요.
+3. 로그인 없이 세 파일을 내려받아 서명과 해시를 확인하세요. update-feed 브랜치에는 preview/appcast.xml만 그대로 추가하거나 갱신하세요. 기존 appcast.xml은 유지하고 강제 푸시를 사용하지 마세요.
+4. 이전 Rust 버전에서 자동 확인과 종료 시 설치를 검증하고 재실행 후 공개 ZIP의 앱과 비교하세요. Sparkle 서명과 Apple 공증은 별개입니다. 현재 시험판에는 Developer ID 서명과 공증이 없습니다.
 
 ## Windows 릴리스
 

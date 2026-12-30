@@ -5,15 +5,17 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
 use std::time::{Duration, Instant};
 
-use coderim_presentation::{DesktopAction, DesktopState, Section};
+use coderim_presentation::{DesktopAction, DesktopState, Section, focus::UpdateMode};
 use dispatch2::DispatchQueue;
 use objc2::rc::{Retained, autoreleasepool};
 use objc2::runtime::ProtocolObject;
 use objc2::{MainThreadOnly, define_class, msg_send, sel};
 use objc2_app_kit::{
-    NSApplication, NSApplicationActivationPolicy, NSApplicationDelegate, NSEvent,
-    NSEventModifierFlags, NSEventType, NSMenuItem, NSScreen, NSSearchField, NSToolbarDelegate,
-    NSWindowDelegate, NSWorkspace, NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification,
+    NSApplication, NSApplicationActivationPolicy, NSApplicationDelegate,
+    NSControlTextEditingDelegate, NSEvent, NSEventModifierFlags, NSEventType, NSMenuItem,
+    NSMenuItemValidation, NSScreen, NSSearchField, NSSearchFieldDelegate, NSTextFieldDelegate,
+    NSToolbarDelegate, NSWindowDelegate, NSWorkspace,
+    NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification,
     NSWorkspaceActiveSpaceDidChangeNotification, NSWorkspaceDidActivateApplicationNotification,
     NSWorkspaceDidWakeNotification,
 };
@@ -114,7 +116,7 @@ fn localized(ko: bool, korean: &'static str, english: &'static str) -> &'static 
 define_class!(
     // SAFETY: This NSObject subclass has no manually managed Objective-C ivars.
     // It is allocated on the application thread and its selectors below match
-    // NSApplicationDelegate, NSWindowDelegate and NSNotificationCenter.
+    // NSApplicationDelegate, NSMenuItemValidation, NSWindowDelegate and NSNotificationCenter.
     #[unsafe(super = NSObject)]
     #[thread_kind = MainThreadOnly]
     #[name = "CodeRimRustApplicationDelegate"]
@@ -211,6 +213,47 @@ define_class!(
         }
     }
 
+    // Observe Escape separately from deleting the last character. Let the
+    // field editor perform its standard cancellation, including IME handling.
+    unsafe impl NSControlTextEditingDelegate for Delegate {
+        #[unsafe(method(control:textView:doCommandBySelector:))]
+        unsafe fn control_text_view_do_command_by_selector(
+            &self, control: &objc2_app_kit::NSControl,
+            _: &objc2_app_kit::NSTextView, selector: objc2::runtime::Sel,
+        ) -> bool {
+            if selector == sel!(cancelOperation:)
+                && let Some(field) = control.downcast_ref::<NSSearchField>() {
+                active(|shell| {
+                    if let Some(settings) = shell.settings.get()
+                        && *settings.search == *field {
+                        settings.note_search_cancel();
+                    }
+                });
+            }
+            false
+        }
+    }
+    unsafe impl NSTextFieldDelegate for Delegate {}
+    unsafe impl NSSearchFieldDelegate for Delegate {}
+
+    unsafe impl NSMenuItemValidation for Delegate {
+        #[unsafe(method(validateMenuItem:))]
+        fn validate_menu_item(&self, item: &NSMenuItem) -> bool {
+            let mut enabled = true;
+            let action = item.action();
+            active(|shell| {
+                if action == Some(sel!(codeRimMenu:)) {
+                    enabled = shell.menu_command(item.tag()).is_some();
+                } else if action == Some(sel!(codeRimSection:)) {
+                    enabled = shell.can_navigate();
+                } else if action == Some(sel!(codeRimFind:)) {
+                    enabled = shell.can_find();
+                }
+            });
+            enabled
+        }
+    }
+
     impl Delegate {
         // Target/action senders are set explicitly by this adapter.
         #[unsafe(method(codeRimBack:))]
@@ -218,16 +261,9 @@ define_class!(
             active(|shell| {
                 let action = {
                     let model = shell.model.borrow();
-                    if model.reviewing || shell.settings.window.attachedSheet().is_some() || settings::composing(&shell.settings.search) { return; }
-                    if model.selected_provider.is_some() && model.section == Section::Providers {
-                        if model.rows.first().and_then(|r|r.action.as_ref())==Some(&DesktopAction::OpenSection(Section::Notch)){
-                            DesktopAction::OpenSection(Section::Notch)
-                        } else {
-                            DesktopAction::OpenSection(Section::Providers)
-                        }
-                    } else if model.usage.as_ref().is_some_and(|p| p.can_go_back) {
-                        DesktopAction::Command("usage/back".into())
-                    } else { return; }
+                    if !shell.can_navigate() { return; }
+                    let Some(action) = model.settings_back() else { return };
+                    action
                 };
                 shell.dispatch(action);
             });
@@ -248,39 +284,29 @@ define_class!(
         #[unsafe(method(codeRimSection:))]
         fn section(&self, item:&NSMenuItem) {
             if let Some(section) = Section::ALL.get(item.tag() as usize) {
-                active(|shell| shell.open(*section));
+                active(|shell| {
+                    if shell.can_navigate() { shell.open(*section); }
+                });
             }
         }
+        #[unsafe(method(codeRimUpdateAvailable:))]
+        fn update_available(&self, _: &NSObject) {
+            active(|shell| shell.menu.set_reminder(true, self, &shell.model.borrow()));
+        }
+
+        #[unsafe(method(codeRimUpdateDismissed:))]
+        fn update_dismissed(&self, _: &NSObject) {
+            active(|shell| shell.menu.set_reminder(false, self, &shell.model.borrow()));
+        }
+
         #[unsafe(method(codeRimMenu:))]
         fn menu(&self, sender: &NSMenuItem) {
-            if let Some(action) = menu::action(sender.tag()) {
-                active(|shell| {
-                    if matches!(action,DesktopAction::OpenSection(_) | DesktopAction::Refresh)
-                        && shell.settings.get().is_some_and(|s|s.window.attachedSheet().is_some()) {
-                        return;
-                    }
-                    shell.dispatch(action);
-                });
-            } else if sender.tag()==menu::PRIVACY {
-                active(|shell|{
-                    let enabled=!shell.model.borrow().privacy;
-                    shell.dispatch(DesktopAction::SetPrivacy(enabled));
-                });
-            } else if sender.tag() == menu::SETTINGS {
-                active(Shell::show_settings);
-            } else if sender.tag() == menu::AUTOMATIC_CHECKS {
-                active(|shell| {
-                    if let Some(current) = shell.menu.automatic.get() {
-                        shell.update_checks(Some(!current));
-                    }
-                });
-            } else {
-                active(|shell| {
-                    if shell.settings.get().is_none() || !shell.settings.window.isKeyWindow() || shell.settings.window.attachedSheet().is_some() {return;}
-                    let action=menu::shortcut(&shell.model.borrow(),sender.tag());
-                    if let Some(action)=action{shell.dispatch(action);}
-                });
-            }
+            active(|shell| match shell.menu_command(sender.tag()) {
+                Some(menu::Command::Send(action)) => shell.dispatch(action),
+                Some(menu::Command::Settings) => shell.show_settings(),
+                Some(menu::Command::ToggleUpdates(install)) => shell.toggle_updates(install),
+                None => {}
+            });
         }
 
         #[unsafe(method(codeRimPickerSearch:))]
@@ -303,6 +329,7 @@ define_class!(
         #[unsafe(method(codeRimFind:))]
         fn find(&self, _: &NSMenuItem) {
             active(|shell| {
+                if !shell.can_find() { return; }
                 let picker=shell.picker.borrow().as_ref().map(|p|(p.panel.clone(),p.search.clone()));
                 if let Some((panel,search))=picker {
                     if !settings::composing(&search) && panel.makeFirstResponder(Some(&search)) {
@@ -326,11 +353,12 @@ define_class!(
             active(|shell| {
                 shell.reposition();
                 // SAFETY: This is the immutable name registered in observe().
-                if unsafe { &*note.name() == NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification }
-                    && let Some(settings) = shell.settings.get()
-                {
-                    settings.motion_changed(&shell.model.borrow(), false);
+                if unsafe { &*note.name() == NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification } {
+                    if let Some(settings) = shell.settings.get() {
+                        settings.motion_changed(&shell.model.borrow(), false);
+                    }
                     if NSWorkspace::sharedWorkspace().accessibilityDisplayShouldReduceMotion() {
+                        shell.account_window.stop_motion();
                         shell.stop_qr_motion();
                     }
                 }
@@ -343,6 +371,7 @@ define_class!(
             let session = unsafe { &*note.name() == objc2_app_kit::NSWorkspaceSessionDidResignActiveNotification };
             active(|shell| {
                 shell.notch.sleep(session, true);
+                shell.account_window.stop_motion();
                 shell.stop_qr_motion();
                 if let Some(settings) = shell.settings.get() {
                     settings.motion_changed(&shell.model.borrow(), true);
@@ -437,11 +466,11 @@ struct Shell {
     // present_request consumes the payload. Retain only the serial until
     // the engine closes this QR, including expiration and remote approval.
     pairing_sheet: Cell<Option<u64>>,
+    sign_in_copy: Cell<Option<isize>>,
     widgets: widgets::Refresh,
     panel: RefCell<Option<(u64, Retained<objc2_app_kit::NSOpenPanel>)>>,
     sheet: RefCell<Option<effects::Sheet>>,
     picker: RefCell<Option<settings::Picker>>,
-    privacy_pending: Cell<bool>,
     closing: Cell<bool>,
     started: Cell<bool>,
     smoke: bool,
@@ -485,11 +514,11 @@ impl Shell {
             last_notification: Cell::new(None),
             last_effect: Cell::new(None),
             pairing_sheet: Cell::new(None),
+            sign_in_copy: Cell::new(None),
             widgets: widgets::Refresh::default(),
             panel: RefCell::new(None),
             sheet: RefCell::new(None),
             picker: RefCell::new(None),
-            privacy_pending: Cell::new(false),
             closing: Cell::new(false),
             started: Cell::new(false),
             smoke,
@@ -524,11 +553,21 @@ impl Shell {
         }
     }
 
-    fn update_checks(&self, desired: Option<bool>) {
+    fn toggle_updates(&self, install: bool) {
+        if let Some(mode) = self.menu.automatic.get() {
+            self.update_checks(Some(if install {
+                mode.toggle_install()
+            } else {
+                mode.toggle_checks()
+            }));
+        }
+    }
+
+    fn update_checks(&self, desired: Option<UpdateMode>) {
         let actual = if self.smoke {
             desired
         } else {
-            services::automatic_checks(self.app.mtm(), desired)
+            services::update_mode(self.app.mtm(), desired)
         };
         self.menu
             .set_automatic(actual, &self.delegate, &self.model.borrow());
@@ -586,9 +625,18 @@ impl Shell {
                 }
                 return;
             }
-            DesktopAction::Command(id) if id == "automatic-updates" => {
-                if let Some(automatic) = self.menu.automatic.get() {
-                    self.update_checks(Some(!automatic));
+            DesktopAction::Command(id) if id.starts_with("choose/update-mode/") => {
+                // Menu toggles and the General popup share Sparkle's current
+                // value. Picking a mode is idempotent, never a second toggle.
+                if let Some(current) = self.menu.automatic.get()
+                    && let Some(next) = id
+                        .strip_prefix("choose/update-mode/")
+                        .and_then(|raw| raw.parse::<usize>().ok())
+                        .and_then(|i| UpdateMode::ALL.get(i))
+                        .copied()
+                    && next != current
+                {
+                    self.update_checks(Some(next));
                 }
                 return;
             }
@@ -601,6 +649,10 @@ impl Shell {
                     .is_some_and(|a| a.provider == *id) =>
             {
                 self.account_window.present(&self.app, self.smoke);
+                return;
+            }
+            DesktopAction::Command(id) if id == "edit-providers" => {
+                self.toggle_provider_edit();
                 return;
             }
             DesktopAction::Command(id) if id == "provider-picker" => {
@@ -626,7 +678,6 @@ impl Shell {
             DesktopAction::SelectProvider(id) if !self.leave_picker(id) => return,
             DesktopAction::OpenSection(_)
             | DesktopAction::OpenWidget(_)
-            | DesktopAction::SetPrivacy(false)
             | DesktopAction::OpenAccounts(_) => self.close_picker(),
             _ => {}
         }
@@ -636,10 +687,14 @@ impl Shell {
         {
             settings.end_search();
         }
-        if action == DesktopAction::Refresh
-            && let Some(settings) = self.settings.get()
-        {
-            settings.refresh_feedback(&self.model.borrow());
+        if action == DesktopAction::Refresh {
+            let model = self.model.borrow();
+            if !menu::can_refresh(&model) {
+                return;
+            }
+            if let Some(settings) = self.settings.get() {
+                settings.refresh_feedback(&model);
+            }
         }
         if action == DesktopAction::Quit {
             self.stop();
@@ -652,33 +707,6 @@ impl Shell {
             // A pending permission reply may carry a title from the old settings.
             // A new task revision re-enables allowed banners after titles are cleared.
             hub.allow_tasks(false);
-        }
-        if let DesktopAction::SetPrivacy(enabled) = action {
-            self.privacy_pending.set(enabled);
-            if enabled {
-                self.cancel_sheet();
-                // Remove potentially sensitive text immediately while waiting
-                // for the worker's privacy-filtered view, including tooltips.
-                let scrubbed = DesktopState {
-                    privacy: true,
-                    rows: Vec::new(),
-                    added_providers: None,
-                    provider_choices: Vec::new(),
-                    rings: Vec::new(),
-                    chart: None,
-                    usage: None,
-                    accounts: None,
-                    form: Default::default(),
-                    activity: Vec::new(),
-                    request: None,
-                    expand_serial: None,
-                    search: String::new(),
-                    status: String::new(),
-                    notification: None,
-                    ..self.model.borrow().clone()
-                };
-                self.update(scrubbed);
-            }
         }
         if matches!(
             action,
@@ -697,14 +725,6 @@ impl Shell {
     }
 
     fn apply(&self, next: DesktopState) {
-        if self.privacy_pending.get() {
-            if !next.privacy {
-                // A frame queued before the privacy toggle still contains
-                // unfiltered text. Wait until the engine acknowledges it.
-                return;
-            }
-            self.privacy_pending.set(false);
-        }
         // The smoke driver sends hundreds of frames synchronously, without
         // the event loop that normally drains AppKit's temporary objects.
         if self.smoke {
@@ -717,6 +737,11 @@ impl Shell {
     fn update(&self, next: DesktopState) {
         let previous = self.model.replace(next);
         let model = self.model.borrow();
+        if self.sign_in_copy.get().is_some() && !model.accounts.as_ref().is_some_and(|panel| {
+            panel.busy && panel.rows.iter().any(|r| matches!(&r.action, Some(DesktopAction::Command(cmd)) if cmd.starts_with("account-copy/")))
+        }) {
+            self.clear_login_copy();
+        }
         self.menu.update(&self.delegate, &model);
         if previous != *model {
             if let Some(settings) = self.settings.get() {
@@ -740,20 +765,16 @@ impl Shell {
         self.update_widgets(&previous, &model);
         if let Some(hub) = &self.notifications {
             let retired = previous.task_revision != model.task_revision;
-            let task_opt_out = previous.task_banners && !model.task_banners;
             if retired {
                 hub.allow_tasks(false);
             }
             if retired || previous.task_banners != model.task_banners {
                 hub.allow_tasks(model.task_banners);
             }
-            if previous.privacy != model.privacy
-                || (previous.notification.is_some()
-                    && model.notification.is_none()
-                    && !task_opt_out
-                    && !retired)
-            {
-                hub.invalidate(model.privacy);
+            // A disconnect can revoke both kinds of banners, even when
+            // a different provider created the most recent notification.
+            if previous.limit_alerts != model.limit_alerts {
+                hub.allow_limits(&model.limit_alerts);
             }
         }
         if let Some(note) = &model.notification
@@ -767,8 +788,8 @@ impl Shell {
                 hub.deliver(note.clone());
             }
         }
-        let became_private = model.privacy && !previous.privacy;
-        if model.reduce_motion || became_private {
+        if model.reduce_motion {
+            self.account_window.stop_motion();
             self.stop_qr_motion();
         }
         let qr_closed = self.pairing_sheet.get().is_some_and(|serial| {
@@ -795,14 +816,13 @@ impl Shell {
             }
         }
         drop(model);
-        if became_private || close_accounts || self.expired_sheet() {
+        if close_accounts || self.expired_sheet() {
             self.cancel_sheet();
         }
-        if qr_closed && !became_private && self.model.borrow().request.is_none() {
+        if qr_closed && self.model.borrow().request.is_none() {
             self.restore_pairing_focus();
         }
         if close_accounts
-            && !became_private
             && let Some(panel) = &previous.accounts
             && let Some(settings) = self.settings.get()
             && let Some(page) = settings.scroll.documentView()
@@ -831,6 +851,7 @@ impl Shell {
         }
         self.close_picker();
         self.cancel_sheet();
+        self.clear_login_copy();
         let _ = self.events.send(DesktopAction::Quit);
         // SAFETY: The same retained delegate is still alive when unregistered.
         unsafe {

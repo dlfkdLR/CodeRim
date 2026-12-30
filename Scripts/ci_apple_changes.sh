@@ -24,8 +24,8 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
       rust/platform/windows/*|rust/compat/baseline/windows/*|rust/apps/update-worker/*) ;;
       rust/platform/macos/*|rust/compat/baseline/macos/*) macos=true; release=true ;;
       iOS/*) ios=true ;;
-      Tests/CodeRimTests/*|Tests/CodeRimUsageCoreTests/*|Tests/CodeRimCompanionTests/*) macos=true ;;
-      Sources/CodeRim/*|Sources/CodeRimUsageCore/*|Sources/CodeRimCLI/*|Sources/CodeRimClaudeBridge/*|Sources/ClaudeBridgeCore/*|Sources/CSQLite/*|Sources/CodeRimWidget/*|WidgetExtension/*|Assets/*)
+      rust/apple/mac_resources.py) macos=true; ios=true; release=true ;;
+      Sources/CodeRim/Resources/*|Assets/*|rust/apple/Mac/*|rust/apple/mac_*.py|rust/apple/macos.py|Config/RustPreview.env)
         macos=true; release=true ;;
       *)
         # Shared inputs, build configuration and unknown paths fail open to every check.
@@ -34,21 +34,15 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
   done <<< "$changes"
 fi
 if [[ $# -gt 1 ]]; then
-  swift=$macos
   swift_ios=$ios
   if [[ "$2" == pull_request ]]; then
     release=false
     if [[ -n "$base" && ! "$base" =~ ^0+$ ]]; then
-      if git diff --quiet --no-renames "$base" HEAD -- Sources Package.swift Package.resolved \
-        Config Assets WidgetExtension 'Tests/CodeRim*' Tests/Fixtures Scripts/prepare_swift_dependencies.py \
-        Tests/Scripts/swift_dependency_patch_tests.py .github/actions/swift-cache 2>/dev/null; then
-        swift=false
-      fi
       if git diff --quiet --no-renames "$base" HEAD -- iOS Sources/CodeRimShared Config Tests/Fixtures 2>/dev/null; then
         swift_ios=false
       fi
     fi
   fi
-  printf 'swift=%s\nswift_ios=%s\n' "$swift" "$swift_ios"
+  printf 'swift_ios=%s\n' "$swift_ios"
 fi
 printf 'macos=%s\nios=%s\nrelease=%s\n' "$macos" "$ios" "$release"

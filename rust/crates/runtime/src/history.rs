@@ -9,7 +9,7 @@ use coderim_domain::{
     periods::{Bounds, Quality, Summary},
 };
 use coderim_ingest::{Platform, Source};
-use coderim_storage::{Collector, Dimension, Query, Scan, Store, discover_while};
+use coderim_storage::{Collector, Dimension, PartialCause, Query, Scan, Store, discover_while};
 use jiff::{Timestamp, ToSpan, tz::TimeZone};
 use std::{
     fs, io,
@@ -82,6 +82,16 @@ pub fn identity_key(records: &Path, source: Source) -> Result<[u8; 32], Error> {
     read_bounded(&path, 32)?
         .try_into()
         .map_err(|_| Error::Invalid)
+}
+
+/// In-memory coverage of the totals in one Mac history projection.
+/// A true value means that only part of the period could be counted.
+/// Week runs from six local days ago through today. It is absent if
+/// the available evidence cannot be attributed to individual dates.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LocalCoverage {
+    pub periods: [bool; 4],
+    pub week: Option<[bool; 7]>,
 }
 
 pub struct History {
@@ -255,12 +265,30 @@ impl History {
 
     pub fn project(&self, bounds: Bounds, zone: &TimeZone) -> Result<Provider, Error> {
         self.store
-            .read_consistently(|_| self.project_at(bounds, zone))
+            .read_consistently(|_| self.project_at(bounds, zone, false))
+            .map(|(provider, _)| provider)
     }
 
-    fn project_at(&self, bounds: Bounds, zone: &TimeZone) -> Result<Provider, Error> {
+    /// Read dates and period coverage alongside the counts in a single
+    /// transaction. The public snapshot format stays unchanged.
+    pub fn project_with_coverage(
+        &self,
+        bounds: Bounds,
+        zone: &TimeZone,
+    ) -> Result<(Provider, Option<LocalCoverage>), Error> {
+        self.store
+            .read_consistently(|_| self.project_at(bounds, zone, true))
+    }
+
+    fn project_at(
+        &self,
+        bounds: Bounds,
+        zone: &TimeZone,
+        with_coverage: bool,
+    ) -> Result<(Provider, Option<LocalCoverage>), Error> {
         let mut provider =
             Provider::new(self.store.provider().as_str(), true).ok_or(Error::Invalid)?;
+        let mut coverage = None;
         let mut summary = self.store.summary(bounds)?;
         if self.store.version()?.cutoff_ms.is_some() {
             summary.has_evidence = true
@@ -306,6 +334,21 @@ impl History {
                     cost_is_partial: priced && group.is_some_and(|g| g.cost.excluded_tokens != 0),
                 });
             }
+            if with_coverage {
+                let mut periods = summary.overflowed;
+                if summary.has_evidence {
+                    let missing = self.store.calendar_incomplete(bounds)?;
+                    for (period, gap) in periods.iter_mut().zip(missing) {
+                        *period |= gap;
+                    }
+                }
+                let week = if summary.updated_ms.is_some() && !analysis.groups.is_empty() {
+                    self.week_coverage(bounds, &days, analysis.partial_cause)?
+                } else {
+                    None
+                };
+                coverage = Some(LocalCoverage { periods, week });
+            }
             provider.history = Some(contract::History {
                 state: if summary.quality == Quality::Unavailable {
                     State::Unavailable
@@ -327,7 +370,48 @@ impl History {
             });
         }
         provider.local_usage = Some(usage);
-        Ok(provider)
+        Ok((provider, coverage))
+    }
+
+    fn week_coverage(
+        &self,
+        bounds: Bounds,
+        days: &[contract::HistoryDay],
+        cause: Option<PartialCause>,
+    ) -> Result<Option<[bool; 7]>, Error> {
+        let Some(week) = days.last_chunk::<7>() else {
+            return Ok(None);
+        };
+        // A skipped civil date must not shift a neighboring bar into its slot.
+        if days.len() != 30 || week[6].date.as_millisecond() != bounds.today {
+            return Ok(None);
+        }
+        match cause {
+            None => return Ok(Some([false; 7])),
+            Some(PartialCause::Legacy | PartialCause::Overflow | PartialCause::Unreadable) => {
+                return Ok(None);
+            }
+            Some(
+                PartialCause::HistoryCleared
+                | PartialCause::OversizedRecord
+                | PartialCause::UnresolvedBaseline
+                | PartialCause::IncompleteRecords,
+            ) => {}
+        }
+        // Use the exact projected midnights, including 23- and 25-hour days.
+        // The final half-open interval ends just after the sampling instant.
+        let intervals: [_; 7] = std::array::from_fn(|i| {
+            let start = week[i].date.as_millisecond();
+            let end = week
+                .get(i + 1)
+                .map_or(bounds.now_ms + 1, |day| day.date.as_millisecond());
+            (start, end)
+        });
+        Ok(self
+            .store
+            .incomplete_intervals(&intervals, bounds.now_ms)?
+            .try_into()
+            .ok())
     }
 }
 

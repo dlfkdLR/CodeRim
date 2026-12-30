@@ -177,6 +177,56 @@ fn all_nine_kind_size_pairs_and_five_metric_choices() {
 }
 
 #[test]
+fn token_metric_uses_local_status_even_when_limits_require_sign_in() {
+    let mut opts = options(METRIC, "small");
+    opts["metric"] = json!("todayTokens");
+    let mut body: Value = serde_json::from_slice(SNAPSHOT).unwrap();
+    let render = |opts: &Value, body: &Value| {
+        widget(opts, &serde_json::to_vec(body).unwrap()).unwrap()["entries"][0].take()
+    };
+    for state in ["needsAuth", "accessDenied"] {
+        body["providers"][0]["limits"] =
+            json!({"state":state,"windows":[],"staleAfterSeconds":300});
+        body["providers"][0]["localUsage"] = Value::Null;
+        for ko in [false, true] {
+            opts["ko"] = json!(ko);
+            let result = render(&opts, &body);
+            assert_eq!(result["state"], "unavailable");
+            assert_eq!(
+                result["label"],
+                if ko {
+                    "로컬 사용량 없음"
+                } else {
+                    "No local usage"
+                }
+            );
+            assert!(result["note"].as_str().unwrap().contains(if ko {
+                "세션"
+            } else {
+                "session"
+            }));
+        }
+        assert_eq!(render(&options(LIMITS, "small"), &body)["state"], state);
+    }
+    let mut local =
+        serde_json::from_slice::<Value>(SNAPSHOT).unwrap()["providers"][0]["localUsage"].take();
+    for state in ["loading", "disabled", "accessDenied", "ready", "stale"] {
+        local["state"] = json!(state);
+        body["providers"][0]["localUsage"] = local.clone();
+        let reading = render(&opts, &body);
+        assert_eq!(reading["state"], state);
+        assert_eq!(
+            reading["value"],
+            if matches!(state, "ready" | "stale") {
+                "1,200"
+            } else {
+                ""
+            }
+        );
+    }
+}
+
+#[test]
 fn limits_cross_age_threshold_and_clear_reset_countdown() {
     let value = widget(&options(LIMITS, "medium"), SNAPSHOT).unwrap();
     let fresh = &value["entries"][0];
@@ -546,6 +596,47 @@ fn phone_handle_serializes_pending_requests_and_forgets_expired_login() {
         json!({"closed":true})
     );
     assert_eq!(apple(2, close, &[]), Err(Status::InvalidHandle));
+}
+
+#[test]
+fn live_phase_respects_local_readings_without_authorizing_limits() {
+    let mut state = serde_json::from_slice::<Value>(MOBILE_SAMPLE).unwrap()["state"].take();
+    state["workingCount"] = json!(0);
+    state["sessions"] = json!([]);
+    state["providers"][0]["state"] = json!("unavailable");
+    state["providers"][0]["windows"] = json!([]);
+    state["providers"][0]["updatedAt"] = Value::Null;
+    let render = |state: &Value, ko, stale| {
+        apple(
+            3,
+            json!({"action":"card","now":1000,"stale":stale,"korean":ko}),
+            &serde_json::to_vec(state).unwrap(),
+        )
+        .unwrap()
+    };
+    for local in ["ready", "partial"] {
+        state["providers"][0]["localState"] = json!(local);
+        for ko in [false, true] {
+            let reading = render(&state, ko, false);
+            assert_eq!(reading["phase"], if ko { "대기 중" } else { "Idle" });
+            assert_ne!(reading["today"], "—");
+            assert_eq!(reading["remaining"], "—");
+            let offline = render(&state, ko, true);
+            assert_eq!(offline["phase"], if ko { "오프라인" } else { "Offline" });
+            assert_eq!(offline["today"], "—");
+        }
+    }
+    state["providers"][0]["localState"] = json!("stale");
+    let stale = render(&state, false, false);
+    assert_eq!(stale["today"], "—");
+    assert_eq!(stale["phase"], "Waiting for usage");
+    state["providers"][0]["localState"] = json!("ready");
+    state["providers"][0]["todayTokens"] = json!(0);
+    assert_eq!(render(&state, false, false)["phase"], "Idle");
+    state["providers"][0]["state"] = json!("needsAuth");
+    assert_eq!(render(&state, false, false)["phase"], "Sign in on desktop");
+    state["waitingCount"] = json!(1);
+    assert_eq!(render(&state, false, false)["phase"], "Needs input");
 }
 
 #[test]

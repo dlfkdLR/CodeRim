@@ -7,16 +7,25 @@ use coderim_domain::periods::Period;
 use coderim_presentation::widget::{Page, Route};
 
 impl App {
-    pub(super) fn open_widget(&mut self, route: Route) {
+    /// A widget or local task opens its own Usage destination. Back
+    /// should never restore a search or filter from a different provider.
+    pub(super) fn begin_usage_route(&mut self) {
         self.section = Section::Usage;
         self.search.clear();
-        self.provider_search.clear();
-        self.selected = None;
+        if self.paths.profile == Profile::Mac {
+            self.provider_search.clear();
+            self.catalog.parent = None;
+            self.catalog.focus_history = false;
+            self.selected = None;
+        }
         self.selection = Selection::default();
         self.usage.reset();
+    }
+
+    pub(super) fn open_widget(&mut self, route: Route) {
+        self.begin_usage_route();
         let id = route.provider;
-        if self.prefs.privacy
-            || contract::provider(&id).is_none()
+        if contract::provider(&id).is_none()
             || !self.services.contains_key(&id)
             || !self.prefs.ordered.contains(&id)
             || self.clear_pending(&id)
@@ -32,17 +41,12 @@ impl App {
             self.analyze();
             return;
         };
+        // Even when detailed analytics are hidden, the overview belongs
+        // to the connected provider named by the widget.
+        self.source = source;
         match route.page {
-            Page::Limits | Page::Overview => {
-                self.source = source;
-                self.usage.current.tab = if route.page == Page::Limits {
-                    Tab::Limits
-                } else {
-                    Tab::Overview
-                };
-            }
+            Page::Limits => self.usage.current.tab = Tab::Limits,
             Page::History | Page::Today if self.prefs.show_detail => {
-                self.source = source;
                 let (range, intervals) = match route.page {
                     Page::Today => (Range::Calendar(Period::Today), IntervalStyle::Calendar),
                     _ => (Range::Thirty, IntervalStyle::Auto),
@@ -57,7 +61,7 @@ impl App {
                 );
                 return;
             }
-            _ => {}
+            _ => self.usage.current.tab = Tab::Overview,
         }
         self.analyze();
     }

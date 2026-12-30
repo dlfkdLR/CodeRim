@@ -116,7 +116,6 @@ impl App {
         let id = self.source.as_str();
         if self.section != Section::Usage
             || !self.prefs.show_detail
-            || self.prefs.privacy
             || self.clear_pending(id)
             || !self.prefs.collects(id)
             || self.prefs.monitors.get(id)?.paused
@@ -298,7 +297,6 @@ impl App {
 
     pub(super) fn conversation_rows(&self, rows: &mut Rows) {
         if !matches!(self.selection.range, Range::Seven | Range::Thirty)
-            || self.prefs.privacy
             || !self.prefs.show_detail
             || !self
                 .prefs

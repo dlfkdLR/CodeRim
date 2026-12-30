@@ -72,12 +72,41 @@ func setLoginItem(_ enable: Bool, status: () -> SMAppService.Status,
 }
 
 @MainActor
-final class PreviewUpdates: NSObject, SPUUpdaterDelegate {
+final class PreviewUpdates: NSObject, SPUUpdaterDelegate, @MainActor SPUStandardUserDriverDelegate {
     private let address: String
     private let executable: URL
     private let identity: Executable
     private var updater: SPUUpdater?
     private var showingRestart = false
+
+    // An LSUIElement has no Dock icon. Signal the existing Rust status item
+    // while a scheduled update awaits attention. This needs no notification
+    // permission and never requests application activation.
+    var supportsGentleScheduledUpdateReminders: Bool { true }
+    private var reminder = false
+
+    private func setReminder(_ show: Bool) {
+        guard show != reminder else { return }
+        reminder = show
+        let action = show ? "codeRimUpdateAvailable:" : "codeRimUpdateDismissed:"
+        if let delegate = NSApp.delegate {
+            _ = NSApp.sendAction(NSSelectorFromString(action), to: delegate, from: self)
+        }
+    }
+
+    func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool,
+                                                    forUpdate update: SUAppcastItem,
+                                                    state: SPUUserUpdateState) {
+        setReminder(!state.userInitiated)
+    }
+
+    func standardUserDriverDidReceiveUserAttention(forUpdate update: SUAppcastItem) {
+        setReminder(false)
+    }
+
+    func standardUserDriverWillFinishUpdateSession() {
+        setReminder(false)
+    }
 
     static func feed(_ info: [String: Any]) -> String? {
         func flag(_ key: String) -> Bool? {
@@ -98,9 +127,13 @@ final class PreviewUpdates: NSObject, SPUUpdaterDelegate {
               flag("SUVerifyUpdateBeforeExtraction") == true,
               let expiry = info["SUSignedFeedFailureExpirationInterval"] as? NSNumber,
               CFGetTypeID(expiry) != CFBooleanGetTypeID(), expiry.doubleValue == 0,
-              flag("SUEnableAutomaticChecks") != nil,
-              flag("SUAllowsAutomaticUpdates") == false,
-              flag("SUAutomaticallyUpdate") == false else { return nil }
+              let checks = flag("SUEnableAutomaticChecks"),
+              let installs = flag("SUAutomaticallyUpdate"),
+              flag("SUAllowsAutomaticUpdates") == true,
+              !installs || checks,
+              let interval = info["SUScheduledCheckInterval"] as? NSNumber,
+              CFGetTypeID(interval) != CFBooleanGetTypeID(), interval.doubleValue == 86_400
+        else { return nil }
         return address
     }
 
@@ -140,6 +173,27 @@ final class PreviewUpdates: NSObject, SPUUpdaterDelegate {
 
     func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
         if Executable(executable) != identity { throw CocoaError(.fileReadUnknown) }
+    }
+
+    // Sparkle always includes the unlabelled channel. Check the selected
+    // enclosure too, so the stable app cannot cross into the preview bundle.
+    func allowedChannels(for updater: SPUUpdater) -> Set<String> { ["rust-preview"] }
+
+    static func accepts(channel: String?, archive: URL?, signed: Bool) -> Bool {
+        guard signed, channel == "rust-preview", let archive, archive.scheme == "https",
+              let host = archive.host, !host.isEmpty, archive.user == nil, archive.password == nil,
+              archive.port == nil, archive.query == nil, archive.fragment == nil else { return false }
+        let name = /CodeRim-Preview-[0-9]+\.[0-9]+\.[0-9]+-rust\.[1-9][0-9]*-macOS-universal\.zip/
+        return archive.lastPathComponent.wholeMatch(of: name) != nil
+    }
+
+    func updater(_ updater: SPUUpdater, shouldProceedWithUpdate item: SUAppcastItem,
+                 updateCheck: SPUUpdateCheck) throws {
+        guard Executable(executable) == identity,
+              Self.accepts(channel: item.channel, archive: item.fileURL,
+                           signed: item.signingValidationStatus == .succeeded) else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
     }
 
     func requiresRestart(after check: SPUUpdateCheck, error: (any Error)?) -> Bool {
@@ -208,11 +262,16 @@ final class PreviewUpdates: NSObject, SPUUpdaterDelegate {
             guard updater.canCheckForUpdates else { return -1 }
             updater.checkForUpdates()
             return 0
-        case 5, 6, 7:
-            // Sparkle persists a changed preference. Do not overwrite it on
-            // launch. Background checks never opt in to unattended installs.
-            if operation != 5 { updater.automaticallyChecksForUpdates = operation == 6 }
-            return updater.automaticallyChecksForUpdates ? 1 : 0
+        case 5, 6, 7, 9:
+            // Operation 5 only reads Sparkle's persisted settings. Mutate both
+            // switches on an explicit user action, never on app activation.
+            if operation != 5 {
+                if operation != 9 { updater.automaticallyDownloadsUpdates = false }
+                updater.automaticallyChecksForUpdates = operation != 7
+                if operation == 9 { updater.automaticallyDownloadsUpdates = true }
+            }
+            if !updater.automaticallyChecksForUpdates { return 0 }
+            return updater.automaticallyDownloadsUpdates ? 2 : 1
         default:
             return -1
         }
@@ -242,11 +301,11 @@ final class PreviewUpdates: NSObject, SPUUpdaterDelegate {
         case .notRegistered: return 0
         default: return -1
         }
-    case 4...7:
+    case 4...7, 9:
         if updates == nil {
             guard let candidate = PreviewUpdates(bundle: .main) else { return -1 }
             do {
-                try candidate.start(driver: SPUStandardUserDriver(hostBundle: .main, delegate: nil))
+                try candidate.start(driver: SPUStandardUserDriver(hostBundle: .main, delegate: candidate))
             } catch { return -1 }
             updates = candidate
         }

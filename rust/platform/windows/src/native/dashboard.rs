@@ -413,7 +413,6 @@ impl Dashboard {
                 || p.reviewing != state.reviewing
                 || p.chart != state.chart
                 || (state.section == Section::Notch && p.ring_samples() != state.ring_samples())
-                || p.privacy != state.privacy
                 || p.ko != state.ko
         }) {
             let reset = previous.is_none_or(|p| {
@@ -455,26 +454,20 @@ impl Dashboard {
                 SendMessageW(self.search, EM_SETCUEBANNER, 1, hint.as_ptr() as isize);
             }
         }
-        if previous.is_none_or(|p| p.status != state.status || p.privacy != state.privacy) {
+        if previous.is_none_or(|p| p.status != state.status) {
             title(self.status, &state.status.replace('&', "&&"));
         }
         // Don't replace text that the user has entered since the engine sent this update.
         let editing = unsafe { GetFocus() == self.search };
         let query = if search { state.search.as_str() } else { "" };
         if (!editing
-            || previous.is_none_or(|p| {
-                p.section != state.section || p.privacy != state.privacy || p.can_search() != search
-            }))
+            || previous.is_none_or(|p| p.section != state.section || p.can_search() != search))
             && window_text(self.search) != query
         {
             title(self.search, query);
         }
-        if previous.is_none_or(|p| {
-            p.rows != state.rows
-                || p.ko != ko
-                || p.section != state.section
-                || p.privacy != state.privacy
-        }) {
+        if previous.is_none_or(|p| p.rows != state.rows || p.ko != ko || p.section != state.section)
+        {
             self.set_rows(state, previous)?;
         }
         Ok(())

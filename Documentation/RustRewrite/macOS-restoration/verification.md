@@ -27,7 +27,7 @@
 
 **시각 합격선 제안**　동일 조건에서 고정 치수와 기준선의 차이는 2pt 이내, 링 지름과 중심은 1pt 이내를 목표로 한다. OS 버전별 글꼴 렌더링과 시스템 재질은 전체 이미지의 픽셀 비교에서 분리한다. 공통 부분을 포개어 보고 새 버튼, 한글 줄바꿈과 좁은 창 재배치는 별도 차이 목록으로 확인한다. 임계값을 넘으면 실제 위치·원인과 대체 배치를 검토한다. Swift가 지원하지 않는 최소 창은 원본과의 오차 대신 접근성·잘림·순서로 평가한다.
 
-**문자와 수치**　이전 Swift 선별 검사에서 [문자 인식 실패 1건](../../../Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift#L37)이 있었다. 데이터 모델의 정수·표시 문자열·접근성 값·실제 그려진 범위를 직접 검사한다. OCR 결과만으로 통과·실패를 뒤집지 않고 기존 실패, 실제 이미지와 보완 검사를 각각 기록한다.
+**문자와 수치**　이전 Swift 선별 검사에서 [문자 인식 실패 1건](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/AnalyticsMetricLayoutTests.swift#L37)이 있었다. 데이터 모델의 정수·표시 문자열·접근성 값·실제 그려진 범위를 직접 검사한다. OCR 결과만으로 통과·실패를 뒤집지 않고 기존 실패, 실제 이미지와 보완 검사를 각각 기록한다.
 
 ## 모션 검증
 
@@ -64,7 +64,7 @@
 | Rust 단위·호환 | `rust`에서 `cargo test --locked -p coderim-runtime -p coderim-storage -p coderim-domain -p coderim-contracts -p coderim-migration`. 시간·시각·이전·삭제·집계와 [v1 형식](../../../rust/crates/contracts/tests/v1.rs)을 포함한다. |
 | 화면·서비스·명령 | `rust`에서 `cargo test --locked -p coderim-providers -p coderim-presentation -p coderim-desktop -p coderim-macos`. 서비스 응답과 네이티브 화면에 도달하는 값, 명령·취소·상태 보존을 확인한다. |
 | macOS 실제 부품 | [AppKit 검사](../../../rust/platform/macos/README.md)의 `cargo run --locked -p coderim-desktop -- --self-test`와 [기존 화면 시험](../../../rust/platform/macos/src/native/smoke.rs)에 새 시나리오를 추가한다. 비가시 뷰 단위 검사와 실제 버튼으로 연 화면을 구분한다. |
-| 비교 원본 | [Swift 설정](../../../Tests/CodeRimTests/SettingsLayoutTests.swift), [사용량](../../../Tests/CodeRimTests/UsageSettingsAnalyticsTests.swift), [계정](../../../Tests/CodeRimTests/ViewedCodexAccountLimitsTests.swift), [노치](../../../Tests/CodeRimTests/Notch/TooltipRenderTests.swift)와 입력을 맞춘다. 기존 코드에 연결되지 않은 시험 전용 화면은 제외한다. |
+| 비교 원본 | [Swift 설정](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/SettingsLayoutTests.swift), [사용량](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/UsageSettingsAnalyticsTests.swift), [계정](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/ViewedCodexAccountLimitsTests.swift), [노치](https://github.com/dlfkdLR/CodeRim/blob/v2.1.41/Tests/CodeRimTests/Notch/TooltipRenderTests.swift)와 입력을 맞춘다. 기존 코드에 연결되지 않은 시험 전용 화면은 제외한다. |
 | CLI·패키지 | 저장소 루트에서 [공통 CLI 회귀](../../../Tests/Scripts/companion_cli_tests.py)에 두 실행 파일을 각각 전달한다. [엔진 연동](../../../rust/compat/desktop.py)은 세 도구가 있는 디렉터리를 받는다. `python3 -B rust/apple/macos.py`로 [앱·위젯·도구 패키지](../../../rust/apple/README.md)를 검증한다. |
 | 최종 회귀 | `rust`에서 `cargo run --locked -p xtask -- check`와 [기존 전체 검증 절차](../evidence/Final.md)를 적용한다. 공통 모델 변경은 Windows 빌드와 기존 화면, 위젯·휴대폰 표시에도 확인한다. |
 

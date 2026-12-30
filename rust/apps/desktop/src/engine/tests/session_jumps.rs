@@ -80,6 +80,18 @@ fn explicit_owner_jump_rechecks_its_session_and_has_a_local_fallback_on_both_pla
         assert_eq!(app.selection.session.as_deref(), Some("chosen"));
         assert_eq!(app.render().rows[0].detail, "Private chosen");
         assert_eq!(app.render().request.unwrap().effect, Effect::ShowSettings);
+        if profile == Profile::Mac {
+            let page = app.render().usage.unwrap();
+            assert_eq!(page.detail.as_deref(), Some("Session details"));
+            assert!(page.can_go_back);
+            assert!(
+                page.sections
+                    .iter()
+                    .any(|s| s.subtitle == "This Mac · selected session")
+            );
+        } else {
+            assert!(app.render().usage.is_none() && !app.usage.can_go_back());
+        }
 
         app.dispatch(click).unwrap();
         let delayed = app.render().request.unwrap();
@@ -95,12 +107,92 @@ fn explicit_owner_jump_rechecks_its_session_and_has_a_local_fallback_on_both_pla
             .started += 1;
         app.dispatch(Action::FocusSession(first.serial)).unwrap();
         assert_eq!(app.render().request.unwrap().effect, Effect::ShowSettings);
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
+        let opened = app.render().request.unwrap();
+        assert_eq!(opened.effect, Effect::ShowSettings);
+        app.dispatch(Action::Reply(opened.serial, Reply::Success))
+            .unwrap();
+        command(&mut app, "sessions");
         app.dispatch(Action::FocusSession(done.serial)).unwrap();
         assert!(app.render().request.is_none());
         assert!(!rendered(&app).contains("Private chosen"));
         assert!(app.stop());
     }
+}
+
+#[test]
+fn mac_task_click_scopes_the_visible_report_and_back_returns_to_its_own_overview() {
+    use coderim_ingest::{Platform, session_key};
+    use coderim_presentation::usage::Item;
+    let dir = tempfile::tempdir().unwrap();
+    let fixture = paths(&dir, Profile::Mac);
+    analysis::install_index(&fixture);
+    let mut app = analysis::open_usage(fixture);
+    app.dispatch(Action::Connect("claude".into())).unwrap();
+    pump(&mut app);
+    command(&mut app, "source/claude");
+    command(&mut app, "time");
+    assert!(!app.prefs.show_time);
+    let saved = app.prefs.clone();
+    app.fetch = |_| panic!("A task link cannot initiate a quota check");
+
+    for (id, expected) in [("detailed-aa", 1200), ("only-entry", 0)] {
+        command(&mut app, "usage/open/sessions");
+        app.dispatch(Action::Search("prior query".into())).unwrap();
+        let key = session_key(Source::Codex, id, Platform::Mac);
+        let item = Session {
+            id: id.into(),
+            key: key.clone(),
+            provider: "codex",
+            phase: Phase::Running,
+            ..Session::default()
+        };
+        app.activity.current.sessions = vec![item];
+        let click = app.render().activity[0].action.clone().unwrap();
+        app.dispatch(click).unwrap();
+        let show = app.render().request.unwrap();
+        assert_eq!(show.effect, Effect::ShowSettings);
+        app.dispatch(Action::Reply(show.serial, Reply::Success))
+            .unwrap();
+        pump(&mut app);
+        let state = app.render();
+        let back = state.settings_back().unwrap();
+        let page = state.usage.unwrap();
+        assert_eq!(app.source, Source::Codex);
+        assert!(state.search.is_empty() && state.selected_provider.is_none());
+        assert_eq!(app.selection.session.as_deref(), Some(key.as_str()));
+        assert_eq!(app.selection.range, analytics::Range::All);
+        assert_eq!(page.detail.as_deref(), Some("Session details"));
+        assert_eq!(page.sections[0].subtitle, "This Mac · selected session");
+        assert_eq!(app.analysis.as_ref().unwrap().data.usage.total(), expected);
+        let selected = page.sections.iter().find(|s| s.title == "Selected session");
+        if expected > 0 {
+            let Item::Ranking(rows) = &selected.unwrap().content[0] else {
+                panic!("Missing the selected session");
+            };
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].count, expected);
+            assert_eq!(rows[0].title, "Unique Detailed");
+            assert!(!rows[0].detail.iter().any(|i| {
+                matches!(i, Item::Row(r) if matches!(r.title.as_str(), "Started" | "Last active"))
+            }));
+        } else {
+            assert!(selected.is_none());
+            assert!(
+                !page.sections.iter().flat_map(|s| &s.content).any(|i| {
+                    matches!(i, Item::Chart(_) | Item::Ranking(_) | Item::Identifier(_))
+                })
+            );
+        }
+        app.dispatch(back).unwrap();
+        pump(&mut app);
+        let root = app.render().usage.unwrap();
+        assert!(root.tabs[0].selected && !root.can_go_back && root.detail.is_none());
+        assert_eq!(app.source, Source::Codex);
+        assert_eq!(app.selection, Selection::default());
+        assert_eq!(app.analysis.as_ref().unwrap().data.usage.total(), 1950);
+        assert!(app.prefs == saved && Settings::existing(&app.paths.root).unwrap() == saved);
+    }
+    assert!(app.stop());
 }
 
 #[test]
@@ -200,11 +292,11 @@ fn activity_groups_nested_and_missing_parents_without_affecting_totals_or_live_c
         assert_eq!(roots.len(), 2);
         assert!(roots.iter().all(|row| !row.detail.contains("agents")));
         app.prefs.show_agents = true;
-        app.prefs.privacy = true;
+        app.prefs.show_sessions = false;
         assert!(app.render().activity.iter().all(|row| row.action.is_none()
             && !row.title.contains("Private")
             && !row.detail.contains("Private")));
-        app.prefs.privacy = false;
+        app.prefs.show_sessions = true;
         app.activity.current.sessions = vec![
             session("codex", "a", Some("b")),
             session("codex", "b", Some("a")),
@@ -232,12 +324,12 @@ fn activity_groups_nested_and_missing_parents_without_affecting_totals_or_live_c
 }
 
 #[test]
-fn private_completion_and_waiting_keep_the_chime_without_revealing_the_target() {
+fn disabling_sessions_preserves_the_chime_without_a_jump_target() {
     for profile in [Profile::Mac, Profile::Windows] {
         let temp = tempfile::tempdir().unwrap();
         let mut app = build(paths(&temp, profile), Arc::default());
         app.prefs.completion = true;
-        app.prefs.privacy = true;
+        app.prefs.show_sessions = false;
         app.prefs.completion_banners = false;
         app.prefs.peek_on_completion = false;
         app.prefs.finished_chime = "Private sound".into();
@@ -298,7 +390,6 @@ fn ring_activity_belongs_to_one_service_and_waiting_beats_busy_and_stopped() {
         assert_eq!(modes(&app)["claude"], Idle);
         app.activity.current.sessions[1].phase = Phase::Done;
         app.activity.current.sessions[2].phase = Phase::Compacting;
-        app.prefs.privacy = true;
         app.prefs.reduce_motion = true;
         assert_eq!(modes(&app)["codex"], Working);
         assert_eq!(modes(&app)["claude"], Working);
@@ -309,7 +400,7 @@ fn ring_activity_belongs_to_one_service_and_waiting_beats_busy_and_stopped() {
 }
 
 #[test]
-fn hidden_sound_only_client_stops_watching_when_silenced_and_private_peeks_expire() {
+fn hidden_sound_only_client_stops_watching_when_silenced_and_disabled_peeks_expire() {
     let temp = tempfile::tempdir().unwrap();
     let paths = paths(&temp, Profile::Mac);
     input(&paths);
@@ -327,10 +418,10 @@ fn hidden_sound_only_client_stops_watching_when_silenced_and_private_peeks_expir
     observe(&mut app, &item, Phase::Running, 1);
     observe(&mut app, &item, Phase::Waiting, 2);
     assert!(app.render().expand_serial.is_some());
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
+    command(&mut app, "sessions");
     observe(&mut app, &item, Phase::Running, 3);
     observe(&mut app, &item, Phase::Done, 4);
-    app.dispatch(Action::SetPrivacy(false)).unwrap();
+    command(&mut app, "sessions");
     assert!(app.render().expand_serial.is_none());
     assert!(app.stop());
 }
@@ -368,14 +459,14 @@ fn task_opt_out_retires_jump_targets_and_preserves_independent_sound_settings() 
 }
 
 #[test]
-fn opt_out_also_clears_a_silent_private_task_without_a_jump_target() {
+fn opt_out_clears_a_silent_task_without_a_jump_target() {
     let tmp = tempfile::tempdir().unwrap();
     let mut app = build(paths(&tmp, Profile::Mac), Arc::default());
     app.dispatch(Action::Connect("claude".into())).unwrap();
     pump(&mut app);
     command(&mut app, "completion");
     command(&mut app, "sound");
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
+    command(&mut app, "sessions");
     let item = session("claude", "unpublished", None);
     observe(&mut app, &item, Phase::Running, 1);
     observe(&mut app, &item, Phase::Done, 2);
@@ -577,7 +668,7 @@ fn focus_outcomes_are_distinct_retryable_and_never_refresh_limits() {
 #[test]
 fn delayed_focus_and_old_clicks_are_invalid_after_owner_account_or_session_visibility_changes() {
     use coderim_presentation::focus::Outcome as Focus;
-    for change in ["owner", "account", "privacy", "titles"] {
+    for change in ["owner", "account", "titles"] {
         let temp = tempfile::tempdir().unwrap();
         let mut app = build(paths(&temp, Profile::Mac), Arc::default());
         app.dispatch(Action::Connect("claude".into())).unwrap();
@@ -601,7 +692,6 @@ fn delayed_focus_and_old_clicks_are_invalid_after_owner_account_or_session_visib
                 app.prefs.monitor("claude").unwrap().revision = opaque_id().unwrap();
                 app.prefs.save(&app.paths.root).unwrap();
             }
-            "privacy" => app.dispatch(Action::SetPrivacy(true)).unwrap(),
             "titles" => command(&mut app, "sessions"),
             _ => unreachable!(),
         }

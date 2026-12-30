@@ -1,5 +1,5 @@
 // Run from the repository root on macOS:
-// xcrun swiftc Sources/CodeRim/App/CodeRimMark.swift Scripts/generate_brand_assets.swift -o /tmp/coderim-brand-assets
+// xcrun swiftc Scripts/CodeRimMark.swift Scripts/generate_brand_assets.swift -o /tmp/coderim-brand-assets
 // /tmp/coderim-brand-assets
 // iconutil -c icns Assets/AppIcon.iconset -o Assets/AppIcon.icns
 import AppKit

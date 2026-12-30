@@ -6,6 +6,9 @@ mod navigation;
 mod usage;
 pub(super) use motion::{animate_layer, needs_update, pairing_entry};
 mod form;
+mod general;
+mod keyboard;
+mod notch_preferences;
 mod providers;
 pub(super) use providers::Picker;
 mod sidebar;
@@ -118,8 +121,7 @@ define_class!(
             unsafe { let _: () = msg_send![super(self), viewDidChangeEffectiveAppearance]; }
             let Some(window) = self.window() else { return; };
             // Finish AppKit's appearance walk before replacing subviews.
-            // Resolve the current model inside the callback so a privacy
-            // change before delivery cannot restore an earlier frame.
+            // Resolve the latest model inside the callback.
             super::active(|s| {
                 if s.smoke { return; }
                 if s.settings.get().is_some_and(|settings| window == settings.window) {
@@ -367,26 +369,47 @@ impl Page {
         heading.setFrame(rect(Self::PAD, self.y, self.width, 18. * self.scale));
         self.view.addSubview(&heading);
         self.y += 18. * self.scale + 3.;
-        let cell = self.width / choices.len() as f64;
-        for (index, (title, action, selected)) in choices.iter().enumerate() {
+        // Measure each title with the checkmark so changing the selection
+        // never moves the controls or changes the keyboard order.
+        let mut buttons = Vec::with_capacity(choices.len());
+        let mut widest: f64 = 0.;
+        for (choice, action, selected) in choices {
             let button = Button::new(
                 self.mtm,
-                title,
-                rect(
-                    Self::PAD + index as f64 * cell,
-                    self.y,
-                    cell - 3.,
-                    29. * self.scale,
-                ),
+                &format!("✓ {choice}"),
+                NSRect::ZERO,
                 Click::Send(action.clone()),
                 false,
             );
             button.setButtonType(NSButtonType::PushOnPushOff);
             button.setState(isize::from(*selected));
             self.size_button(&button);
-            self.view.addSubview(&button);
+            button.sizeToFit();
+            widest = widest.max(button.frame().size.width);
+            if !selected {
+                button.setTitle(&NSString::from_str(choice));
+            }
+            button.setAccessibilityLabel(Some(&NSString::from_str(&format!("{title} · {choice}"))));
+            buttons.push(button);
         }
-        self.y += 29. * self.scale + 5.;
+        let columns = if (widest + 3.) * buttons.len() as f64 <= self.width {
+            buttons.len().max(1)
+        } else {
+            2
+        };
+        for line in buttons.chunks(columns) {
+            let cell = self.width / line.len() as f64;
+            for (index, button) in line.iter().enumerate() {
+                button.setFrame(rect(
+                    Self::PAD + index as f64 * cell,
+                    self.y,
+                    cell - 3.,
+                    29. * self.scale,
+                ));
+                self.view.addSubview(button);
+            }
+            self.y += 29. * self.scale + 5.;
+        }
     }
 
     fn controls(&mut self, model: &DesktopState) {
@@ -401,23 +424,6 @@ impl Page {
                 .any(|row| row.action.as_ref() == Some(action))
         };
         match model.section {
-            Section::General => {
-                let change = DesktopAction::SetPrivacy(!model.privacy);
-                if !has(&change) {
-                    self.toggle(
-                        localized(ko, "화면 공유 모드", "Screen sharing mode"),
-                        model.privacy,
-                        change,
-                    );
-                    self.row(&Row {
-                        title: localized(ko, "민감한 이름 숨기기", "Hide sensitive names").into(),
-                        detail: localized(ko,
-                            "이미 전달된 알림과 모바일 공유는 별도로 관리됩니다.",
-                            "Already delivered notifications and mobile sharing are managed separately.").into(),
-                        action: None,
-                    });
-                }
-            }
             Section::Notch => {
                 if !has(&DesktopAction::ToggleVisible) {
                     self.toggle(
@@ -440,62 +446,11 @@ impl Page {
                         DesktopAction::ToggleAlerts,
                     );
                 }
-                self.group(
-                    localized(ko, "위치", "Edge"),
-                    &[
-                        (
-                            localized(ko, "왼쪽", "Left"),
-                            DesktopAction::SetEdge(Edge::Left),
-                            model.edge == Edge::Left,
-                        ),
-                        (
-                            localized(ko, "오른쪽", "Right"),
-                            DesktopAction::SetEdge(Edge::Right),
-                            model.edge == Edge::Right,
-                        ),
-                        (
-                            localized(ko, "위쪽", "Top"),
-                            DesktopAction::SetEdge(Edge::Top),
-                            model.edge == Edge::Top,
-                        ),
-                        (
-                            localized(ko, "아래쪽", "Bottom"),
-                            DesktopAction::SetEdge(Edge::Bottom),
-                            model.edge == Edge::Bottom,
-                        ),
-                    ],
-                );
-                self.group(
-                    localized(ko, "크기", "Size"),
-                    &[
-                        (
-                            localized(ko, "작게", "Small"),
-                            DesktopAction::SetSize(Size::Small),
-                            model.size == Size::Small,
-                        ),
-                        (
-                            localized(ko, "중간", "Medium"),
-                            DesktopAction::SetSize(Size::Medium),
-                            model.size == Size::Medium,
-                        ),
-                        (
-                            localized(ko, "크게", "Large"),
-                            DesktopAction::SetSize(Size::Large),
-                            model.size == Size::Large,
-                        ),
-                    ],
-                );
-                self.preview(model);
-                self.row(&Row {
-                    title: localized(ko, "가운데로 이동", "Center on edge").into(),
-                    detail: localized(
-                        ko,
-                        "Option을 누른 채 노치를 드래그하면 위치가 바뀝니다.",
-                        "Hold Option and drag the notch to reposition it.",
-                    )
-                    .into(),
-                    action: Some(DesktopAction::SetOffset(0.)),
-                });
+                // A simple state can omit the form. In that case keep the native
+                // placement controls next to the fallback switches above.
+                if !model.rows.iter().any(notch_preferences::placement_row) {
+                    self.notch_position(model);
+                }
             }
             Section::Usage => {
                 if model.usage.is_some() {
@@ -595,7 +550,25 @@ impl Page {
     }
 
     fn row(&mut self, row: &Row) {
-        let title = row.button_title(self.ko);
+        let title = match &row.action {
+            Some(DesktopAction::Command(key)) if key == "set/codex_path" => {
+                localized(self.ko, "파일 선택…", "Choose File…")
+            }
+            _ => row.button_title(self.ko),
+        };
+        let chevron = match &row.action {
+            Some(DesktopAction::Command(key))
+                if key.starts_with("expand/") || key.starts_with("records-expand/") =>
+            {
+                Some("chevron.right")
+            }
+            Some(DesktopAction::Command(key))
+                if key.starts_with("collapse/") || key.starts_with("records-collapse/") =>
+            {
+                Some("chevron.down")
+            }
+            _ => None,
+        };
         let action_button = row.action.as_ref().map(|action| {
             let button = Button::new(
                 self.mtm,
@@ -605,19 +578,34 @@ impl Page {
                 false,
             );
             self.size_button(&button);
-            button.sizeToFit();
+            if chevron.is_none() {
+                button.sizeToFit();
+            }
             button
         });
         let target_width = action_button
             .as_ref()
-            .map(|b| (b.frame().size.width + 10.).ceil().max(84.))
+            .map(|b| {
+                if chevron.is_some() {
+                    38.
+                } else {
+                    (b.frame().size.width + 10.).ceil().max(84.)
+                }
+            })
             .unwrap_or(0.);
         let leading = match &row.action {
-            Some(
-                DesktopAction::SelectProvider(id)
-                | DesktopAction::Connect(id)
-                | DesktopAction::Disconnect(id),
-            ) => self.brand(id, self.y + 12., 20),
+            Some(DesktopAction::OpenAccounts(id))
+                if coderim_contracts::provider(id)
+                    .is_some_and(|p| p.display_name() == row.title) =>
+            {
+                self.brand(id, self.y + 12., 20)
+            }
+            // The local setup header already identifies the tool. Both
+            // connection choices should start on the same leading edge.
+            Some(DesktopAction::Connect(id)) if matches!(id.as_str(), "codex" | "claude") => 0.,
+            Some(DesktopAction::SelectProvider(id) | DesktopAction::Connect(id)) => {
+                self.brand(id, self.y + 12., 20)
+            }
             _ => 0.,
         };
         let available = (self.width - leading - target_width - 8.).max(40.);
@@ -630,33 +618,53 @@ impl Page {
             if text.is_empty() {
                 continue;
             }
-            let height = self
-                .wrapped(
-                    text,
-                    size,
-                    weight,
-                    &color,
-                    rect(
-                        Self::PAD + leading,
-                        self.y,
-                        available,
-                        size * self.scale + 5.,
-                    ),
-                )
-                .frame()
-                .size
-                .height;
-            self.y += height + 2.;
+            let label = self.wrapped(
+                text,
+                size,
+                weight,
+                &color,
+                rect(
+                    Self::PAD + leading,
+                    self.y,
+                    available,
+                    size * self.scale + 5.,
+                ),
+            );
+            if chevron.is_some() {
+                label.setAccessibilityElement(false);
+            }
+            self.y += label.frame().size.height + 2.;
         }
         let height = 29. * self.scale;
         self.y = (self.y + 9.).max(top + height + 16.);
         if let Some(button) = action_button {
-            button.setFrame(rect(
-                Self::PAD + self.width - target_width,
-                top + (self.y - top - height) / 2.,
-                target_width,
-                height,
-            ));
+            let mid = (self.y + top) / 2.;
+            if let Some(symbol) = chevron {
+                if let Some(image) =
+                    objc2_app_kit::NSImage::imageWithSystemSymbolName_accessibilityDescription(
+                        &NSString::from_str(symbol),
+                        None,
+                    )
+                {
+                    let view = NSImageView::imageViewWithImage(&image, self.mtm);
+                    view.setFrame(rect(Self::PAD + self.width - 27., mid - 9., 18., 18.));
+                    view.setContentTintColor(Some(&NSColor::secondaryLabelColor()));
+                    view.setAccessibilityElement(false);
+                    self.view.addSubview(&view);
+                }
+                button.setFrame(rect(Self::PAD, top, self.width, self.y - top));
+                button.overlay();
+                button.track_fill();
+                button.disclosure(symbol == "chevron.down");
+                button.setToolTip(Some(&NSString::from_str(title)));
+            } else {
+                button.setFrame(rect(
+                    Self::PAD + self.width - target_width,
+                    mid - height / 2.,
+                    target_width,
+                    height,
+                ));
+            }
             button.setAccessibilityLabel(Some(&NSString::from_str(&format!(
                 "{} · {}",
                 row.title, title
@@ -698,10 +706,12 @@ pub(super) struct Settings {
     rendering: Cell<bool>,
     navigation: navigation::Navigation,
     picker_origin: std::cell::RefCell<Option<providers::SheetOrigin>>,
+    editing_providers: Cell<bool>,
     sidebar_hidden: Cell<bool>,
     sidebar_narrow: Cell<bool>,
-    search_context: Cell<Option<(Section, bool, bool, u64)>>,
+    search_context: Cell<Option<(Section, bool, u64)>>,
     empty_submitted: Cell<bool>,
+    tab_on_results: Cell<bool>,
 }
 
 fn replacement(root: &NSView, old: &Button) -> Option<Retained<Button>> {
@@ -766,18 +776,16 @@ impl Settings {
         // SAFETY: AppKit will not auto-release the window on close. This
         // struct keeps the sole owning reference for the entire menu lifetime.
         let window = unsafe {
-            let window = NSWindow::initWithContentRect_styleMask_backing_defer(
-                NSWindow::alloc(mtm),
-                rect(0., 0., 980., 680.),
-                NSWindowStyleMask::Titled
-                    | NSWindowStyleMask::Closable
-                    | NSWindowStyleMask::Miniaturizable
-                    | NSWindowStyleMask::Resizable,
-                NSBackingStoreType::Buffered,
-                false,
-            );
+            let style = NSWindowStyleMask::Titled
+                | NSWindowStyleMask::Closable
+                | NSWindowStyleMask::Miniaturizable
+                | NSWindowStyleMask::Resizable;
+            let frame = rect(0., 0., 980., 680.);
+            let window: Retained<keyboard::SettingsWindow> = msg_send![keyboard::SettingsWindow::alloc(mtm),
+                initWithContentRect:frame, styleMask:style, backing:NSBackingStoreType::Buffered, defer:false
+            ];
             window.setReleasedWhenClosed(false);
-            window
+            window.into_super()
         };
         window.setTitle(ns_string!("CodeRim"));
         window.setContentMinSize(NSSize::new(464., 380.));
@@ -798,6 +806,7 @@ impl Settings {
         // SAFETY: Delegate owns the matching selector with an NSSearchField
         // parameter and lives until after this window is closed.
         unsafe {
+            search.setDelegate(Some(ProtocolObject::from_ref(delegate)));
             search.setTarget(Some(delegate));
             search.setAction(Some(sel!(codeRimSearch:)));
         }
@@ -857,14 +866,17 @@ impl Settings {
             rendering: Cell::new(false),
             navigation: navigation::Navigation::default(),
             picker_origin: std::cell::RefCell::default(),
+            editing_providers: Cell::new(false),
             sidebar_hidden: Cell::new(false),
             sidebar_narrow: Cell::new(false),
             search_context: Cell::new(None),
             empty_submitted: Cell::new(false),
+            tab_on_results: Cell::new(false),
         }
     }
 
     pub fn find(&self) {
+        self.tab_on_results.set(false);
         if self.search.isHidden()
             || composing(&self.search)
             || self.window.attachedSheet().is_some()
@@ -885,6 +897,7 @@ impl Settings {
     }
 
     pub fn submitted_search(&self) -> Option<String> {
+        self.tab_on_results.set(false);
         if !self.editing_allowed() {
             return None;
         }
@@ -896,6 +909,7 @@ impl Settings {
     }
 
     pub fn end_search(&self) {
+        self.tab_on_results.set(false);
         if self.search.currentEditor().is_some() {
             let previous = self.rendering.replace(true);
             self.window.makeFirstResponder(None);
@@ -961,10 +975,10 @@ impl Settings {
         let compact = nav < 200.;
         let height = fit_label(&self.status, (nav - 28.).max(100.), 17. * scale)
             .min(51. * scale)
-            .min((self.sidebar.frame().size.height - 6. * 36. * scale - 72.).max(0.));
+            .min((self.sidebar.frame().size.height - 6. * 36. * scale - 32.).max(0.));
         self.status.setHidden(compact || height < 17. * scale);
         self.status
-            .setFrame(rect(14., 53., (nav - 28.).max(0.), height));
+            .setFrame(rect(14., 14., (nav - 28.).max(0.), height));
         let subtitle = self.subtitle.borrow();
         let shown =
             if self.status.isHidden() && !text.starts_with("CodeRim Preview") && !text.is_empty() {
@@ -1036,11 +1050,10 @@ impl Settings {
                 let visible = button.visibleRect().size.height > 0.;
                 (button, side, visible)
             });
+        let moved_during_load = self.moved_during_load();
         let nav = self.layout_sidebar(model, size, scale);
         self.layout_tools(model, width, scale);
-        let subtitle = if model.privacy {
-            localized(ko, "화면 공유 모드", "Screen sharing mode").to_owned()
-        } else if model.section == Section::Providers
+        let subtitle = if model.section == Section::Providers
             && let Some(id) = &model.selected_provider
         {
             let account = model
@@ -1076,11 +1089,17 @@ impl Settings {
         let mut page = Page::new(mtm, self.scroll.contentSize(), ko, scale);
         page.controls(model);
         if let Some(added) = &model.added_providers {
-            page.provider_list(model, added);
+            page.provider_list(model, added, self.editing_providers.get());
         }
         let detail = page.provider_header(model);
         let mut panel = None;
         for (index, row) in model.rows.iter().enumerate() {
+            if model.section == Section::Notch
+                && !model.reviewing
+                && notch_preferences::placement_row(row)
+            {
+                page.notch_position(model);
+            }
             if detail
                 && (index < 2
                     || matches!(&row.action,Some(DesktopAction::Command(k)) if matches!(k.as_str(),"retry"|"halt")))
@@ -1109,7 +1128,7 @@ impl Settings {
                     page.end_panel(group);
                 }
                 page.group_title(heading);
-                if detail {
+                if detail || matches!(model.section, Section::General | Section::Diagnostics) {
                     panel = Some((page.panel(), page.y));
                 }
             }
@@ -1120,7 +1139,7 @@ impl Settings {
         if let Some(group) = panel {
             page.end_panel(group);
         }
-        let position = self.position(model, reset, top, &page.view);
+        let position = self.position(model, reset, top, &page.view, moved_during_load);
         page.finish(&self.scroll, position.top);
         self.window.recalculateKeyViewLoop();
         if let Some(action) = edit_action
@@ -1159,6 +1178,10 @@ impl Settings {
             }
         }
         self.rendering.set(false);
+        if self.tab_on_results.get() && self.search.currentEditor().is_some() {
+            self.general_tab(false, &model.search);
+        }
+        self.remember_loading_position();
     }
 
     pub fn present(&self, app: &NSApplication, smoke: bool) {

@@ -92,6 +92,7 @@ def stage_resources(resources: Path, sparkle_license: Path):
     resources.mkdir(parents=True)
     shutil.copyfile(ROOT / "Assets/AppIcon.icns", resources / "AppIcon.icns")
     shutil.copyfile(ROOT / "LICENSE", resources / "LICENSE")
+    shutil.copyfile(ROOT / "NOTICE", resources / "NOTICE.txt")
     shutil.copyfile(CATALOG, resources / "providers.json")
     original = ROOT / "Sources/CodeRim/Resources"
     logos = resources / "ProviderLogos"

@@ -64,6 +64,7 @@ impl Screen {
 #[derive(Default)]
 pub(super) struct Navigation {
     pub current: Screen,
+    home_tab: Tab,
     pub lists: ListIndex,
     history: Vec<(Screen, Selection)>,
     serial: u64,
@@ -75,9 +76,21 @@ pub(super) struct Navigation {
 }
 
 impl Navigation {
+    pub fn for_profile(profile: Profile) -> Self {
+        let mut nav = Self::default();
+        if profile == Profile::Mac {
+            nav.home_tab = Tab::Overview;
+            nav.current.tab = nav.home_tab;
+        }
+        nav
+    }
+
     pub fn reset(&mut self) {
         self.history.clear();
-        self.current = Screen::default();
+        self.current = Screen {
+            tab: self.home_tab,
+            ..Default::default()
+        };
         self.epoch = self.epoch.wrapping_add(1);
         self.ranges = [None; 3];
         self.expanded_limits.clear();
@@ -151,6 +164,41 @@ fn set_member<T: Ord>(set: &mut BTreeSet<T>, value: T) {
 }
 
 impl App {
+    /// Keep the current range when it is available at the destination.
+    /// Calendar ranges only belong to detail pages on the Mac.
+    pub(super) fn reset_usage_filters(&mut self) {
+        let mac = self.paths.profile == Profile::Mac;
+        let nav = &mut self.usage;
+        self.selection = if mac
+            && nav.current.detail.is_none()
+            && matches!(self.selection.range, Range::Calendar(_))
+        {
+            Selection::default()
+        } else {
+            Selection {
+                range: self.selection.range,
+                intervals: self.selection.intervals,
+                ..Selection::default()
+            }
+        };
+        if self.section == Section::Usage {
+            self.search.clear();
+        }
+        nav.clear_search();
+        if mac {
+            nav.current.reset_results();
+            // Replace the scoped page in place. Back still leads to the
+            // original list, with its own search, expansion and scroll.
+            if matches!(
+                nav.current.detail,
+                Some(Detail::Session | Detail::Project | Detail::Model)
+            ) {
+                nav.current.detail = Some(Detail::Usage);
+                nav.advance();
+            }
+        }
+    }
+
     pub(super) fn push_usage(&mut self, detail: Detail, selection: Selection) {
         let search_changed = self.search != selection.search;
         let nav = &mut self.usage;
@@ -187,9 +235,7 @@ impl App {
     }
 
     pub(super) fn usage_search(&mut self, query: String) {
-        if !self.prefs.show_detail
-            || self.prefs.privacy
-            || matches!(self.usage.current.detail, Some(Detail::Account(_)))
+        if !self.prefs.show_detail || matches!(self.usage.current.detail, Some(Detail::Account(_)))
         {
             return;
         }
@@ -221,7 +267,7 @@ impl App {
     }
 
     fn select_usage_group(&mut self, dim: Dimension, group: &Group) {
-        if group.key == "unknown" || self.prefs.privacy {
+        if group.key == "unknown" {
             return;
         }
         let mut next = self.selection.clone();
@@ -253,12 +299,12 @@ impl App {
     }
 
     /// Graph links use indices scoped to the accepted report. A late click
-    /// cannot select a different row after filtering, ordering or privacy changes.
+    /// cannot select a different row after filtering or reordering.
     fn usage_group_action(&mut self, parts: &[&str]) {
         let [action, kind, index, generation, rest @ ..] = parts else {
             return;
         };
-        if generation.parse::<u64>().ok() != Some(self.usage.generation) || self.prefs.privacy {
+        if generation.parse::<u64>().ok() != Some(self.usage.generation) {
             return;
         }
         let Some(dim) = dimension(kind) else {
@@ -364,8 +410,7 @@ impl App {
         }
         match command {
             "search"
-                if !self.prefs.privacy
-                    && self.prefs.show_sessions
+                if self.prefs.show_sessions
                     && !matches!(
                         self.usage.current.detail,
                         Some(Detail::Projects | Detail::Session | Detail::Account(_))
@@ -516,7 +561,7 @@ impl App {
                     _ => {}
                 }
             }
-            "activity" if !self.prefs.privacy => self.select_activity_series(&parts),
+            "activity" => self.select_activity_series(&parts),
             _ => {}
         }
     }

@@ -4,7 +4,7 @@ use super::*;
 use crate::native::button::Button;
 use coderim_presentation::provider::{Choice, Status};
 use objc2::rc::Retained;
-use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType, NSView, NSWindow};
+use objc2_app_kit::{NSEvent, NSEventModifierFlags, NSEventType, NSTextField, NSView, NSWindow};
 use objc2_foundation::NSString;
 
 fn cards(shell: &Shell) -> Result<Retained<NSView>, String> {
@@ -46,6 +46,212 @@ fn focused(window: &NSWindow, action: &Action) -> bool {
         .is_some_and(|v| v.sends(action))
 }
 
+pub(super) fn check_rows(page: &NSView) -> Result<Vec<String>, String> {
+    let mut controls = Vec::<objc2_foundation::NSRect>::new();
+    let mut ids = Vec::new();
+    for child in page.subviews().iter().filter(|v| !v.isHidden()) {
+        let r = child.frame();
+        require(
+            r.origin.x >= -0.5
+                && r.origin.y >= -0.5
+                && r.origin.x + r.size.width <= page.bounds().size.width + 0.5
+                && r.origin.y + r.size.height <= page.bounds().size.height + 0.5,
+            "Provider row overflows the document",
+        )?;
+        if let Some(text) = child.downcast_ref::<NSTextField>() {
+            require(
+                text.sizeThatFits(NSSize::new(r.size.width, 10000.)).height <= r.size.height + 1.,
+                "Provider label is clipped",
+            )?;
+        }
+        let Some(button) = child.downcast_ref::<Button>() else {
+            continue;
+        };
+        require(
+            button
+                .accessibilityLabel()
+                .is_some_and(|label| label.length() > 0)
+                && (button.title().length() == 0
+                    || button.sizeThatFits(NSSize::new(4000., 200.)).width <= r.size.width + 1.),
+            "Provider command has no accessible name or its visible name is clipped",
+        )?;
+        for other in &controls {
+            require(
+                r.origin.x + r.size.width <= other.origin.x + 0.5
+                    || other.origin.x + other.size.width <= r.origin.x + 0.5
+                    || r.origin.y + r.size.height <= other.origin.y + 0.5
+                    || other.origin.y + other.size.height <= r.origin.y + 0.5,
+                "Overlapping provider commands",
+            )?;
+        }
+        controls.push(r);
+        if let Some(Action::SelectProvider(id)) = button.navigation_action() {
+            ids.push(id);
+        }
+    }
+    Ok(ids)
+}
+
+fn search_cases(shell: &Shell, actions: &Receiver<Action>) -> Result<(), String> {
+    let ids = check_rows(&*cards(shell)?)?;
+    require(
+        ids.len() == coderim_contracts::catalog().len()
+            && ids.starts_with(&["codex".into(), "claude".into()]),
+        "Missing catalog choices or local sources",
+    )?;
+    search(shell, "Open AI")?;
+    let matches = check_rows(&*cards(shell)?)?;
+    require(
+        matches.first().is_some_and(|id| id == "openai")
+            && matches.iter().any(|id| id == "codex")
+            && matches.iter().any(|id| id == "azureopenai"),
+        "An alias outranked the exact product name or a related product was lost",
+    )?;
+    search(shell, "클로드 코드")?;
+    require(
+        check_rows(&*cards(shell)?)?
+            .first()
+            .is_some_and(|id| id == "claude"),
+        "Korean search did not find Claude Code",
+    )?;
+    search(shell, "no-such-example-provider")?;
+    require(
+        check_rows(&*cards(shell)?)?.is_empty(),
+        "A stale row survived an empty search",
+    )?;
+    search(shell, "")?;
+    require(
+        check_rows(&*cards(shell)?)? == ids && actions.try_recv().is_err(),
+        "Search started provider work or changed the catalog order",
+    )
+}
+
+fn toolbar_search(shell: &Shell, mut model: DesktopState) -> Result<(), String> {
+    let page = || shell.settings.scroll.documentView().ok_or("Missing list");
+    let edit = Action::Command("edit-providers".into());
+    let stop = Action::Disconnect("codex".into());
+    let add = Action::Command("provider-picker".into());
+    model.search = "Open AI".into();
+    model.rows.retain(|row| {
+        matches!(&row.action, Some(Action::SelectProvider(id)) if matches!(id.as_str(), "codex" | "openai" | "azureopenai"))
+    });
+    shell.apply(model.clone());
+    require(
+        button(&*page()?, &edit)?.accessibilityPerformPress()
+            && button(&*page()?, &stop)?.isEnabled()
+            && button(&*page()?, &add)?.accessibilityPerformPress(),
+        "Filtered Edit or Add is unavailable",
+    )?;
+    require(
+        shell
+            .picker
+            .borrow()
+            .as_ref()
+            .is_some_and(|p| p.search.stringValue().to_string() == model.search)
+            && check_rows(&*cards(shell)?)?
+                .first()
+                .is_some_and(|id| id == "openai"),
+        "Opening Add dropped a useful provider search",
+    )?;
+    search(shell, "코덱스")?;
+    shell.close_picker();
+    require(
+        button(&*page()?, &stop).is_err()
+            && shell.settings.search.stringValue().to_string() == model.search
+            && focused(&shell.settings.window, &add),
+        "Returning from Add changed the list search, lost focus or kept edit mode active",
+    )?;
+    model.search = "no-matching-provider".into();
+    model.rows.clear();
+    shell.apply(model);
+    shell.open_picker();
+    require(
+        check_rows(&*cards(shell)?)?.len() == coderim_contracts::catalog().len(),
+        "Opening Add from an empty search hid available providers",
+    )?;
+    shell.close_picker();
+    Ok(())
+}
+
+fn compact_local(shell: &Shell, mut model: DesktopState) -> Result<(), String> {
+    use objc2_app_kit::{NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua};
+    let settings = &shell.settings;
+    model.ko = true;
+    model.added_providers = Some(vec!["codex".into(), "claude".into()]);
+    model.limits_disabled = vec!["codex".into()];
+    let codex = "기기 사용량만 표시 · 계정 한도 조회 꺼짐";
+    for row in &mut model.rows {
+        match &row.action {
+            Some(Action::SelectProvider(id)) if id == "codex" => {
+                row.detail = format!("{codex}\n이 Mac · a-local@example.invalid · 테스트 팀");
+            }
+            Some(Action::SelectProvider(id)) if id == "claude" => {
+                row.detail = "35% 사용 · 5시간".into();
+            }
+            _ => {}
+        }
+    }
+    for choice in &mut model.provider_choices {
+        (choice.status, choice.detail) = match choice.id.as_str() {
+            "codex" => (Status::Registered, format!("추가됨 · {codex}")),
+            "claude" => (Status::Registered, "추가됨 · 확인됨".into()),
+            "ollama-local" => (
+                Status::Ready,
+                "이 Mac에서 Ollama를 시작하고 모델을 불러오세요.".into(),
+            ),
+            _ => (
+                Status::Setup,
+                coderim_contracts::provider(&choice.id)
+                    .unwrap()
+                    .guide_ko
+                    .clone(),
+            ),
+        };
+    }
+    settings.window.setContentSize(NSSize::new(464., 380.));
+    shell.apply(model.clone());
+    settings.render_scaled(&model, true, 1.5);
+    let page = settings
+        .scroll
+        .documentView()
+        .ok_or("No local provider page")?;
+    require(
+        check_rows(&page)? == ["codex", "claude"],
+        "Local account rows went missing",
+    )?;
+    capture(
+        &*settings.window.contentView().ok_or("No settings content")?,
+        "providers-local-464-ko-large.png",
+    )?;
+    shell.open_picker();
+    let panel = shell
+        .picker
+        .borrow()
+        .as_ref()
+        .ok_or("No compact picker")?
+        .panel
+        .clone();
+    // SAFETY: The built-in appearance applies only to this hidden fixture window.
+    panel.setAppearance(NSAppearance::appearanceNamed(unsafe { NSAppearanceNameAqua }).as_deref());
+    shell.picker.borrow().as_ref().unwrap().render();
+    let content = panel
+        .contentView()
+        .ok_or("Missing compact picker content")?;
+    require(
+        check_rows(&*cards(shell)?)?.len() == model.provider_choices.len(),
+        "Compact catalog counts disagree",
+    )?;
+    capture(&content, "provider-picker-464-ko.png")?;
+    search(shell, "코덱스")?;
+    require(
+        check_rows(&*cards(shell)?)? == ["codex"],
+        "Korean alias did not resolve to the local row",
+    )?;
+    capture(&content, "provider-search-464-ko.png")?;
+    shell.close_picker();
+    Ok(())
+}
+
 pub(super) fn exercise(
     shell: &Shell,
     actions: &Receiver<Action>,
@@ -77,6 +283,7 @@ pub(super) fn exercise(
         }),
         "AppKit sheet not attached invisibly",
     )?;
+    search_cases(shell, actions)?;
     let shortcut = objc2_foundation::ns_string!("u");
     let event=NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
         NSEventType::KeyDown,NSPoint::ZERO,NSEventModifierFlags::Command,0.,w.window.windowNumber(),None,shortcut,shortcut,false,32,
@@ -171,7 +378,11 @@ pub(super) fn exercise(
     for (width, height) in [(464., 380.), (872., 604.), (980., 680.)] {
         w.window.setContentSize(NSSize::new(width, height));
         shell.open_picker();
-        for id in ids.into_iter().chain(["codex"]) {
+        require(
+            check_rows(&*cards(shell)?)?.len() == model.provider_choices.len(),
+            "A registered choice disappeared from the new sheet",
+        )?;
+        let visit = |id: &str| -> Result<(), String> {
             let query = &id[0..1];
             search(shell, query)?;
             let target = Action::SelectProvider(id.into());
@@ -238,7 +449,10 @@ pub(super) fn exercise(
                     p.scroll.documentVisibleRect().origin.y,
                     focused(&p.panel, &target)
                 ),
-            )?;
+            )
+        };
+        for id in ids.into_iter().chain(["codex"]) {
+            objc2::rc::autoreleasepool(|_| visit(id))?;
         }
         shell.close_picker();
     }
@@ -246,22 +460,19 @@ pub(super) fn exercise(
         "PASS 21 AppKit setup routes and 3 registered routes restore picker query, scroll and focus"
     );
     shell.open_picker();
-    search(shell, "private search")?;
-    shell.dispatch(Action::SetPrivacy(true));
-    shell.apply(model.clone());
+    search(shell, "provider search")?;
+    shell.apply(DesktopState::default());
     require(
-        actions.try_recv() == Ok(Action::SetPrivacy(true))
-            && shell.picker.borrow().is_none()
-            && w.window.attachedSheet().is_none()
-            && shell.model.borrow().privacy
-            && shell.model.borrow().provider_choices.is_empty(),
-        "Privacy preserved the sheet or accepted a stale response",
+        shell.picker.borrow().is_none() && w.window.attachedSheet().is_none(),
+        "Leaving providers did not dismiss the picker",
     )?;
-    shell.apply(DesktopState {
-        privacy: true,
-        ..Default::default()
-    });
+    toolbar_search(shell, model.clone())?;
+    compact_local(shell, model.clone())?;
+    require(
+        actions.try_recv().is_err(),
+        "Browsing the sheet sent a provider command",
+    )?;
     shell.apply(model);
-    println!("PASS pending sheet navigation, privacy dismissal and stale response");
+    println!("PASS pending sheet navigation and picker dismissal");
     Ok(())
 }

@@ -54,6 +54,51 @@ fn bounds() -> Bounds {
 }
 
 #[test]
+fn empty_placeholders_do_not_commit_per_file_and_later_appends_are_collected() {
+    for platform in PLATFORMS {
+        let dir = tempfile::tempdir().unwrap();
+        let mut store = Store::open(&dir.path().join("usage.db"), Source::Codex).unwrap();
+        let collect = collector(platform);
+        let first_path = dir.path().join("first.jsonl");
+        fs::write(&first_path, []).unwrap();
+        // The first file still binds the database to the selected platform.
+        assert_eq!(
+            collect
+                .collect(&mut store, &first_path, NOW)
+                .unwrap()
+                .batches,
+            1
+        );
+        let version = store.version().unwrap();
+        let path = dir.path().join("waiting.jsonl");
+        fs::write(&path, []).unwrap();
+        for _ in 0..2 {
+            assert_eq!(
+                collect.collect(&mut store, &path, NOW).unwrap(),
+                Scan::default()
+            );
+            assert_eq!(store.version().unwrap(), version);
+        }
+        let data = format!("{META}\n{}\n", first());
+        let raced = collect.collect_with(&mut store, &path, NOW, |stage| {
+            if stage == Progress::Verifying {
+                append(&path, data.as_bytes());
+            }
+            Ok(())
+        });
+        assert!(matches!(raced, Err(Error::SourceChanged)));
+        assert_eq!(store.version().unwrap(), version);
+        assert_eq!(collect.collect(&mut store, &path, NOW).unwrap().changed, 1);
+        // Invalidating checkpoints leaves source ownership behind. An empty
+        // replacement of a known file must still follow the normal replay path.
+        store.invalidate_checkpoints().unwrap();
+        fs::write(&path, []).unwrap();
+        assert_eq!(collect.collect(&mut store, &path, NOW).unwrap().batches, 1);
+        assert_eq!(store.event_count().unwrap(), 1);
+    }
+}
+
+#[test]
 fn polling_partial_files_is_metadata_only_and_append_retries_just_one_tail() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("a.jsonl");
@@ -172,7 +217,9 @@ fn oversized_tail_exactly_at_batch_boundary_is_still_incomplete() {
     assert!(!next.incomplete && !next.replaced);
     assert_eq!(next.changed, 1);
     assert_eq!(next.verified_bytes, MAX_BATCH_BYTES as u64);
-    assert!(store.analyze(&Query::all(NOW)).unwrap().partial);
+    let data = store.analyze(&Query::all(NOW)).unwrap();
+    assert!(data.partial);
+    assert_eq!(data.partial_cause, Some(PartialCause::OversizedRecord));
 }
 
 #[test]
@@ -538,7 +585,9 @@ fn codex_rotation_matches_the_full_swift_fixture_even_in_reverse_order() {
                 collect.collect(&mut store, &file, NOW).unwrap();
                 if index == 0 && *source == &right {
                     assert_eq!(unresolved(&store), 1);
-                    assert!(store.analyze(&Query::all(NOW)).unwrap().partial);
+                    let data = store.analyze(&Query::all(NOW)).unwrap();
+                    assert!(data.partial);
+                    assert_eq!(data.partial_cause, Some(PartialCause::UnresolvedBaseline));
                     assert_eq!(store.summary(bounds()).unwrap().totals[3].total(), 1_200);
                 }
             }
@@ -547,6 +596,7 @@ fn codex_rotation_matches_the_full_swift_fixture_even_in_reverse_order() {
             assert_eq!(unresolved(&store), 0);
             let result = store.analyze(&Query::all(NOW)).unwrap();
             assert!(!result.partial);
+            assert_eq!(result.partial_cause, None);
             assert_eq!(result.images, 1);
             assert_eq!(
                 result.usage,
@@ -795,9 +845,11 @@ fn aggregate_overflow_never_exports_an_impossible_cache_split() {
     tx.commit().unwrap();
     let prior = store.analyze(&Query::all(NOW - 1)).unwrap();
     assert!(!prior.partial);
+    assert_eq!(prior.partial_cause, None);
     assert_eq!(prior.usage.cache_write, Some(0));
     let result = store.analyze(&Query::all(NOW)).unwrap();
     assert!(result.partial && result.usage.is_valid());
+    assert_eq!(result.partial_cause, Some(PartialCause::Overflow));
     assert_eq!(result.usage.total(), i64::MAX);
     assert_eq!(result.usage.cache_write, None);
     assert_eq!(
@@ -808,6 +860,60 @@ fn aggregate_overflow_never_exports_an_impossible_cache_split() {
     assert_eq!(summary.quality, Quality::Partial);
     assert!(summary.has_evidence);
     assert_eq!(summary.totals, [result.usage; 4]);
+    store.record_sources(result.version.epoch, 2, 1).unwrap();
+    assert_eq!(
+        store.analyze(&Query::all(NOW)).unwrap().partial_cause,
+        Some(PartialCause::Overflow)
+    );
+}
+
+#[test]
+fn legacy_partial_causes_keep_existing_calendar_coverage() {
+    use coderim_domain::periods::Quality;
+    let yesterday = bounds().today - 1;
+    for (undated, through, backfill, periods) in [
+        (false, None, false, [false; 4]),
+        (true, None, false, [true; 4]),
+        (false, Some(yesterday), false, [false, true, true, true]),
+        (false, None, true, [false, false, false, true]),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let mut store = Store::open(&dir.path().join("usage.db"), Source::Codex).unwrap();
+        let mut tx = store.begin(store.version().unwrap()).unwrap();
+        tx.restore_origin("macos", 18, "synthetic", NOW, 1, None)
+            .unwrap();
+        tx.restore_quality(undated, through).unwrap();
+        tx.legacy_source("fixture", 0, 0, false, backfill).unwrap();
+        tx.event(&sample("today", NOW, Some("gpt-5.5"), Some(0)))
+            .unwrap();
+        tx.commit().unwrap();
+        assert_eq!(store.calendar_incomplete(bounds()).unwrap(), periods);
+        let summary = store.summary(bounds()).unwrap();
+        assert_eq!(summary.has_evidence, periods[3]);
+        assert_eq!(
+            summary.quality,
+            if periods[1] {
+                Quality::Partial
+            } else {
+                Quality::Exact
+            }
+        );
+        // Pending backfill affects analytics across dates but only All Time
+        // in the four summary periods.
+        for (from_ms, partial) in [
+            (yesterday, periods[3]),
+            (bounds().today, undated || backfill),
+        ] {
+            let data = store
+                .analyze(&Query {
+                    from_ms,
+                    ..Query::all(NOW)
+                })
+                .unwrap();
+            assert_eq!(data.partial, partial);
+            assert_eq!(data.partial_cause, partial.then_some(PartialCause::Legacy));
+        }
+    }
 }
 
 #[test]

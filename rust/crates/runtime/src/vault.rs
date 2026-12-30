@@ -1,5 +1,4 @@
-//! Preview-only service namespace. User-entered connection details and
-//! profile references are never read from another application's keychain.
+//! CodeRim owns only the entries in its local app namespace.
 use super::settings::{Monitor, valid_id};
 use coderim_contracts::provider;
 use std::collections::BTreeMap;
@@ -17,6 +16,13 @@ pub trait Vault: Send + Sync {
     fn load(&self, id: &str, field: &str) -> Result<String, VaultError>;
     fn store(&self, id: &str, field: &str, value: &str) -> Result<(), VaultError>;
     fn remove(&self, id: &str, field: &str) -> Result<(), VaultError>;
+    /// Insert a new reference without replacing the user's existing value.
+    fn create(&self, id: &str, field: &str, value: &str) -> Result<(), VaultError> {
+        match self.load(id, field) {
+            Err(VaultError::Missing) => self.store(id, field, value),
+            _ => Err(VaultError::Unavailable),
+        }
+    }
     fn config(&self, id: &str, monitor: &Monitor) -> Result<BTreeMap<String, String>, VaultError> {
         if !monitor.validate(id) {
             return Err(VaultError::Invalid);
@@ -63,6 +69,20 @@ impl SystemVault {
 }
 #[cfg(any(windows, target_os = "macos"))]
 impl Vault for SystemVault {
+    #[cfg(target_os = "macos")]
+    fn create(&self, id: &str, field: &str, value: &str) -> Result<(), VaultError> {
+        use security_framework::os::macos::keychain::{SecKeychain, SecPreferencesDomain};
+        self.entry(id, field)?;
+        if value.is_empty() || value.len() > 16_384 || value.chars().any(char::is_control) {
+            return Err(VaultError::Invalid);
+        }
+        let keychain = SecKeychain::default_for_domain(SecPreferencesDomain::User)
+            .map_err(|_| VaultError::Unavailable)?;
+        keychain
+            .add_generic_password(&self.ns, &format!("{id}-{field}"), value.as_bytes())
+            .map(|_| ())
+            .map_err(|_| VaultError::Unavailable)
+    }
     fn load(&self, id: &str, field: &str) -> Result<String, VaultError> {
         self.entry(id, field)?
             .get_password()

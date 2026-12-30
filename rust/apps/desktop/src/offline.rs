@@ -20,6 +20,7 @@ use std::{
 
 pub const HELP: &str = "CodeRim Preview
   coderim-desktop                         Start the desktop app
+  coderim-desktop --setup                 Open General settings without resetting preferences
   coderim-desktop --self-test             Verify native shell and exit
   coderim-desktop --self-test-flow NEW_DIR Run an isolated UI, collector and snapshot test
   coderim-desktop --self-test-catalog NEW_DIR FIXTURES Verify all providers in isolation
@@ -156,9 +157,6 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
             crate::recovery::resume(&lock, &snapshot, profile)?;
             let (mut before, _) = Settings::load_for(&root, profile)?;
             legacy::finish(&root, &root.join(migration::ACTIVE), &mut before)?;
-            if before.privacy {
-                return Err("Turn off screen sharing mode before reviewing history.".into());
-            }
             let request = crate::recovery::Request {
                 lock: lock.clone(),
                 profile,
@@ -213,9 +211,7 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
         "--kept-histories" | "--discard-kept" => {
             let lock = history::exclusive(&root)?;
             crate::recovery::resume(&lock, &snapshot, profile)?;
-            if Settings::existing(&root)?.privacy {
-                return Err("Turn off screen sharing mode before reviewing history.".into());
-            }
+            Settings::existing(&root)?;
             let mut kept = migration::exchange::kept(&lock)?;
             if cmd == "--discard-kept" {
                 let id = confirm.as_deref().ok_or(HELP)?;

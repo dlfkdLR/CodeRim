@@ -3,7 +3,9 @@ use coderim_domain::{
     periods::{Bounds, Quality, WeekStart},
 };
 use coderim_ingest::{MAX_LINE_BYTES, Platform, Source};
-use coderim_storage::{Collector, Dimension, Error, Progress, Query, Store, discover};
+use coderim_storage::{
+    Collector, Dimension, Error, Progress, Query, Store, discover, discover_while, has_session_log,
+};
 use jiff::tz::TimeZone;
 use std::{fs, io::Write, path::Path, process::Command};
 
@@ -323,15 +325,105 @@ fn mac_discovery_accepts_hidden_roots_but_ignores_backups_packages_and_links() {
     }
     fs::write(root.join(".backup.jsonl"), FIRST).unwrap();
     #[cfg(unix)]
-    std::os::unix::fs::symlink(&root, root.join("alias")).unwrap();
+    {
+        let outside = tmp.path().join("outside");
+        fs::create_dir(&outside).unwrap();
+        fs::write(outside.join("session.jsonl"), FIRST).unwrap();
+        std::os::unix::fs::symlink(&outside, root.join("alias")).unwrap();
+        std::os::unix::fs::symlink(outside.join("session.jsonl"), root.join("link.jsonl")).unwrap();
+        assert!(matches!(
+            has_session_log(&root.join("alias"), Platform::Mac, || true),
+            Err(Error::UnsafePath)
+        ));
+    }
+    assert!(has_session_log(&root, Platform::Mac, || true).unwrap());
+    fs::write(&visible, []).unwrap();
+    fs::write(root.join("case.JSONL"), FIRST).unwrap();
+    assert!(!has_session_log(&root, Platform::Mac, || true).unwrap());
     for strict in [true, false] {
-        let (items, failed) =
-            coderim_storage::discover_while(&root, Platform::Mac, strict, || true).unwrap();
+        let (items, failed) = discover_while(&root, Platform::Mac, strict, || true).unwrap();
         assert_eq!(items, [visible.canonicalize().unwrap()]);
         assert_eq!(failed, 0);
     }
     assert!(matches!(
-        coderim_storage::discover_while(&root, Platform::Mac, false, || false),
+        discover_while(&root, Platform::Mac, false, || false),
         Err(Error::Cancelled)
     ));
+}
+
+#[test]
+fn session_probe_finds_nested_archives_with_many_unrelated_entries() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("archived_sessions");
+    let archive = root.join("2026/12/30/backup/imported/sessions/2025/11/01/rollouts");
+    fs::create_dir_all(&archive).unwrap();
+    for i in 0..257 {
+        fs::write(root.join(format!("{i}.txt")), b"unrelated").unwrap();
+    }
+    let log = archive.join("rollout.jsonl");
+    fs::write(&log, FIRST).unwrap();
+    assert!(has_session_log(&root, Platform::Mac, || true).unwrap());
+    for strict in [true, false] {
+        let (items, failed) = discover_while(&root, Platform::Mac, strict, || true).unwrap();
+        assert_eq!(items, [log.canonicalize().unwrap()]);
+        assert_eq!(failed, 0);
+    }
+}
+
+#[test]
+fn session_probe_stops_on_the_first_match_and_distinguishes_cancellation() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let checks = std::cell::Cell::new(0);
+    let budget = || {
+        checks.set(checks.get() + 1);
+        checks.get() <= 8
+    };
+    for i in 0..32 {
+        let project = root.join(format!("project-{i}"));
+        fs::create_dir(&project).unwrap();
+        fs::write(project.join("session.jsonl"), FIRST).unwrap();
+    }
+    assert!(has_session_log(root, Platform::Mac, budget).unwrap());
+    let items = discover(root).unwrap();
+    assert_eq!(items.len(), 32);
+    assert!(items.is_sorted());
+    for item in items {
+        fs::write(item, []).unwrap();
+    }
+    checks.set(0);
+    assert!(matches!(
+        has_session_log(root, Platform::Mac, budget),
+        Err(Error::Cancelled)
+    ));
+    assert!(!has_session_log(root, Platform::Mac, || true).unwrap());
+}
+
+#[cfg(unix)]
+#[test]
+fn inaccessible_subtree_is_counted_during_refresh_and_fails_strict_discovery() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let blocked = root.join("blocked");
+    fs::create_dir(&blocked).unwrap();
+    fs::write(blocked.join("session.jsonl"), FIRST).unwrap();
+    let original = fs::metadata(&blocked).unwrap().permissions();
+    fs::set_permissions(&blocked, fs::Permissions::from_mode(0o000)).unwrap();
+    // A privileged test process may still be able to read this directory.
+    if fs::read_dir(&blocked).is_err() {
+        assert!(!has_session_log(root, Platform::Mac, || true).unwrap());
+        let log = root.join("visible.jsonl");
+        fs::write(&log, FIRST).unwrap();
+        assert!(has_session_log(root, Platform::Mac, || true).unwrap());
+        let (items, failed) = discover_while(root, Platform::Mac, false, || true).unwrap();
+        assert_eq!(items, [log.canonicalize().unwrap()]);
+        assert_eq!(failed, 1);
+        assert!(matches!(
+            discover_while(root, Platform::Mac, true, || true),
+            Err(Error::Io(_))
+        ));
+    }
+    fs::set_permissions(&blocked, original).unwrap();
 }

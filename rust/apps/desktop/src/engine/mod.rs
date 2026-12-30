@@ -39,8 +39,11 @@ mod activity;
 mod conversation;
 mod credentials;
 mod diagnostics;
+mod discovery;
+mod exports;
 pub(super) mod flow;
 mod jobs;
+mod limit_alerts;
 mod mobile;
 mod options;
 mod remote;
@@ -70,6 +73,7 @@ struct Paths {
     home: PathBuf,
     codex: PathBuf,
     claude: PathBuf,
+    claude_override: bool,
     helpers: PathBuf,
     profile: Profile,
 }
@@ -85,7 +89,9 @@ impl Paths {
         let home = absolute(if cfg!(windows) { "USERPROFILE" } else { "HOME" })
             .ok_or("No home directory")?;
         let codex = absolute("CODEX_HOME").unwrap_or_else(|| home.join(".codex"));
-        let claude = absolute("CLAUDE_CONFIG_DIR").unwrap_or_else(|| home.join(".claude"));
+        let configured = absolute("CLAUDE_CONFIG_DIR");
+        let claude_override = configured.is_some();
+        let claude = configured.unwrap_or_else(|| home.join(".claude"));
         let exe = std::env::current_exe()?;
         let bin = exe.parent().ok_or("Missing application folder")?;
         let helpers = if profile == Profile::Mac && bin.ends_with("Contents/MacOS") {
@@ -99,9 +105,15 @@ impl Paths {
             home,
             codex,
             claude,
+            claude_override,
             helpers,
             profile,
         })
+    }
+    /// Claude stores metadata beside its standard directory, but inside
+    /// an explicitly selected directory (even one named ~/.claude).
+    fn default_claude_folder(&self, folder: &std::path::Path) -> bool {
+        !self.claude_override && folder == self.home.join(".claude")
     }
     fn folders(&self, source: Source) -> Vec<PathBuf> {
         match source {
@@ -137,13 +149,20 @@ impl Post {
 }
 
 enum Completed {
+    Detected(discovery::Found),
+    FirstUse(Ticket, Vec<Source>),
     SignIn(signin::Update),
     Transfer(Ticket, Box<transfer::Outcome>),
     Purged(bool),
     Cleared(String, bool),
     OpenedTool(Ticket, String, String, bool),
     Phone(Box<coderim_mobile::Completion>, Option<u64>),
-    Limit(String, Ticket, Box<std::result::Result<Provider, Failure>>),
+    Limit(
+        String,
+        Ticket,
+        Box<std::result::Result<Provider, Failure>>,
+        Option<providers::Identity>,
+    ),
     Local(
         String,
         Ticket,
@@ -155,6 +174,8 @@ enum Completed {
     Account(Box<accounts::Probed>),
     Viewed(Box<accounts::Viewed>),
     Official(Box<accounts::official::Update>),
+    BrowserReady(Box<accounts::browser::Browser>),
+    BrowserRetry(Ticket),
     History(
         Ticket,
         std::result::Result<(coderim_runtime::refresh::AccountHistory, String), Failure>,
@@ -189,7 +210,7 @@ enum Response {
     Session(Box<activity::Target>),
     Login(bool),
     Folder(String),
-    NewProfile(String),
+    Browser(u64, accounts::browser::Intent),
     Setting(String, String, Option<String>),
     Connection(String, Option<String>),
 }
@@ -204,6 +225,8 @@ struct App {
     fetch: Fetch,
     services: BTreeMap<String, Service>,
     probe: coderim_runtime::accounts::Probe,
+    local_profiles: discovery::LocalProfiles,
+    expanded_settings: BTreeSet<String>,
     accounts: accounts::List,
     // Outlives a dismissed account window long enough to verify the original
     // default after the interactive login process is cancelled.
@@ -213,7 +236,7 @@ struct App {
     selected: Option<String>,
     provider_search: String,
     chimes: Vec<String>,
-    automatic_updates: Option<bool>,
+    automatic_updates: Option<coderim_presentation::focus::UpdateMode>,
     login_pending: bool,
     inspection: diagnostics::Inspection,
     source: Source,
@@ -236,8 +259,10 @@ struct App {
     effect: Option<(Request, Response)>,
     serial: u64,
     notice: Option<Notification>,
+    limit_links: BTreeMap<u64, limit_alerts::LimitLink>,
     banner: String,
     published: Option<Timestamp>,
+    pending_writes: exports::PendingWrites,
     widget_revision: coderim_presentation::WidgetRevision,
     zone: TimeZone,
     calendar_day: jiff::civil::Date,
@@ -252,6 +277,7 @@ struct App {
     // Idle quota deadlines are per provider and account, independent of device scans.
     idle_limit_due: BTreeMap<String, (String, Instant)>,
     next_clock: Instant,
+    calendar_reads: BTreeMap<String, jobs::CalendarRead>,
     hook_busy: bool,
     profile_retry: Option<Instant>,
     history_limited_until: Option<Instant>,
@@ -275,7 +301,6 @@ impl App {
             &paths.root.join(coderim_migration::ACTIVE),
             &mut prefs,
         )?;
-        transfer::resume_privacy(&paths.root, &mut prefs)?;
         let vault = match vault {
             Some(v) => v,
             None => Arc::new(SystemVault::new(&prefs.namespace)?),
@@ -309,6 +334,7 @@ impl App {
             .or_else(|| prefs.ordered.iter().find_map(|id| local_source(id)))
             .unwrap_or(Source::Codex);
         let zone = TimeZone::system();
+        let usage = usage::Navigation::for_profile(paths.profile);
         let mut app = Self {
             mobile: mobile::Link::new(paths.profile, &prefs),
             paths,
@@ -319,7 +345,11 @@ impl App {
             vault,
             fetch,
             services,
-            probe: providers::identity,
+            // Fixtures can use a synthetic vault without touching an installed
+            // CLI. Only the desktop entry point installs the real identity probe.
+            probe: |_| Err(Failure::NeedsAuth),
+            local_profiles: discovery::LocalProfiles::default(),
+            expanded_settings: BTreeSet::new(),
             accounts: accounts::List::default(),
             login_cleanup: accounts::official::Cleanup::default(),
             official: Arc::new(accounts::official::Native),
@@ -334,7 +364,7 @@ impl App {
             section,
             search: String::new(),
             selection: Selection::default(),
-            usage: usage::Navigation::default(),
+            usage,
             analysis: None,
             conversation: conversation::Conversation::default(),
             launch_job: Job::default(),
@@ -349,8 +379,10 @@ impl App {
             effect: None,
             serial: 0,
             notice: None,
+            limit_links: BTreeMap::new(),
             banner: String::new(),
             published: None,
+            pending_writes: Default::default(),
             widget_revision: Default::default(),
             calendar_day: Timestamp::now().to_zoned(zone.clone()).date(),
             zone,
@@ -364,6 +396,7 @@ impl App {
             next_refresh: None,
             idle_limit_due: BTreeMap::new(),
             next_clock: Instant::now() + Duration::from_secs(60),
+            calendar_reads: BTreeMap::new(),
             hook_busy: false,
             profile_retry: None,
             history_limited_until: None,
@@ -372,16 +405,7 @@ impl App {
         };
         app.transfer.copies = coderim_migration::recoveries(&app.lock)?;
         app.transfer.kept = coderim_migration::exchange::kept(&app.lock)?;
-        // A previous exit or failed publication may have left a disconnected
-        // provider in the shared CLI/widget snapshot. Reconcile before use.
-        if let Ok(stored) = contract::read_snapshot(&app.paths.snapshot, app.paths.profile)
-            && stored
-                .providers
-                .iter()
-                .any(|p| p.enabled && !app.services.contains_key(&p.id))
-        {
-            app.publish()?;
-        }
+        app.restore_exports();
         app.prune_due();
         if first || (app.paths.profile != Profile::Mac && app.services.is_empty()) {
             app.request(Effect::ShowSettings, Response::Native);
@@ -395,6 +419,25 @@ impl App {
     fn message(&mut self, ko: &'static str, en: &'static str) {
         self.banner = self.text(ko, en).into();
     }
+    fn report_error(&mut self, error: &(dyn std::error::Error + 'static)) {
+        // Let the status derived from pending writes disappear on recovery,
+        // but never let a previous failed export mask a new settings error.
+        if self.pending_writes.any()
+            && (error.is::<contract::Error>()
+                || matches!(
+                    error.downcast_ref::<history::Error>(),
+                    Some(history::Error::Snapshot(_))
+                ))
+        {
+            self.banner.clear();
+        } else {
+            self.message(
+                "변경을 적용하지 못했습니다. 저장 위치와 권한을 확인하세요.",
+                "Could not apply the change. Check storage and access.",
+            );
+        }
+    }
+
     fn request(&mut self, effect: Effect, response: Response) {
         self.serial += 1;
         self.effect = Some((
@@ -419,7 +462,7 @@ impl App {
         };
         if let Ok(account) = coderim_runtime::accounts::Account::load(self.vault.as_ref(), id, key)
         {
-            if self.paths.profile == Profile::Mac && !self.prefs.privacy {
+            if self.paths.profile == Profile::Mac {
                 self.catalog.names.insert(
                     id.into(),
                     (
@@ -466,6 +509,8 @@ impl App {
                 self.local(&id, jobs::Operation::Reopen);
             }
         }
+        // Reuse a scheduled default Codex measurement for sign-in.
+        self.discover_local(Duration::ZERO);
         self.schedule();
     }
 
@@ -510,7 +555,7 @@ impl App {
         if self.transfer.showing() {
             return Duration::from_secs(60);
         }
-        [
+        let wait = [
             self.next_refresh,
             self.activity.next,
             self.mobile.next,
@@ -521,20 +566,48 @@ impl App {
         .flatten()
         .min()
         .unwrap_or(self.next_clock)
-        .saturating_duration_since(Instant::now())
+        .saturating_duration_since(Instant::now());
+        if self.paths.profile == Profile::Mac {
+            self.calendar_timeout(wait, Timestamp::now())
+        } else {
+            wait
+        }
     }
+
+    fn calendar_timeout(&self, mut wait: Duration, now: Timestamp) -> Duration {
+        let until =
+            |at: i64| Duration::from_millis(at.saturating_sub(now.as_millisecond()).max(0) as u64);
+        if let Ok(midnight) = self
+            .calendar_day
+            .tomorrow()
+            .and_then(|d| d.to_zoned(self.zone.clone()))
+        {
+            wait = wait.min(until(midnight.timestamp().as_millisecond()));
+        }
+        if let Some(at) = self.next_calendar_event_ms() {
+            wait = wait.min(until(at).max(Duration::from_millis(jobs::CALENDAR_BATCH_MS)));
+        }
+        wait
+    }
+
     fn tick(&mut self) {
         if self.transfer.showing() {
             self.next_clock = Instant::now() + Duration::from_secs(60);
             return;
         }
+        self.resume_registration();
         self.scan_activity();
         self.mobile_tick();
         let now = Instant::now();
-        if now >= self.next_clock {
+        let minute = now >= self.next_clock;
+        let wall = Timestamp::now();
+        let calendar = minute || self.paths.profile == Profile::Mac && self.calendar_changed(wall);
+        if calendar {
+            self.queue_calendar(wall, TimeZone::system());
+        }
+        if minute {
             self.next_clock = now + Duration::from_secs(60);
             self.prune_due();
-            self.sync_calendar(Timestamp::now(), TimeZone::system());
             if self.paths.profile == Profile::Mac && self.profile_retry.is_some_and(|at| now >= at)
             {
                 self.account_history(Reason::Timer);
@@ -549,6 +622,10 @@ impl App {
                 self.configure_watches();
             }
         }
+        if minute && self.prefs.cadence != Cadence::Manual {
+            self.discover_local(Duration::from_secs(300));
+            self.check_first_use();
+        }
         if self.changed.is_some_and(|at| at <= now) {
             self.changed = None;
             if self.watch.as_ref().is_some_and(Watches::take) {
@@ -559,8 +636,12 @@ impl App {
                 }
             }
         }
+        if calendar {
+            self.start_calendar_reads();
+        }
     }
     fn stop(&mut self) -> bool {
+        self.local_profiles = discovery::LocalProfiles::default();
         self.cancel_sign_in();
         self.launch_job.cancel();
         self.transfer.cancel();
@@ -582,7 +663,7 @@ impl App {
 }
 
 #[cfg(any(target_os = "macos", windows))]
-pub fn run() -> std::result::Result<(), String> {
+pub fn run(show_setup: bool) -> std::result::Result<(), String> {
     let (actions, events) = mpsc::channel();
     let (updates, frames) = mpsc::channel();
     let mut app = App::open(
@@ -592,6 +673,16 @@ pub fn run() -> std::result::Result<(), String> {
         providers::fetch,
     )
     .map_err(|e| e.to_string())?;
+    app.probe = providers::identity;
+    if app.paths.profile == Profile::Mac
+        && std::env::var_os("CODERIM_PREVIEW_DATA_DIR").is_none_or(|s| s.is_empty())
+    {
+        app.local_profiles.lookup = Some(providers::local_sign_in);
+    }
+    if show_setup {
+        app.section = Section::General;
+        app.request(Effect::ShowSettings, Response::Native);
+    }
     let initial = app.render();
     let task = std::thread::Builder::new()
         .name("coderim-runtime".to_owned())
@@ -604,11 +695,8 @@ pub fn run() -> std::result::Result<(), String> {
                 match events.recv_timeout(app.timeout()) {
                     Ok(Action::Quit) | Err(mpsc::RecvTimeoutError::Disconnected) => break,
                     Ok(action) => {
-                        if app.dispatch(action).is_err() {
-                            app.message(
-                                "변경을 적용하지 못했습니다. 저장 위치와 권한을 확인하세요.",
-                                "Could not apply the change. Check storage and access.",
-                            );
+                        if let Err(error) = app.dispatch(action) {
+                            app.report_error(error.as_ref());
                         }
                     }
                     Err(mpsc::RecvTimeoutError::Timeout) => {}

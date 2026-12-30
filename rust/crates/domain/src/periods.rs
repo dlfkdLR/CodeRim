@@ -91,6 +91,10 @@ pub struct Summary {
     pub periods_as_of_ms: i64,
     pub updated_ms: Option<i64>,
     pub totals: [Usage; 4],
+    /// Saturation is specific to the affected aggregate, so an older
+    /// all-time overflow must not label today's exact count as partial.
+    #[serde(skip)]
+    pub overflowed: [bool; 4],
     pub has_evidence: bool,
     pub quality: Quality,
 }
@@ -101,6 +105,7 @@ impl Summary {
             periods_as_of_ms: bounds.now_ms,
             updated_ms: None,
             totals: [Usage::ZERO; 4],
+            overflowed: [false; 4],
             has_evidence: false,
             quality: Quality::Unavailable,
         }
@@ -126,6 +131,7 @@ impl Summary {
                 let (sum, overflow) = row.sum_with_overflow(usage);
                 *row = sum;
                 if overflow {
+                    self.overflowed[period as usize] = true;
                     self.has_evidence = true;
                     if period != Period::AllTime {
                         self.quality = Quality::Partial;

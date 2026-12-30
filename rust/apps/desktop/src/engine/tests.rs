@@ -7,6 +7,9 @@ mod analysis;
 mod connections;
 mod conversation;
 mod deletion;
+mod fresh_accounts;
+mod general_settings;
+mod local_discovery;
 mod monitoring;
 mod phone_preview;
 mod restoration;
@@ -88,14 +91,27 @@ fn paths_at(home: PathBuf, profile: Profile) -> Paths {
         root,
         codex: home.join("codex"),
         claude: home.join("claude"),
+        claude_override: false,
         helpers: home.join("helpers"),
         home,
         profile,
     }
 }
+#[track_caller]
 fn pump(app: &mut App) {
-    let started = Instant::now();
+    // A history transfer validates and moves multiple SQLite databases
+    // before posting one result. On Windows allow for the cost of flushing
+    // those files. Scan performance tests have separate deadlines.
+    let budget = if cfg!(windows) && app.transfer.job.busy() {
+        Duration::from_secs(45)
+    } else {
+        Duration::from_secs(15)
+    };
+    let deadline = Instant::now() + budget;
     while !app.clearing.is_empty()
+        || app.local_profiles.first_use.busy()
+        || app.local_profiles.checking("codex")
+        || app.local_profiles.checking("claude")
         || app.query_job.busy()
         || app.signin.job.busy()
         || app.transfer.job.busy()
@@ -108,8 +124,26 @@ fn pump(app: &mut App) {
             .any(|s| s.busy() || s.local_job.busy())
         || app.hook_busy
     {
-        assert!(started.elapsed() < Duration::from_secs(15));
-        let result = app.results.recv_timeout(Duration::from_secs(10)).unwrap();
+        // A burst of unrelated events must never reset the deadline.
+        let completion = deadline
+            .checked_duration_since(Instant::now())
+            .ok_or(mpsc::RecvTimeoutError::Timeout)
+            .and_then(|remaining| app.results.recv_timeout(remaining));
+        let result = match completion {
+            Ok(result) => result,
+            Err(error) => panic!(
+                "Worker wait failed with {error:?} in {budget:?} (transfer={}, committing={}, pruning={}, query={}, accounts={}, services={})",
+                app.transfer.job.busy(),
+                app.transfer.committing,
+                app.transfer.pruning,
+                app.query_job.busy(),
+                app.accounts.job.busy(),
+                app.services
+                    .values()
+                    .filter(|s| s.busy() || s.local_job.busy())
+                    .count(),
+            ),
+        };
         app.complete(result).unwrap();
     }
 }
@@ -117,11 +151,12 @@ fn pump(app: &mut App) {
 fn rendered(app: &App) -> String {
     let frame = app.render();
     let mut output = format!("{frame:?}");
-    for row in frame
-        .rows
-        .into_iter()
-        .chain(frame.accounts.into_iter().flat_map(|a| a.rows))
-    {
+    for row in frame.rows.into_iter().chain(
+        frame
+            .accounts
+            .into_iter()
+            .flat_map(|a| a.local.into_iter().map(|login| login.profile).chain(a.rows)),
+    ) {
         output.push_str(&row.title);
         output.push_str(&row.detail);
     }
@@ -203,40 +238,51 @@ fn connected_view_and_cli_read_the_same_values_for_both_profiles() {
 }
 
 #[test]
-fn privacy_clears_names_labels_search_and_pending_input_in_every_section() {
-    let dir = tempfile::tempdir().unwrap();
-    let paths = paths(&dir, Profile::Mac);
-    input(&paths);
-    let mut app = build(paths, Arc::default());
-    app.dispatch(Action::Connect("codex".into())).unwrap();
-    app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
-    pump(&mut app);
-    command(&mut app, "dimension/project");
-    app.dispatch(Action::Search("Orion".into())).unwrap();
-    pump(&mut app);
-    assert!(app.render().rows.iter().any(|r| r.title == "Orion"));
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
-    let check = |app: &App| {
-        let view = rendered(app);
-        for value in [
-            "Orion",
-            "Private account",
-            "Private plan",
-            dir.path().to_str().unwrap(),
-        ] {
-            assert!(!view.contains(value), "Leaked {value}");
-        }
-    };
-    check(&app);
-    for section in Section::ALL {
-        app.dispatch(Action::OpenSection(section)).unwrap();
-        pump(&mut app);
-        check(&app);
-    }
-    app.dispatch(Action::SelectProvider("codex".into()))
+fn legacy_screen_mask_and_pending_marker_cannot_hide_local_names_or_search() {
+    for profile in [Profile::Mac, Profile::Windows] {
+        let dir = tempfile::tempdir().unwrap();
+        let paths = paths(&dir, profile);
+        input(&paths);
+        let (settings, _) = Settings::load_for(&paths.root, paths.profile).unwrap();
+        let mut legacy = serde_json::to_value(&settings).unwrap();
+        legacy["privacy"] = true.into();
+        fs::write(
+            paths.root.join("preferences.json"),
+            serde_json::to_vec(&legacy).unwrap(),
+        )
         .unwrap();
-    check(&app);
-    assert!(app.stop());
+        fs::write(
+            paths.root.join("screen-sharing.request"),
+            &settings.namespace,
+        )
+        .unwrap();
+        let mut app = build(paths.clone(), Arc::default());
+        app.dispatch(Action::Connect("codex".into())).unwrap();
+        app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
+        pump(&mut app);
+        command(&mut app, "dimension/project");
+        app.dispatch(Action::Search("Orion".into())).unwrap();
+        pump(&mut app);
+        assert!(app.render().rows.iter().any(|r| r.title == "Orion"));
+        assert_eq!(app.render().search, "Orion");
+        app.dispatch(Action::SelectProvider("codex".into()))
+            .unwrap();
+        let view = rendered(&app);
+        assert!(
+            view.contains("Private account") && view.contains("Private plan"),
+            "{view}"
+        );
+        for section in Section::ALL {
+            app.dispatch(Action::OpenSection(section)).unwrap();
+            pump(&mut app);
+            let view = rendered(&app);
+            assert!(!view.to_lowercase().contains("screen sharing mode"));
+            assert!(!view.contains("화면 공유 모드"));
+        }
+        let saved = fs::read_to_string(paths.root.join("preferences.json")).unwrap();
+        assert!(!saved.contains("\"privacy\""));
+        assert!(app.stop());
+    }
 }
 
 #[test]
@@ -325,7 +371,6 @@ fn hidden_notch_respects_completion_consent_and_cancels_idle_observers() {
     assert!(app.activity.next.is_none());
     command(&mut app, "completion");
     assert!(app.activity.next.is_some());
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
     let sample = |phase, since_ms| Activity {
         sessions: vec![Session {
             provider: "codex",
@@ -343,11 +388,10 @@ fn hidden_notch_respects_completion_consent_and_cancels_idle_observers() {
         app.apply_activity(job, sample(phase, ms));
     }
     let frame = app.render();
-    assert!(!format!("{frame:?}").contains("Private session title"));
-    let redacted = frame.notification.unwrap();
-    assert_eq!(redacted.body, "Needs input");
-    assert_eq!(redacted.activity, None);
-    assert_eq!(redacted.sound, NotificationSound::NeedsInput("Funk".into()));
+    let notice = frame.notification.unwrap();
+    assert_eq!(notice.body, "Private session title · Needs input");
+    assert_eq!(notice.activity, Some(notice.serial));
+    assert_eq!(notice.sound, NotificationSound::NeedsInput("Funk".into()));
     assert!(frame.expand_serial.is_none() && !frame.visible);
     let job = app.activity.job.begin();
     command(&mut app, "completion");
@@ -378,8 +422,13 @@ fn notification_memory_survives_restart_and_does_not_need_a_visible_notch() {
         let ticket = service.request(Reason::User, Cadence::Manual, 0).unwrap();
         let mut row = sample(&providers::Request::new("codex", Profile::Mac, &paths.root)).unwrap();
         row.limits.windows[0].used_percent = Some(100.);
-        app.complete(Completed::Limit("codex".into(), ticket, Box::new(Ok(row))))
-            .unwrap();
+        app.complete(Completed::Limit(
+            "codex".into(),
+            ticket,
+            Box::new(Ok(row)),
+            None,
+        ))
+        .unwrap();
         let state = app.render();
         assert!(!state.visible);
         assert_eq!(
@@ -478,8 +527,6 @@ fn explicit_profile_change_verifies_identity_before_and_after_and_recovers_on_fa
                 && !text.contains("Private Team")
                 && !text.contains("second")
         );
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
-        assert!(!rendered(&app).contains("Private Team"));
         fs::write(&label, "d-replaced").unwrap();
         app.dispatch(Action::Refresh).unwrap();
         pump(&mut app);
@@ -536,6 +583,14 @@ fn relay_event(app: &mut App) {
 fn offer(app: &mut App, relay: Arc<TestRelay>) {
     app.mobile.transport = Some(relay);
     app.dispatch(Action::OpenSection(Section::General)).unwrap();
+    if let Some(open) = app
+        .render()
+        .rows
+        .into_iter()
+        .find(|r| r.action == Some(Action::Command("expand/phone".into())))
+    {
+        app.dispatch(open.action.unwrap()).unwrap();
+    }
     let begin = app
         .render()
         .rows
@@ -593,7 +648,7 @@ fn manual_refresh_shares_only_the_last_measurement_and_monitors_activity_until_d
             relay.snapshots.lock().unwrap()[1]["sessions"][0]["title"],
             "Unreleased title"
         );
-        app.dispatch(Action::SetPrivacy(true)).unwrap();
+        command(&mut app, "phone-titles");
         relay_event(&mut app);
         assert_eq!(
             relay.snapshots.lock().unwrap()[2]["sessions"][0]["title"],
@@ -683,8 +738,13 @@ fn revoke_invalidates_an_already_queued_phone_projection_before_transport() {
             .unwrap();
         app.dispatch(Action::Disconnect("codex".into())).unwrap();
         let stale = sample(&providers::Request::new("codex", profile, &paths.home)).unwrap();
-        app.complete(Completed::Limit("codex".into(), old, Box::new(Ok(stale))))
-            .unwrap();
+        app.complete(Completed::Limit(
+            "codex".into(),
+            old,
+            Box::new(Ok(stale)),
+            None,
+        ))
+        .unwrap();
         tx.send(()).unwrap();
         relay_event(&mut app);
         relay_event(&mut app);
@@ -964,7 +1024,11 @@ fn completion_target_is_stable_after_reordering_and_falls_back_to_local_usage() 
         .unwrap();
     assert_eq!(app.section, Section::Usage);
     assert_eq!(app.selection.session.as_deref(), Some("first"));
-    app.dispatch(Action::SetPrivacy(true)).unwrap();
+    let opened = app.render().request.unwrap();
+    assert_eq!(opened.effect, Effect::ShowSettings);
+    app.dispatch(Action::Reply(opened.serial, Reply::Success))
+        .unwrap();
+    command(&mut app, "sessions");
     app.dispatch(Action::FocusSession(serial)).unwrap();
     assert!(app.render().request.is_none());
     assert!(app.stop());
@@ -1205,12 +1269,20 @@ fn every_catalog_setting_reaches_the_vault_with_sensitive_input_masked() {
         for provider in contract::catalog() {
             let id = &provider.id;
             app.dispatch(Action::SelectProvider(id.clone())).unwrap();
+            if profile == Profile::Mac && id == "codex" {
+                command(&mut app, "expand/connection");
+            }
             let screen = app.render();
+            // The local setup guide describes quota prerequisites only.
+            // Device-only collection must be reachable without following it.
+            let local = profile == Profile::Mac && local_source(id).is_some();
             assert!(
-                screen
-                    .rows
-                    .iter()
-                    .any(|row| row.title == provider.display_name() && row.detail == provider.guide),
+                screen.rows.iter().any(|row| row.detail == provider.guide
+                    && if local {
+                        row.action == Some(Action::Connect(id.clone()))
+                    } else {
+                        row.title == provider.display_name()
+                    }),
                 "{id}"
             );
             let mut fields = provider.fields.iter().collect::<Vec<_>>();
@@ -1592,7 +1664,7 @@ fn cancelled_failed_and_stale_sign_ins_preserve_the_previous_token() {
         let serial = app.render().request.unwrap().serial;
         let mut result = Ok("late".into());
         match case {
-            0 => app.dispatch(Action::SetPrivacy(true)).unwrap(),
+            0 => app.dispatch(Action::OpenSection(Section::General)).unwrap(),
             1 => app
                 .dispatch(Action::SelectProvider("gemini".into()))
                 .unwrap(),

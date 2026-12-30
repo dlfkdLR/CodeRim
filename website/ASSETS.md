@@ -10,7 +10,7 @@ The website uses CodeRim's existing identity and provider identification artwork
 | `assets/providers/ProviderIcon-*.svg` | `Sources/CodeRim/Resources/ProviderLogos/` | Unmodified copies, displayed as monochrome CSS masks |
 | `assets/providers/OpenAI.svg`, `codex.svg` | Existing `OpenAI.svg` | Unmodified copies |
 | `assets/providers/Claude.svg` | Existing `Claude.svg` | Unmodified copies; source records Simple Icons, CC0-1.0 and trademark ownership |
-| `cursor`, `copilot`, `ollama`, `ollama-local`, `gemini-cli`, `gemini`, `glm`, `grok`, `commandcode` SVGs | Corresponding `GlyphOutline.swift` unit-box contours | Deterministic SVG exports with all contours and even-odd fill retained |
+| `cursor`, `copilot`, `ollama`, `ollama-local`, `gemini-cli`, `gemini`, `glm`, `grok`, `commandcode` SVGs | Corresponding `Assets/GlyphOutlines` unit-box contours | Deterministic SVG exports with all contours and even-odd fill retained |
 | `assets/screens/codex-card.png`, `claude-card.png` | Actual `TooltipCard` SwiftUI, linked CodeRim debug module built 2026-09-25 | Fresh transparent native renders on 2026-09-28 with synthetic readings; no UI/text redrawing |
 | `assets/screens/codex-overlay.png`, `claude-overlay.png`, `notch-overlay.png` | Actual `NotchRootView` from the same module | Fresh transparent native renders; same Codex and Claude rings, distinct hover target; synthetic readings |
 | `assets/screens/activity-card.png` | Actual `SessionList` from the CodeRim debug module built 2026-09-25, inside the exact `TooltipShell` source excerpt | Fresh transparent SwiftUI render on 2026-09-28 with four synthetic task titles, isolated defaults and no live session data; busy-ring overlays reproduce the native 1.4-second rotation |

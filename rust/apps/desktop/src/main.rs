@@ -15,7 +15,8 @@ use coderim_windows as shell;
 fn main() -> Result<(), String> {
     let args = std::env::args_os().skip(1).collect::<Vec<_>>();
     match args.first().and_then(|s| s.to_str()) {
-        None if args.is_empty() => engine::run(),
+        None if args.is_empty() => engine::run(false),
+        Some("--setup") if args.len() == 1 => engine::run(true),
         Some("--self-test") => shell::self_test(),
         #[cfg(target_os = "macos")]
         Some("--self-test-layout") if args.len() == 2 => {
@@ -52,7 +53,6 @@ fn main() -> Result<(), String> {
                         DesktopAction::ToggleHover => state.hover = !state.hover,
                         DesktopAction::ToggleVisible => state.visible = !state.visible,
                         DesktopAction::ToggleAlerts => state.alerts = !state.alerts,
-                        DesktopAction::SetPrivacy(enabled) => state.privacy = enabled,
                         DesktopAction::OpenSection(section) => state.section = section,
                         DesktopAction::SetOffset(offset) => {
                             state.offset = offset.clamp(-1.0, 1.0);

@@ -1,8 +1,8 @@
 //! Drive the owned, offscreen settings window only. Neither AppKit's text
 //! preferences nor the global keyboard focus are changed by these probes.
 use coderim_presentation::{DesktopAction, DesktopState, Row, Section};
-use objc2::msg_send;
 use objc2::rc::Retained;
+use objc2::{MainThreadOnly, msg_send};
 use objc2_app_kit::{
     NSAccessibility, NSEvent, NSEventModifierFlags, NSEventType, NSScrollerStyle, NSTextField,
     NSView,
@@ -329,13 +329,49 @@ fn large_text(shell: &Shell, source: &DesktopState) -> Result<(), String> {
     Ok(())
 }
 
-fn find(shell: &Shell) -> Result<(), String> {
+pub(super) fn find(shell: &Shell) -> Result<(), String> {
     let menu = shell.app.mainMenu().ok_or("Missing application menu")?;
     let key = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
         NSEventType::KeyDown, NSPoint::ZERO, NSEventModifierFlags::Command, 0.,
         shell.settings.window.windowNumber(), None, ns_string!("f"), ns_string!("f"), false, 3,
     ).ok_or("Cannot create Find event")?;
     require(menu.performKeyEquivalent(&key), "Find shortcut unavailable")
+}
+
+fn send_retained_item(shell: &Shell, item: &objc2_app_kit::NSMenuItem) {
+    // SAFETY: The installed delegate owns this selector with one NSMenuItem
+    // argument. Send directly to exercise delivery after validation changes.
+    let _: () = unsafe { msg_send![&*shell.delegate, codeRimMenu: item] };
+}
+
+pub(super) fn navigation_menus(shell: &Shell, blocked: bool) -> Result<(), String> {
+    use crate::native::menu::{PROVIDERS, QUIT, REFRESH, SETTINGS, UPDATES, USAGE};
+
+    let main = shell.app.mainMenu().ok_or("Missing main menu")?;
+    let app = main
+        .itemAtIndex(0)
+        .and_then(|i| i.submenu())
+        .ok_or("Missing app menu")?;
+    let status = shell
+        .menu
+        .item
+        .menu(shell.app.mtm())
+        .ok_or("Missing status menu")?;
+    for menu in [app, status] {
+        menu.update();
+        for tag in [USAGE, PROVIDERS, REFRESH, SETTINGS, UPDATES, QUIT] {
+            let item = menu.itemWithTag(tag).ok_or("Missing menu command")?;
+            let disabled = blocked && matches!(tag, USAGE | PROVIDERS | REFRESH | UPDATES);
+            require(
+                item.isEnabled() != disabled,
+                &format!("Menu command {tag} should be disabled={disabled}"),
+            )?;
+            if disabled {
+                send_retained_item(shell, &item);
+            }
+        }
+    }
+    Ok(())
 }
 
 fn keyboard(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<(), String> {
@@ -346,8 +382,18 @@ fn keyboard(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         search: "예시".into(),
         ..DesktopState::sample()
     };
-    for privacy in [false, true] {
-        state.privacy = privacy;
+    for (width, detail) in [(520., false), (700., false), (520., true)] {
+        if detail {
+            state.section = Section::Usage;
+            state.usage = Some(coderim_presentation::usage::UsagePage {
+                can_go_back: true,
+                ..Default::default()
+            });
+        }
+        shell.apply(DesktopState {
+            section: Section::General,
+            ..DesktopState::default()
+        });
         shell.apply(state.clone());
         find(shell)?;
         let editor = s
@@ -367,6 +413,23 @@ fn keyboard(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
             crate::native::settings::composing(&s.search),
             "No marked Korean text",
         )?;
+        navigation_menus(shell, true)?;
+        if detail {
+            let main = shell.app.mainMenu().ok_or("Missing Go menu")?;
+            let back = main
+                .itemArray()
+                .iter()
+                .filter_map(|i| i.submenu())
+                .find_map(|menu| {
+                    menu.update();
+                    menu.itemArray()
+                        .iter()
+                        .find(|i| i.keyEquivalent().to_string() == "[")
+                })
+                .ok_or("Missing Command-[")?;
+            require(!back.isEnabled(), "Back enabled during composition")?;
+            send_retained_item(shell, &back);
+        }
         // SAFETY: The delegate owns the search target and will check hasMarkedText.
         unsafe {
             s.search
@@ -385,13 +448,13 @@ fn keyboard(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
         unsafe {
             let _: () = msg_send![&*editor, unmarkText];
         }
+        navigation_menus(shell, false)?;
         let typed = ns_string!("코드림 검색");
         editor.setString(typed);
         editor.setSelectedRange(NSRange::new(2, 0));
         state.status.push('.');
         shell.apply(state.clone());
-        s.window
-            .setContentSize(NSSize::new(if privacy { 700. } else { 520. }, 420.));
+        s.window.setContentSize(NSSize::new(width, 420.));
         require(
             s.search.currentEditor().is_some_and(|field| {
                 *field.string() == *typed && field.selectedRange() == NSRange::new(2, 0)
@@ -421,20 +484,21 @@ fn keyboard(shell: &Shell, actions: &mpsc::Receiver<DesktopAction>) -> Result<()
             "Escape did not cancel the active search",
         )?;
     }
-    state.section = Section::Usage;
+    state.section = Section::General;
+    state.usage = None;
     state.search.clear();
     shell.apply(state.clone());
     require(
         s.search.isHidden()
             && s.search.currentEditor().is_none()
             && s.search.stringValue().length() == 0,
-        "Private usage retained the search editor",
+        "General retained the provider search editor",
     )?;
     require(
         find(shell).is_err(),
         "Hidden search still handles Command-F",
     )?;
-    state.privacy = false;
+    state.section = Section::Usage;
     state.search = "프로젝트 검색".into();
     state.chart = Some(coderim_presentation::Chart {
         title: "검색에 일치한 토큰".into(),

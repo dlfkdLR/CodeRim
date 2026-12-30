@@ -67,7 +67,7 @@ impl UsagePage {
         fn matches_item(item: &Item, action: &DesktopAction) -> bool {
             match item {
                 Item::Links(choices) => choices.iter().any(|c| &c.action == action),
-                Item::Toggle(c) => &c.action == action,
+                Item::Toggle(c) | Item::Disclosure(c) => &c.action == action,
                 Item::Chart(c) => c.points.iter().any(|p| p.action.as_ref() == Some(action)),
                 Item::Legend(series) | Item::Share(series) => {
                     series.iter().any(|s| s.action.as_ref() == Some(action))
@@ -156,6 +156,8 @@ pub enum Item {
     History(Vec<Metric>),
     Links(Vec<Choice>),
     Toggle(Choice),
+    /// The existing command reveals content inline. Selected means expanded.
+    Disclosure(Choice),
     Chart(Chart),
     Legend(Vec<Series>),
     Share(Vec<Series>),
@@ -172,6 +174,16 @@ pub struct Metric {
     pub compact: bool,
     pub action: Option<DesktopAction>,
     pub note: String,
+}
+
+impl Metric {
+    /// Share a visible qualification only when it applies to every value.
+    /// Each metric keeps its own copy for tooltips and accessibility.
+    pub fn shared_note(metrics: &[Self]) -> Option<&str> {
+        let first = metrics.first()?.note.as_str();
+        (metrics.len() > 1 && !first.is_empty() && metrics.iter().all(|m| m.note == first))
+            .then_some(first)
+    }
 }
 
 #[derive(Clone, PartialEq)]

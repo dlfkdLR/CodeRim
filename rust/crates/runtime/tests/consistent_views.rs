@@ -74,7 +74,16 @@ fn a_concurrent_commit_does_not_mix_counts_details_comparisons_and_bars() {
             .read_consistently(|view| -> Result<(), Error> {
                 let before = view.statistics()?;
                 writer.store.clear(ms)?;
-                let provider = publication.project(bounds, &TimeZone::UTC)?;
+                let (provider, coverage) =
+                    publication.project_with_coverage(bounds, &TimeZone::UTC)?;
+                assert_eq!(
+                    coverage.map(|c| c.periods),
+                    (profile == Profile::Mac).then_some([false; 4])
+                );
+                assert_eq!(
+                    coverage.and_then(|c| c.week),
+                    (profile == Profile::Mac).then_some([false; 7])
+                );
                 assert_eq!(before.events, 2);
                 assert_eq!(
                     provider.local_usage.unwrap().totals[&Period::Today].total(),
@@ -90,7 +99,14 @@ fn a_concurrent_commit_does_not_mix_counts_details_comparisons_and_bars() {
         // The next read after cancelling a projection must observe the new epoch.
         verify(&publication.store, 0, 0).unwrap();
         verify(&reader, 0, 0).unwrap();
-        let projected = publication.project(bounds, &TimeZone::UTC).unwrap();
+        let (projected, coverage) = publication
+            .project_with_coverage(bounds, &TimeZone::UTC)
+            .unwrap();
+        assert_eq!(
+            coverage.map(|c| c.periods),
+            (profile == Profile::Mac).then_some([true; 4])
+        );
+        assert_eq!(coverage.and_then(|c| c.week), None);
         assert_eq!(
             projected.local_usage.unwrap().totals[&Period::Today].total(),
             0

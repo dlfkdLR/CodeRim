@@ -1,7 +1,7 @@
 use coderim_domain::Usage;
 use coderim_ingest::{
-    Batch, Checkpoint, Context, MAX_BATCH_BYTES, MAX_BATCH_LINES, MAX_LINE_BYTES, Platform, Source,
-    parse_codex_token, read_batch, read_batch_for,
+    Batch, Checkpoint, Context, MAX_BATCH_BYTES, MAX_BATCH_LINES, MAX_LINE_BYTES, OVERSIZED_RECORD,
+    Platform, Source, parse_codex_token, read_batch, read_batch_for,
 };
 use serde_json::{Value, json};
 use std::io::{BufReader, Read, Seek, SeekFrom, Write};
@@ -101,6 +101,7 @@ fn oversized_line_is_quarantined_across_batches_and_restarts() {
     assert!(a.checkpoint.skipping_oversized);
     assert!(a.checkpoint.offset <= (MAX_BATCH_BYTES + MAX_LINE_BYTES) as u64);
     assert_eq!(a.evidence.len(), 1);
+    assert_eq!(a.evidence[0].reason, OVERSIZED_RECORD);
     assert_eq!(a.evidence[0].occurred_ms, CLOCK);
     assert!(a.checkpoint.normalization.high_water.is_none());
     let b = read_batch(&mut reader, &reopen(&a.checkpoint), &source, 10).unwrap();
@@ -310,7 +311,10 @@ fn malformed_values_and_positional_arrays_cannot_create_accounting_records() {
     let a = usage(10, 4, 2);
     let valid = token(1, a.clone(), a);
     for platform in PLATFORMS {
-        assert!(parse_codex_token(&vec![b'a'; MAX_LINE_BYTES + 1], platform).is_err());
+        assert_eq!(
+            parse_codex_token(&vec![b'a'; MAX_LINE_BYTES + 1], platform).unwrap_err(),
+            OVERSIZED_RECORD
+        );
         for malformed in [
             "true",
             "false",

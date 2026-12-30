@@ -2,6 +2,8 @@ use crate::{Batch, Checkpoint, Context, Platform, Source, claude, codex, identit
 use std::io::{self, BufRead};
 
 pub const MAX_LINE_BYTES: usize = 1_048_576;
+/// Stable evidence recorded when a row exceeds the reader's size bound.
+pub const OVERSIZED_RECORD: &str = "line exceeds the 1 MiB safety limit";
 pub const MAX_BATCH_LINES: usize = 4096;
 /// Soft boundary between records. A final line may add up to MAX_LINE_BYTES
 /// before terminating or entering quarantine.
@@ -86,7 +88,7 @@ pub fn read_batch_precise(
             })?;
             if !batch.checkpoint.skipping_oversized {
                 if line.len() + len > MAX_LINE_BYTES {
-                    batch.record(context, None, "line exceeds the 1 MiB safety limit");
+                    batch.record(context, None, OVERSIZED_RECORD);
                     batch.checkpoint.skipping_oversized = true;
                 } else if end.is_none() || !line.is_empty() {
                     line.extend_from_slice(&chunk[..len]);
