@@ -48,6 +48,14 @@ if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
   done <<< "$changes"
 fi
 if [[ $# -gt 1 ]]; then
+  if [[ "$event" == workflow_dispatch ]]; then
+    case "${3:-full}" in
+      full) ;;
+      macos) ios=false ;;
+      iphone) macos=false; release=false ;;
+      *) echo 'Unknown Apple suite' >&2; exit 2 ;;
+    esac
+  fi
   swift_ios=$ios
   if [[ "$event" == pull_request || "$event" == push ]]; then
     release=false

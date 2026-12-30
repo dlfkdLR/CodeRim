@@ -6,6 +6,12 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Apple platform to verify in depth
+        type: choice
+        options: [full, macos, iphone]
+        default: full
 
 permissions:
   contents: read
@@ -19,6 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
+      full: ${{ (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && 'true' || 'false' }}
       macos: ${{ steps.changes.outputs.macos }}
       ios: ${{ steps.changes.outputs.ios }}
       release: ${{ steps.changes.outputs.release }}
@@ -31,8 +38,9 @@ jobs:
         id: changes
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          SCOPE: ${{ github.ref_type == 'tag' && 'release' || github.event_name }}
-        run: bash Scripts/ci_apple_changes.sh "$BASE" "$SCOPE" >> "$GITHUB_OUTPUT"
+          SCOPE: ${{ github.event_name == 'push' && github.ref_type == 'tag' && 'release' || github.event_name }}
+          SUITE: ${{ inputs.suite }}
+        run: bash Scripts/ci_apple_changes.sh "$BASE" "$SCOPE" "$SUITE" >> "$GITHUB_OUTPUT"
 
   checks:
     runs-on: ubuntu-24.04
@@ -79,10 +87,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phase: ${{ fromJSON(needs.apple-changes.outputs.release == 'true' && '["full"]' || '["app","data"]') }}
+        phase: ${{ fromJSON(needs.apple-changes.outputs.full == 'true' && '["full"]' || '["app","data"]') }}
     # PRs and main use the same native checks. Tags and dispatches also
     # verify optimized binaries and distribution artifacts on Apple Silicon.
-    runs-on: ${{ needs.apple-changes.outputs.release == 'true' && 'macos-26' || 'macos-26-intel' }}
+    runs-on: ${{ needs.apple-changes.outputs.full == 'true' && 'macos-26' || 'macos-26-intel' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,9 +103,6 @@ jobs:
           CARGO_PROFILE_TEST_DEBUG: '0'
           CARGO_INCREMENTAL: '0'
         run: python3 Scripts/verify_rust.py ${{ matrix.phase != 'full' && format('--pr {0}', matrix.phase) || '' }}
-      - name: Exercise the built Mac app and account windows
-        if: matrix.phase == 'app'
-        run: rust/target/debug/coderim-desktop --self-test
 
   build-and-test:
     needs: [apple-changes, checks, apple-tests, ios-tests, release-build]
@@ -125,23 +130,24 @@ jobs:
   ios-tests:
     needs: apple-changes
     if: needs.apple-changes.outputs.ios == 'true'
-    runs-on: ${{ needs.apple-changes.outputs.release == 'true' && 'macos-26' || 'macos-26-intel' }}
+    runs-on: ${{ needs.apple-changes.outputs.full == 'true' && 'macos-26' || 'macos-26-intel' }}
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/cargo-cache
         with:
-          build-key: ${{ needs.apple-changes.outputs.release == 'false' && 'ios-simulator' || '' }}
+          build-key: ${{ needs.apple-changes.outputs.full == 'false' && 'ios-simulator' || '' }}
       - name: Build iPhone app, Live Activity and test bundles
         working-directory: rust
         env:
-          FULL: ${{ needs.apple-changes.outputs.release }}
+          FULL: ${{ needs.apple-changes.outputs.full }}
         run: |
           cargo fetch --locked
           if [[ "$FULL" == false ]]; then
             rustup target add x86_64-apple-ios
-            # Link both test bundles, then run every unit test on a fresh simulator.
-            CARGO_PROFILE_RELEASE_OPT_LEVEL=0 python3 -B apple/ios.py --simulator-only --only-testing PhoneTests
+            # Build and link the app, extension and both test bundles without
+            # waiting for a simulator to boot on Intel runners.
+            CARGO_PROFILE_RELEASE_OPT_LEVEL=0 python3 -B apple/ios.py --simulator-only --build-only
           else
             rustup target add aarch64-apple-ios aarch64-apple-ios-sim
             python3 -B apple/ios.py

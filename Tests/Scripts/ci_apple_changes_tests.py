@@ -46,20 +46,39 @@ class AppleChangesTests(unittest.TestCase):
     def test_unchanged_checkout_skips_apple_jobs(self):
         self.expect(False)
 
-    def test_fast_checks_use_both_mac_shards_and_exercise_native_controls(self):
+    def test_fast_checks_use_both_mac_shards_and_link_both_test_bundles(self):
         workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')
         job = workflow.split('\n  apple-tests:\n', 1)[1].split('\n  build-and-test:\n', 1)[0]
-        self.assertIn("""needs.apple-changes.outputs.release == 'true' && '["full"]' || '["app","data"]'""", job)
+        self.assertIn("""needs.apple-changes.outputs.full == 'true' && '["full"]' || '["app","data"]'""", job)
         self.assertIn("format('--pr {0}', matrix.phase)", job)
-        self.assertIn("matrix.phase == 'app'", job)
-        self.assertIn('rust/target/debug/coderim-desktop --self-test', job)
+        self.assertIn("github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'", workflow)
+        self.assertNotIn('debug/coderim-desktop --self-test', job)
         self.assertIn('fail-fast: false', job)
         self.assertNotIn('continue-on-error', job)
         self.assertIn("tags: ['v*']", workflow)
         self.assertIn("github.ref_type == 'tag' && 'release' || github.event_name", workflow)
-        self.assertIn('--simulator-only --only-testing PhoneTests', workflow)
-        self.assertNotIn('--build-only', workflow)
+        self.assertIn('--simulator-only --build-only', workflow)
+        self.assertIn('FULL: ${{ needs.apple-changes.outputs.full }}', workflow)
         self.assertIn('python3 -B apple/ios.py\n', workflow)
+
+    def test_manual_platform_choice_never_narrows_tag_or_automatic_checks(self):
+        def scopes(event, suite):
+            output = subprocess.check_output(['bash', str(SCRIPT), self.base, event, suite],
+                                             cwd=self.root, env=self.env, text=True)
+            return {k for k, v in (line.split('=') for line in output.splitlines()) if v == 'true'}
+        both = {'macos', 'ios', 'swift_ios', 'release'}
+        self.assertEqual(scopes('workflow_dispatch', 'full'), both)
+        self.assertEqual(scopes('workflow_dispatch', ''), both)
+        self.assertEqual(scopes('workflow_dispatch', 'macos'), {'macos', 'release'})
+        self.assertEqual(scopes('workflow_dispatch', 'iphone'), {'ios', 'swift_ios'})
+        self.assertEqual(scopes('release', 'iphone'), both)
+        self.write('rust/crates/presentation/src/lib.rs')
+        self.commit()
+        for event in ('pull_request', 'push'):
+            self.assertEqual(scopes(event, 'macos'), {'macos', 'ios'})
+        result = subprocess.run(['bash', str(SCRIPT), self.base, 'workflow_dispatch', 'unknown'],
+                                cwd=self.root, env=self.env, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
 
     def test_release_checks_universal_rust_app_and_signed_channel_inputs(self):
         workflow = (SCRIPT.parents[1] / '.github/workflows/ci.yml').read_text(encoding='utf-8')

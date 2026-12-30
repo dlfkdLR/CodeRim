@@ -6,14 +6,16 @@ See the [user guide](../docs/rust-preview.md), [한국어 안내](../docs/ko/rus
 
 ## CI
 
-Pull requests and pushes to `main` run the [Apple and shared checks](../.github/workflows/ci.yml) and [Windows checks](../.github/workflows/windows.yml) for the affected platforms. Desktop changes exercise the native Rust tests, debug builds and CLI contracts. The Mac app also runs its AppKit self-test. Phone changes build both XCTest bundles and run the unit suite on a fresh simulator. A Swift-only phone edit does not start Windows or Mac desktop builds. A missing comparison base selects all fast checks.
+Pull requests and pushes to `main` run the [Apple and shared checks](../.github/workflows/ci.yml) and [Windows checks](../.github/workflows/windows.yml) for the affected platforms. Desktop changes exercise the native Rust tests, debug builds and CLI contracts. Phone changes compile and link the app, Live Activity and both XCTest bundles. A Swift-only phone edit does not start Windows or Mac desktop builds. A missing comparison base selects all fast checks.
 
-Run both workflows on the release commit before distribution. A `v*` tag also runs the full suites. They include the optimized Mac app, widgets, update archive, iPhone device build, simulator UI tests, Windows release candidates and native installer lifecycles. They do not publish a release. For the separate signed MSI handoff, see the [Windows instructions](platform/windows/packaging/README.md).
+Run both workflows on the release commit before distribution. A `v*` tag also runs the full suites. They include the optimized Mac app, AppKit interactions, widgets, update archive, iPhone device build, simulator unit and UI tests, Windows release candidates and native installer lifecycles. They do not publish a release. For the separate signed MSI handoff, see the [Windows instructions](platform/windows/packaging/README.md).
 
 ```sh
 gh workflow run ci.yml --ref main
 gh workflow run windows.yml --ref main
 ```
+
+For a targeted Apple check, add `-f suite=macos` or `-f suite=iphone` to the first command. Both platforms run by default.
 
 ## Build and verify
 

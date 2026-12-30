@@ -23,7 +23,7 @@ class RequiredResultTests(unittest.TestCase):
         windows = (ROOT / '.github/workflows/windows.yml').read_text()
         self.assertNotIn('build-key:', apple.split('\n  release-build:\n')[1])
         self.assertIn("matrix.phase != 'full' && format('mac-{0}', matrix.phase)", apple)
-        self.assertIn("outputs.release == 'false' && 'ios-simulator'", apple)
+        self.assertIn("outputs.full == 'false' && 'ios-simulator'", apple)
         self.assertEqual(windows.count("startsWith(matrix.phase, 'pr-') && matrix.phase"), 2)
 
     def test_only_valid_success_or_unneeded_apple_tests_pass(self):
