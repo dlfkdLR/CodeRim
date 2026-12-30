@@ -14,7 +14,7 @@ mod source_checks;
 mod write;
 pub use collect::{
     Collector, Progress, Scan, discover, discover_available, discover_while, has_session_log,
-    open as open_input,
+    open as open_input, probe_session_log,
 };
 pub use query::{
     Analysis, Dimension, Group, PartialCause, Query, SessionLabels, SessionTotal, Statistics,

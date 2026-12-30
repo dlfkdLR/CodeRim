@@ -41,7 +41,7 @@ fn first_session_or_new_tool_directory_is_picked_up_at_the_next_automatic_tick()
             input(&p);
         }
         advance_minute(&mut app);
-        assert_eq!(app.prefs.ordered, ["codex"]);
+        assert_eq!(app.prefs.ordered, ["codex"], "first_login={first_login}");
         assert!(!app.prefs.allows_limits("codex") && app.prefs.collects("codex"));
         assert_eq!(app.local_profiles.identity("codex").is_some(), first_login);
         if !first_login {

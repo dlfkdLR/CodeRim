@@ -137,7 +137,7 @@ pub fn discover_while(
     keep_running: impl Fn() -> bool,
 ) -> Result<(Vec<PathBuf>, u64)> {
     let mut files = Vec::new();
-    let (_, unavailable) = walk_logs(root, platform, strict, keep_running, Some(&mut files))?;
+    let (_, unavailable) = walk_logs(root, platform, strict, |_| keep_running(), Some(&mut files))?;
     files.sort();
     Ok((files, unavailable))
 }
@@ -151,7 +151,17 @@ pub fn has_session_log(
     platform: Platform,
     keep_running: impl Fn() -> bool,
 ) -> Result<bool> {
-    if !keep_running() {
+    probe_session_log(root, platform, |_| keep_running())
+}
+
+/// Like [`has_session_log`], but the callback receives true until the first
+/// entry is admitted for inspection, including while opening the root.
+pub fn probe_session_log(
+    root: &Path,
+    platform: Platform,
+    keep_running: impl Fn(bool) -> bool,
+) -> Result<bool> {
+    if !keep_running(true) {
         return Err(Error::Cancelled);
     }
     let (found, _) = walk_logs(root, platform, false, keep_running, None)?;
@@ -164,7 +174,7 @@ fn walk_logs(
     root: &Path,
     platform: Platform,
     strict: bool,
-    keep_running: impl Fn() -> bool,
+    keep_running: impl Fn(bool) -> bool,
     mut files: Option<&mut Vec<PathBuf>>,
 ) -> Result<(bool, u64)> {
     const MAX_PENDING_READERS: usize = 8;
@@ -181,11 +191,14 @@ fn walk_logs(
     }
     let mut folders = vec![Work::Open(root.canonicalize()?)];
     let mut unavailable = 0;
+    let mut before_first = true;
     while let Some(work) = folders.pop() {
         let mut entries = match work {
             Work::Resume(iter) => *iter,
             // A run of empty directories needs checks between directory opens.
-            Work::Open(_) if files.is_none() && !keep_running() => return Err(Error::Cancelled),
+            Work::Open(_) if files.is_none() && !keep_running(before_first) => {
+                return Err(Error::Cancelled);
+            }
             Work::Open(dir) => match fs::read_dir(dir) {
                 Ok(items) => items,
                 Err(e) if strict => return Err(e.into()),
@@ -196,9 +209,10 @@ fn walk_logs(
             },
         };
         for item in entries.by_ref() {
-            if !keep_running() {
+            if !keep_running(before_first) {
                 return Err(Error::Cancelled);
             }
+            before_first = false;
             let (path, meta) = match item.and_then(|entry| {
                 let path = entry.path();
                 fs::symlink_metadata(&path).map(|meta| (path, meta))
