@@ -24,6 +24,15 @@ final class PhoneUITests: XCTestCase {
         }
         item.tap()
     }
+    private func dismissSettings(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let done = app.buttons["done"]
+        tap(done, file: file, line: line)
+        // A covered dashboard can already report a missing provider and an
+        // enabled toolbar button while the sheet is still sliding away.
+        XCTAssertTrue(done.waitForNonExistence(timeout: 10), file: file, line: line)
+        XCTAssertTrue(app.buttons["settings"].wait(for: \.isHittable, toEqual: true, timeout: 10),
+                      file: file, line: line)
+    }
     private func capture(_ name: String, _ app: XCUIApplication) {
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = name
@@ -65,7 +74,7 @@ final class PhoneUITests: XCTestCase {
         tap(toggle)
         XCTAssertTrue(toggle.wait(for: \.isSelected, toEqual: false, timeout: 8))
         capture("Filters", app)
-        tap(app.buttons["done"])
+        dismissSettings(app)
         XCTAssertTrue(app.buttons["provider-codex"].waitForNonExistence(timeout: 8))
         tap(app.buttons["settings"])
         tap(app.buttons["allProviders"])
@@ -80,7 +89,7 @@ final class PhoneUITests: XCTestCase {
         tap(app.buttons["confirmRemove"].firstMatch)
         XCTAssertTrue(app.buttons["remove-computer-2"].waitForNonExistence(timeout: 8))
         capture("DeviceRemoved", app)
-        tap(app.buttons["done"])
+        dismissSettings(app)
         tap(app.buttons["devices"])
         let remaining = app.buttons["device-computer-1"]
         XCTAssertTrue(remaining.wait(for: \.isHittable, toEqual: true, timeout: 10))
