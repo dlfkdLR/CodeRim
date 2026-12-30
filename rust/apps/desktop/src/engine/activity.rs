@@ -492,6 +492,7 @@ impl App {
                 },
             });
             if activity.is_some()
+                && (self.paths.profile != Profile::Mac || self.prefs.shows_in_notch(item.provider))
                 && self.prefs.peek_on_completion
                 && self.consumers().expand_on_completion()
             {

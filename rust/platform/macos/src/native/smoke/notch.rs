@@ -254,7 +254,12 @@ pub(super) fn actions(
     pair.rings.push(other);
     pair.rings[0].activity = RingActivity::Working;
     pair.rings[1].activity = RingActivity::Waiting;
-    interaction::exercise(shell, actions, &pair)?;
+    // All coordinates in this stationary-pointer check belong to a single
+    // display. A change of the host's main display legitimately dismisses a
+    // card. Display transitions are exercised separately by the drag checks.
+    crate::native::notch::checks::on_viewport(notch, 1440., 900., || {
+        interaction::exercise(shell, actions, &pair)
+    })?;
     pair.reduce_motion = false;
     shell.apply(pair.clone());
     require(
@@ -430,6 +435,83 @@ pub(super) fn actions(
         actions.try_recv().is_err(),
         "Local paging triggered engine work",
     )?;
+    // Apply a selection while on the last page. The page, the card,
+    // input targets and the account menu must all use the same subset.
+    let mut filtered = many.clone();
+    filtered.notch_providers = Some(["codex".to_owned()].into_iter().collect());
+    shell.apply(filtered.clone());
+    let only = notch.layout().ok_or("Missing visible provider")?;
+    require(
+        only.first == 0
+            && only.count == 1
+            && filtered.rings.len() == 70
+            && target(shell, "Service 69").is_err()
+            && target(shell, "Claude").is_err(),
+        "Hidden provider escaped into the notch or the previous page survived",
+    )?;
+    let remaining = target(shell, "Codex")?;
+    voiceover(&remaining, "Show details")?;
+    let _ = target(shell, "Codex · Provider details")?;
+    let quick = notch.make_menu(&filtered, false);
+    require(
+        !quick
+            .itemArray()
+            .iter()
+            .any(|i| i.title().to_string().contains("Claude")),
+        "Hidden account remained in the notch shortcut menu",
+    )?;
+    let menu = notch.make_menu_at(&filtered, true, Some(0));
+    let hide = menu
+        .itemArray()
+        .iter()
+        .position(|i| i.title().to_string() == "Hide Codex from notch")
+        .ok_or("Missing clicked provider action")?;
+    menu.performActionForItemAtIndex(hide as isize);
+    require(
+        actions.try_recv() == Ok(DesktopAction::Command("notch-hide/codex".into())),
+        "Hide targeted the old position instead of the current ring",
+    )?;
+    let list = menu
+        .itemArray()
+        .iter()
+        .find_map(|i| i.submenu())
+        .ok_or("Missing notch provider menu")?;
+    require(
+        list.itemArray()
+            .iter()
+            .any(|i| i.title().to_string() == "Claude" && i.state() == 0)
+            && list
+                .itemArray()
+                .iter()
+                .any(|i| i.title().to_string() == "Codex" && i.state() == 1),
+        "The context menu did not retain the full provider list and check states",
+    )?;
+    list.performActionForItemAtIndex(0);
+    require(
+        actions.try_recv() == Ok(DesktopAction::Command("notch-provider/claude".into())),
+        "Hidden Claude could not be restored from the menu",
+    )?;
+    list.performActionForItemAtIndex(list.numberOfItems() - 1);
+    require(
+        actions.try_recv() == Ok(DesktopAction::Command("notch-all".into())),
+        "Show all did not dispatch",
+    )?;
+    filtered.notch_providers = Some(Default::default());
+    shell.apply(filtered);
+    require(
+        !notch.panel.isVisible()
+            && !remaining.accessibilityPerformPress()
+            && actions.try_recv().is_err(),
+        "Hiding all rings exposed a placeholder or left a live control",
+    )?;
+    shell.apply(pair.clone());
+    require(
+        notch.panel.isVisible() && notch.layout().is_some_and(|p| p.count == 2),
+        "Restoring all providers did not restore the notch",
+    )?;
+    println!(
+        "PASS notch selection, last page reset, account menu, VoiceOver, hide and restore, all hidden"
+    );
     device_only(shell, actions, sample)?;
     shell.apply(sample.clone());
     println!(

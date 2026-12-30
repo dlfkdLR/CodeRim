@@ -85,6 +85,10 @@ pub struct Settings {
     pub mobile_name: String,
     pub mobile_relay: String,
     pub ordered: Vec<String>,
+    /// None follows all connections. An explicit selection survives discovery,
+    /// disconnect and reconnect, and never changes collection or alerts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notch_providers: Option<BTreeSet<String>>,
     pub usage_provider: Option<String>,
     /// Both opt-outs survive temporary disconnect and reattachment.
     pub limits_disabled: Vec<String>,
@@ -151,6 +155,7 @@ impl Default for Settings {
             mobile_name: String::new(),
             mobile_relay: String::new(),
             ordered: Vec::new(),
+            notch_providers: None,
             usage_provider: None,
             limits_disabled: Vec::new(),
             collection_disabled: Vec::new(),
@@ -274,6 +279,10 @@ impl Settings {
                 .usage_provider
                 .as_deref()
                 .is_some_and(|id| !matches!(id, "codex" | "claude"))
+            || self
+                .notch_providers
+                .as_ref()
+                .is_some_and(|ids| ids.iter().any(|id| provider(id).is_none()))
             || keys.len() != self.ordered.len()
             || keys.iter().any(|id| !self.monitors.contains_key(*id))
             || self
@@ -395,6 +404,24 @@ impl Settings {
         }
         Ok(m)
     }
+    pub fn shows_in_notch(&self, id: &str) -> bool {
+        self.notch_providers
+            .as_ref()
+            .is_none_or(|ids| ids.contains(id))
+    }
+
+    pub fn toggle_notch_provider(&mut self, id: &str) {
+        if !self.ordered.iter().any(|key| key == id) {
+            return;
+        }
+        let ids = self
+            .notch_providers
+            .get_or_insert_with(|| self.ordered.iter().cloned().collect());
+        if !ids.remove(id) {
+            ids.insert(id.to_owned());
+        }
+    }
+
     pub fn connect(&mut self, id: &str) -> Result<(), Error> {
         if !self.ordered.iter().any(|key| key == id) {
             // Older preferences can retain a disconnected profile. Connecting
@@ -544,5 +571,43 @@ mod tests {
         std::fs::write(&file, "{}").unwrap();
         assert!(Settings::load(dir.path()).is_err());
         assert_eq!(std::fs::read_to_string(file).unwrap(), "{}");
+    }
+
+    #[test]
+    fn notch_selection_persists_through_new_connections_reordering_and_reattachment() {
+        let home = tempfile::tempdir().unwrap();
+        let (mut settings, _) = Settings::load(home.path()).unwrap();
+        for id in ["codex", "claude"] {
+            settings.connect(id).unwrap();
+        }
+        assert!(
+            serde_json::to_value(&settings)
+                .unwrap()
+                .get("notch_providers")
+                .is_none()
+        );
+        settings.toggle_notch_provider("unknown");
+        assert!(settings.notch_providers.is_none());
+        settings.toggle_notch_provider("claude");
+        settings.disconnect("claude").unwrap();
+        settings.connect("claude").unwrap();
+        settings.connect("openai").unwrap();
+        settings.reorder("claude", -1);
+        settings.save(home.path()).unwrap();
+        let mut restored = Settings::existing(home.path()).unwrap();
+        assert!(restored.shows_in_notch("codex"));
+        assert!(!restored.shows_in_notch("claude") && !restored.shows_in_notch("openai"));
+        assert_eq!(restored.ordered, ["claude", "codex", "openai"]);
+        restored.toggle_notch_provider("codex");
+        restored.save(home.path()).unwrap();
+        let mut empty = Settings::existing(home.path()).unwrap();
+        assert!(
+            empty
+                .notch_providers
+                .as_ref()
+                .is_some_and(BTreeSet::is_empty)
+        );
+        empty.notch_providers = Some(["unknown".to_owned()].into_iter().collect());
+        assert!(empty.save(home.path()).is_err());
     }
 }

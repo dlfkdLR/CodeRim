@@ -305,6 +305,15 @@ fn local_layouts(root: PathBuf, extras: &mut Vec<(&'static str, DesktopState)>) 
         ),
         ("local-notch-ko", Action::OpenSection(Section::Notch)),
         (
+            "local-notch-codex-ko",
+            Action::Command("notch-hide/claude".into()),
+        ),
+        (
+            "local-notch-empty-ko",
+            Action::Command("notch-provider/codex".into()),
+        ),
+        ("local-notch-all-ko", Action::Command("notch-all".into())),
+        (
             "local-diagnostics-ko",
             Action::OpenSection(Section::Diagnostics),
         ),

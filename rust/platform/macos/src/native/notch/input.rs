@@ -74,7 +74,7 @@ impl Notch {
         if self.drag_state.get().is_some()
             || self.popup.borrow().is_some()
             || self.edge.get().is_some()
-            || !model.visible
+            || !model.notch_visible()
             || !self.panel.isVisible()
         {
             return;
@@ -117,7 +117,7 @@ impl Notch {
         });
     }
     pub fn hover(&self, inside: bool, model: &DesktopState) {
-        if self.drag_state.get().is_some() || !model.visible {
+        if self.drag_state.get().is_some() || !model.notch_visible() {
             return;
         }
         let changed = self.hovering.replace(inside) != inside;
@@ -217,7 +217,9 @@ impl Notch {
         }
         if !self.assisted.get()
             && let Some(Area::Ring(i)) = hit.area
-            && let Some(r) = self.layout().and_then(|p| model.rings.get(i + p.first))
+            && let Some(r) = self
+                .layout()
+                .and_then(|p| model.notch_rings().nth(i + p.first))
         {
             self.clear_deadline.set(None);
             if self.choice.borrow().as_ref() != Some(&r.id) {
@@ -262,7 +264,7 @@ impl Notch {
         }
         let action = {
             let model = shell.model.borrow();
-            if !model.visible {
+            if !model.notch_visible() {
                 return;
             }
             match intent {
@@ -291,8 +293,7 @@ impl Notch {
                         Some(action)
                     } else if let Intent::Ring(id, scope) = intent {
                         let Some(r) = model
-                            .rings
-                            .iter()
+                            .notch_rings()
                             .find(|r| &r.id == id && r.card.scope == *scope)
                         else {
                             return;
@@ -394,19 +395,26 @@ impl Notch {
         let Some(p) = self.layout().filter(|p| p.open) else {
             return;
         };
-        let Some(first) = p.page(forward, model.rings.len()) else {
+        let Some(first) = p.page(forward, model.notch_count()) else {
             return;
         };
         let selected = self
             .choice
             .borrow()
             .as_ref()
-            .and_then(|choice| model.rings.iter().position(|r| &r.id == choice));
+            .and_then(|choice| model.notch_rings().position(|r| &r.id == choice));
         self.forget_card();
         self.page.set(first);
         if preserve_selection && let Some(previous) = selected {
-            let index = (first + previous.saturating_sub(p.first)).min(model.rings.len() - 1);
-            self.choice.replace(Some(model.rings[index].id.clone()));
+            let index = (first + previous.saturating_sub(p.first)).min(model.notch_count() - 1);
+            self.choice.replace(Some(
+                model
+                    .notch_rings()
+                    .nth(index)
+                    .expect("visible page ring")
+                    .id
+                    .clone(),
+            ));
         }
         self.render(model);
     }
@@ -476,7 +484,7 @@ impl Notch {
         if let Some(forward) = wheel.direction(t, x, y) {
             self.wheel.set(wheel);
             if let Some(p) = self.layout()
-                && p.page(forward, model.rings.len()).is_some()
+                && p.page(forward, model.notch_count()).is_some()
             {
                 let screen_point = self.panel.convertPointToScreen(point);
                 self.move_page(forward, model, false);

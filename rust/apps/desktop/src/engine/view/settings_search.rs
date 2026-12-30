@@ -26,7 +26,7 @@ fn keywords(action: Option<&Action>) -> &'static str {
             "providers services 연결 제공업체 서비스 추가"
         }
         Some(Action::OpenSection(Section::Notch)) => {
-            "notch notification alert banner sound ring 노치 알림 소리 배너 한도 음소거"
+            "notch notification alert banner sound ring show hide services 노치 표시 숨기기 서비스 알림 소리 배너 한도 음소거"
         }
         Some(Action::OpenSection(Section::Diagnostics)) => {
             "진단 기록 복구 데이터 지우기 history migration recovery restore diagnostics logs cli"

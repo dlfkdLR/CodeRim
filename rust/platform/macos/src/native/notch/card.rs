@@ -309,7 +309,10 @@ pub(super) struct Tooltip {
 }
 impl Tooltip {
     pub fn new(layout: Layout, model: &DesktopState, index: usize, access: Access, t: f64) -> Self {
-        let ring = &model.rings[layout.first + index];
+        let ring = model
+            .notch_rings()
+            .nth(layout.first + index)
+            .expect("visible card ring");
         let disclosure = Disclosure::default();
         let content = Content::new(layout, model, ring, &disclosure, access);
         let mut show = Motion::at(0.);
@@ -338,7 +341,10 @@ impl Tooltip {
         t: f64,
         changed: bool,
     ) -> Option<Vec<Bounds>> {
-        let ring = &model.rings[layout.first + index];
+        let ring = model
+            .notch_rings()
+            .nth(layout.first + index)
+            .expect("visible card ring");
         let switched = self.id != ring.id;
         let stable = self.presented() && !self.moving(t) && !switched;
         let mut dirty = stable.then(Vec::new);

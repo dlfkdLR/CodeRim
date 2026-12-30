@@ -234,17 +234,23 @@ impl Page {
         let height = target.height.max(22.);
         let top = self.y;
         let stacked = !is_switch && self.width - width < 142. * self.scale;
+        let leading = match action {
+            DesktopAction::Command(key) if model.section == Section::Notch && is_switch => key
+                .strip_prefix("notch-provider/")
+                .map_or(0., |id| self.brand(id, top + 8., 22)),
+            _ => 0.,
+        };
         let available = if stacked {
             self.width
         } else {
-            self.width - width - 14.
+            self.width - width - leading - 14.
         };
         let label = self.wrapped(
             &row.title,
             13.,
             0.,
             &NSColor::labelColor(),
-            rect(Self::PAD, top + 9., available, 18. * self.scale),
+            rect(Self::PAD + leading, top + 9., available, 18. * self.scale),
         );
         let label_h = label.frame().size.height;
         label.setAccessibilityElement(false);
@@ -255,7 +261,7 @@ impl Page {
         };
         let mid = top + (self.y - top) / 2.;
         if !stacked {
-            label.setFrameOrigin(NSPoint::new(Self::PAD, mid - label_h / 2.));
+            label.setFrameOrigin(NSPoint::new(Self::PAD + leading, mid - label_h / 2.));
         }
         let (x, y) = if stacked {
             (Self::PAD, self.y - height - 8.)

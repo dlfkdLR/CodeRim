@@ -14,7 +14,7 @@ pub(super) struct Press {
 
 impl Notch {
     pub(super) fn available(&self, model: &DesktopState) -> bool {
-        model.visible
+        model.notch_visible()
             && self.panel.isVisible()
             && self.edge.get().is_none()
             && self.arrival.get().is_none()
@@ -50,7 +50,7 @@ impl Notch {
         let mut refresh = None;
         let owner = match area {
             Area::Ring(i) if !d.cells.is_empty() => {
-                let ring = model.rings.get(p.first + i)?;
+                let ring = model.notch_rings().nth(p.first + i)?;
                 if !matches!(intent,Intent::Ring(id,scope) if id == &ring.id && *scope == ring.card.scope)
                 {
                     return None;
@@ -76,8 +76,7 @@ impl Notch {
                     return None;
                 }
                 let ring = model
-                    .rings
-                    .iter()
+                    .notch_rings()
                     .skip(p.first)
                     .take(p.count)
                     .find(|r| r.id == card.id)?;

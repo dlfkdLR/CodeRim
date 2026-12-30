@@ -182,6 +182,8 @@ API estimates use published model prices. Your subscription bill may differ. A m
 
 ## Notch, alerts and diagnostics
 
+- On Mac, right-click a ring and choose **Hide … from notch**, or use **Settings → Notch → Services in the notch** to pick individual services. Your selection survives restarts. Connections, usage collection, notifications and widgets stay unchanged.
+- Once you make a selection, newly connected or detected services stay out of the notch. Switching off every service hides the notch. Turn a service back on in Settings or choose **Show all** to include future connections automatically.
 - On Mac, turn on **Notch → Completion and input alerts** to reveal expansion and banner options. Turn on **Play sounds for enabled alerts** to choose separate sounds for completion and input requests. Limit alerts can play sounds even with task alerts off. Hiding the notch preserves alert settings. Local sounds work without banner permission. Importing Mac settings leaves task banners off.
 - **Notify once when available** requires an exhausted limit and a verified identity. It works with Codex, Claude, Zed, Notion, IBM Bob and LiteLLM personal or team budgets. A fresh reading must confirm recovery on the same account. You can cancel one alert or clear all, including hidden limits.
 - **Diagnostics** can record the last 128 timestamps, service IDs and result codes locally. Logging starts off. Turning it off keeps the existing file.

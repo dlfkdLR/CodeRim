@@ -398,6 +398,11 @@ impl App {
             form: rows.form,
             widget_revision: self.widget_revision,
             rings,
+            notch_providers: if self.paths.profile == Profile::Mac {
+                p.notch_providers.clone()
+            } else {
+                None
+            },
             chart,
             usage,
             request: self.effect.as_ref().map(|r| r.0.clone()),
@@ -944,6 +949,12 @@ impl App {
                     self.monitored_label(id),
                     Some(Action::OpenAccounts(id.clone())),
                 );
+                r.toggle(
+                    "노치에 표시",
+                    "Show in notch",
+                    self.prefs.shows_in_notch(id),
+                    &format!("notch-provider/{id}"),
+                );
                 if prefs.is_some_and(|m| !m.paused) {
                     r.toggle(
                         "이 기기에서 사용량 수집",
@@ -1184,6 +1195,14 @@ impl App {
         if self.services.contains_key(id) {
             if self.paths.profile == Profile::Mac {
                 r.group("모니터링", "Monitoring");
+                if !local_mac {
+                    r.toggle(
+                        "노치에 표시",
+                        "Show in notch",
+                        self.prefs.shows_in_notch(id),
+                        &format!("notch-provider/{id}"),
+                    );
+                }
                 self.provider_order(r, id);
             }
             r.row(

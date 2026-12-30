@@ -45,7 +45,8 @@ impl App {
         let Ok(scope) = scope.parse::<u64>() else {
             return;
         };
-        if self.notch_scope(id) == Some(scope)
+        if self.prefs.shows_in_notch(id)
+            && self.notch_scope(id) == Some(scope)
             && self.ring_refreshable(id)
             && self.services.get(id).is_some_and(|s| {
                 !s.busy()

@@ -397,7 +397,7 @@ impl Notch {
             || self.peek.get().is_some_and(|p| p.visible(now()))
     }
     pub fn render(&self, model: &DesktopState) {
-        if !model.visible || self.suspended() {
+        if !model.notch_visible() || self.suspended() {
             if let Some(s) = model.expand_serial {
                 self.last_expansion.set(Some(s));
             }
@@ -409,7 +409,7 @@ impl Notch {
         self.render_on(model, &screen);
     }
     pub(super) fn follow_display(&self, model: &DesktopState) {
-        if !model.visible || self.suspended() || self.drag_state.get().is_some() {
+        if !model.notch_visible() || self.suspended() || self.drag_state.get().is_some() {
             return;
         }
         let current = self.layout();
@@ -436,8 +436,7 @@ impl Notch {
             let survives = |id: &str| {
                 let (_, scope) = old?.generation.iter().find(|(prior, _)| prior == id)?;
                 model
-                    .rings
-                    .iter()
+                    .notch_rings()
                     .position(|r| r.id == id && r.card.scope == *scope)
             };
             let choice = self.choice.borrow();
@@ -576,7 +575,7 @@ impl Notch {
             .choice
             .borrow()
             .as_ref()
-            .and_then(|id| model.rings.iter().position(|r| &r.id == id));
+            .and_then(|id| model.notch_rings().position(|r| &r.id == id));
         if let Some(index) = chosen
             && (index < layout.first || index >= layout.first + layout.count)
         {

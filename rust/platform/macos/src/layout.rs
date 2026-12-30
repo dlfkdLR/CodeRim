@@ -307,17 +307,18 @@ impl Layout {
         let reserve = (if vertical { 200. } else { CARD_WIDTH } + 2. * CARD_CORNER)
             .max(px(600.) * scale)
             .max(2. * control_extent);
-        let capacity = (1..=model.rings.len().max(1))
+        let total = model.notch_count();
+        let capacity = (1..=total.max(1))
             .rev()
             .find(|&n| {
                 shape(n) + reserve <= along
                     && single * scale + (n - 1) as f64 * spacing + reserve <= along
             })
             .unwrap_or(1);
-        let first = first.min(model.rings.len().saturating_sub(1)) / capacity * capacity;
-        let count = (model.rings.len() - first).min(capacity).max(1);
+        let first = first.min(total.saturating_sub(1)) / capacity * capacity;
+        let count = (total - first).min(capacity).max(1);
         let length = shape(count);
-        let arc_handle = camera.is_none() && model.folded_arcs && !model.rings.is_empty();
+        let arc_handle = camera.is_none() && model.folded_arcs && total > 0;
         let folded = camera.unwrap_or_else(|| {
             let length = if arc_handle {
                 (count as f64 * spacing).max(px(210.) * scale)

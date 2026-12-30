@@ -275,6 +275,7 @@ impl Row {
                 "account-launch" => ("실행", "Launch"),
                 "account-switch" | "account-default" | "import" => ("미리보기", "Review"),
                 "account-new" => ("로그인", "Sign in"),
+                "notch-all" => ("모두 표시", "Show all"),
                 "account-browser" => ("브라우저 열기", "Open browser"),
                 "account-copy" => ("링크 복사", "Copy link"),
                 "account-return" => ("주소 붙여넣기…", "Paste address…"),
@@ -457,7 +458,9 @@ pub struct DesktopState {
     /// Only these quota/recovery banners may be posted or activated.
     pub limit_alerts: std::collections::BTreeSet<u64>,
     pub widget_revision: WidgetRevision,
+    /// Complete readings for settings, provider details and widgets.
     pub rings: Vec<Ring>,
+    pub notch_providers: Option<std::collections::BTreeSet<String>>,
     pub chart: Option<Chart>,
     pub usage: Option<usage::UsagePage>,
     pub request: Option<Request>,
@@ -549,6 +552,7 @@ impl Default for DesktopState {
             limit_alerts: Default::default(),
             widget_revision: WidgetRevision::default(),
             rings: Vec::new(),
+            notch_providers: None,
             chart: None,
             usage: None,
             request: None,
@@ -589,6 +593,32 @@ impl Default for DesktopState {
 }
 
 impl DesktopState {
+    /// Use the same order for drawing, paging, mouse targets and VoiceOver.
+    /// Do not clone account cards or remove providers from other views.
+    pub fn notch_rings(&self) -> impl Iterator<Item = &Ring> + Clone {
+        self.rings
+            .iter()
+            .filter(|ring| self.shows_in_notch(&ring.id))
+    }
+
+    pub fn shows_in_notch(&self, id: &str) -> bool {
+        self.notch_providers
+            .as_ref()
+            .is_none_or(|ids| ids.contains(id))
+    }
+
+    pub fn notch_count(&self) -> usize {
+        if self.notch_providers.is_none() {
+            self.rings.len()
+        } else {
+            self.notch_rings().count()
+        }
+    }
+
+    pub fn notch_visible(&self) -> bool {
+        self.visible && (self.notch_providers.is_none() || self.notch_rings().next().is_some())
+    }
+
     /// Keep toolbar, keyboard shortcut, and the source screen in agreement.
     pub fn settings_back(&self) -> Option<DesktopAction> {
         if self.reviewing {

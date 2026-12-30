@@ -50,10 +50,89 @@ impl App {
         );
     }
 
+    fn notch_providers(&self, r: &mut Rows) {
+        let p = &self.prefs;
+        r.group("노치에 표시할 서비스", "Services in the notch");
+        let connected = p
+            .ordered
+            .iter()
+            .filter(|id| self.services.contains_key(*id))
+            .collect::<Vec<_>>();
+        let shown = connected.iter().filter(|id| p.shows_in_notch(id)).count();
+        if connected.len() > 5 {
+            let open = self.expanded_settings.contains("notch-providers");
+            r.cmd(
+                "표시할 서비스 선택",
+                "Choose services",
+                format!("{shown} / {}", connected.len()),
+                if open {
+                    "collapse/notch-providers"
+                } else {
+                    "expand/notch-providers"
+                },
+            );
+            if !open {
+                return;
+            }
+        }
+        for id in &connected {
+            let Some(provider) = contract::provider(id) else {
+                continue;
+            };
+            let name = provider.display_name();
+            let shown = p.shows_in_notch(id);
+            r.toggle(name, name, shown, &format!("notch-provider/{id}"));
+        }
+        if connected.is_empty() {
+            r.row(
+                self.text("연결된 서비스 없음", "No connected services"),
+                self.text(
+                    "서비스를 연결하면 여기에서 표시할 항목을 고를 수 있습니다.",
+                    "Connect a service to choose what appears here.",
+                ),
+                Some(Action::OpenSection(Section::Providers)),
+            );
+        }
+        if p.notch_providers.is_some() {
+            let detail = if shown > 0 {
+                self.text(
+                    "모두 표시를 선택하면 새로 연결할 서비스도 포함됩니다.",
+                    "Show all includes services you connect later.",
+                )
+            } else {
+                self.text(
+                    "표시할 서비스를 선택하면 노치가 다시 나타납니다.",
+                    "The notch is hidden until a service is selected.",
+                )
+            };
+            r.cmd(
+                "선택한 서비스만 표시",
+                "Only selected services",
+                detail,
+                "notch-all",
+            );
+        }
+    }
+
+    fn notch_placement(&self, r: &mut Rows) {
+        let p = &self.prefs;
+        r.cmd(
+            "컨트롤 배치",
+            "Controls",
+            match p.controls {
+                Controls::Automatic => self.text("자동", "Automatic"),
+                Controls::Leading => self.text("위·왼쪽", "Top or left"),
+                Controls::Trailing => self.text("아래·오른쪽", "Bottom or right"),
+            },
+            "placement",
+        );
+    }
+
     pub(super) fn notch(&self, r: &mut Rows) {
         let p = &self.prefs;
         let mac = self.paths.profile == Profile::Mac;
-        if mac {
+        let choose_services = mac && (!p.ordered.is_empty() || p.notch_providers.is_some());
+        if mac && !choose_services {
             r.group("표시 및 알림", "Visibility and alerts");
         } else {
             r.group("표시 방식", "Visibility");
@@ -75,7 +154,11 @@ impl App {
             r.on(p.hover),
             Some(Action::ToggleHover),
         );
-        if !mac {
+        if choose_services {
+            self.notch_providers(r);
+            self.notch_placement(r);
+            r.group("알림", "Alerts");
+        } else if !mac {
             r.group("작업 알림", "Task alerts");
         }
         r.toggle(
@@ -149,16 +232,9 @@ impl App {
                 Some(Action::SetOffset(0.)),
             );
         }
-        r.cmd(
-            "컨트롤 배치",
-            "Controls",
-            match p.controls {
-                Controls::Automatic => self.text("자동", "Automatic"),
-                Controls::Leading => self.text("위·왼쪽", "Top or left"),
-                Controls::Trailing => self.text("아래·오른쪽", "Bottom or right"),
-            },
-            "placement",
-        );
+        if !choose_services {
+            self.notch_placement(r);
+        }
         if mac {
             r.group("알림 설정", "Notification settings");
             self.authorization_row(r);

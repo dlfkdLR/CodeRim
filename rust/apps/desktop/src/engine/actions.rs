@@ -616,6 +616,11 @@ impl App {
                 return Ok(Publication::Retry);
             }
             "language" => prefs.ko = !prefs.ko,
+            "notch-all" if self.paths.profile == Profile::Mac => {
+                let mut next = prefs.clone();
+                next.notch_providers = None;
+                self.apply_preferences(next)?;
+            }
             "detect-local" if self.paths.profile == Profile::Mac => self.detect_now(),
             "login-settings" if self.paths.profile == Profile::Mac && self.login_pending => self
                 .request(
@@ -805,6 +810,19 @@ impl App {
             _ => {
                 let (cmd, arg) = id.split_once('/').unwrap_or((id, ""));
                 match cmd {
+                    "notch-provider" | "notch-hide"
+                        if self.paths.profile == Profile::Mac
+                            && self.services.contains_key(arg) =>
+                    {
+                        if cmd == "notch-hide" && !prefs.shows_in_notch(arg) {
+                            return Ok(Publication::Unchanged);
+                        }
+                        let mut next = prefs.clone();
+                        next.toggle_notch_provider(arg);
+                        self.apply_preferences(next)?;
+                        // An existing completion peek must not jump to a hidden service.
+                        self.activity.expand = None;
+                    }
                     "ring-refresh" => self.refresh_ring(arg),
                     "usage-refresh"
                         if self.paths.profile == Profile::Mac
@@ -834,6 +852,7 @@ impl App {
                         if matches!(
                             arg,
                             "phone"
+                                | "notch-providers"
                                 | "display"
                                 | "advanced"
                                 | "history"

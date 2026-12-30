@@ -491,3 +491,95 @@ fn diagnostics_and_about_keep_windows_install_guidance_and_navigation() {
     assert_eq!(command_index(&app, "licenses"), 4);
     assert!(app.stop());
 }
+
+#[test]
+fn notch_selection_survives_restart_without_disconnecting_or_changing_collection() {
+    let tmp = tempfile::tempdir().unwrap();
+    let home = paths(&tmp, Profile::Mac);
+    let mut app = build(home.clone(), Arc::default());
+    for id in ["codex", "claude"] {
+        app.dispatch(Action::Connect(id.into())).unwrap();
+        pump(&mut app);
+    }
+    app.dispatch(Action::OpenSection(Section::Notch)).unwrap();
+    let initial = app.prefs.clone();
+    let shown = |a: &App| {
+        a.render()
+            .notch_rings()
+            .map(|r| r.id.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(shown(&app), ["codex", "claude"]);
+    let lookup = |a: &App, id: &str| {
+        a.render().form.switches[&command_index(a, &format!("notch-provider/{id}"))]
+    };
+    assert!(lookup(&app, "claude"));
+    command(&mut app, "notch-hide/claude");
+    command(&mut app, "notch-hide/claude"); // a delayed menu item can only hide
+    command(&mut app, "notch-provider/absent");
+    assert_eq!(shown(&app), ["codex"]);
+    assert!(lookup(&app, "codex") && !lookup(&app, "claude"));
+    let mut expected = initial.clone();
+    expected.notch_providers = Some(["codex".to_owned()].into_iter().collect());
+    assert_eq!(app.prefs, expected);
+    assert_eq!(Settings::existing(&home.root).unwrap(), expected);
+    assert_eq!(app.snapshot(Timestamp::now()).providers.len(), 2);
+    assert_eq!(app.render().rings.len(), 2);
+    assert!(app.stop());
+    drop(app);
+
+    let mut app = build(home, Arc::default());
+    assert_eq!(shown(&app), ["codex"]);
+    app.dispatch(Action::SelectProvider("claude".into()))
+        .unwrap();
+    assert!(!lookup(&app, "claude"));
+    command(&mut app, "notch-provider/codex");
+    assert!(!app.render().notch_visible() && app.prefs.visible);
+    assert_eq!(app.render().rings.len(), 2);
+    command(&mut app, "notch-provider/claude");
+    assert_eq!(shown(&app), ["claude"]);
+    app.dispatch(Action::ToggleVisible).unwrap();
+    assert!(!app.render().notch_visible());
+    app.dispatch(Action::ToggleVisible).unwrap();
+    assert!(app.render().notch_visible());
+    assert_eq!(shown(&app), ["claude"]);
+    command(&mut app, "notch-all");
+    assert!(app.prefs.notch_providers.is_none());
+    assert_eq!(shown(&app), ["codex", "claude"]);
+    assert!(app.stop());
+}
+
+#[test]
+fn hidden_notch_provider_still_delivers_its_enabled_notifications_without_expanding() {
+    use coderim_runtime::activity::{Phase, Session, Snapshot as Activity};
+    let tmp = tempfile::tempdir().unwrap();
+    let home = paths(&tmp, Profile::Mac);
+    input(&home);
+    let mut app = build(home, Arc::default());
+    app.dispatch(Action::Connect("codex".into())).unwrap();
+    pump(&mut app);
+    command(&mut app, "completion");
+    command(&mut app, "notch-hide/codex");
+    for phase in [Phase::Running, Phase::Waiting] {
+        let ticket = app.activity.job.begin();
+        let item = Session {
+            id: "bed73309-1440-4ad5-b292-756fe06baa7f".into(),
+            key: "first".into(),
+            provider: "codex",
+            phase,
+            ..Session::default()
+        };
+        app.apply_activity(
+            ticket,
+            Activity {
+                sessions: vec![item],
+                ..Activity::default()
+            },
+        );
+    }
+    let state = app.render();
+    assert!(state.notification.is_some());
+    assert!(state.expand_serial.is_none());
+    assert!(!state.notch_visible());
+    assert!(app.stop());
+}

@@ -221,15 +221,14 @@ impl Drawing {
             ko: model.ko,
             remaining: model.remaining,
             controls: false,
-            total: model.rings.len(),
+            total: model.notch_count(),
             account_hover: false,
             account_dirty: false,
             style: model.ring_style,
             gradient: model.gradient,
             animate: model.animate_gradient,
             generation: model
-                .rings
-                .iter()
+                .notch_rings()
                 .map(|r| (r.id.clone(), r.card.scope))
                 .collect(),
         }
@@ -248,7 +247,7 @@ impl Drawing {
             && self.controls == controls
             && self.ko == model.ko
             && self.remaining == model.remaining
-            && self.total == model.rings.len()
+            && self.total == model.notch_count()
             && self.style == model.ring_style
             && self.gradient == model.gradient
             && self.animate == model.animate_gradient
@@ -258,12 +257,12 @@ impl Drawing {
                 .cells
                 .iter()
                 .map(|c| &c.ring)
-                .eq(model.rings.iter().skip(p.first).take(p.count))
+                .eq(model.notch_rings().skip(p.first).take(p.count))
             && self
                 .generation
                 .iter()
                 .map(|r| &r.0)
-                .eq(model.rings.iter().map(|r| &r.id))
+                .eq(model.notch_rings().map(|r| &r.id))
     }
     pub fn drag(&mut self, p: Layout, t: f64) {
         let change_end = self.layout.leading != p.leading;
@@ -310,8 +309,7 @@ impl Drawing {
         self.revision != model.task_revision
             || self.generation.iter().any(|(id, scope)| {
                 model
-                    .rings
-                    .iter()
+                    .notch_rings()
                     .find(|ring| &ring.id == id)
                     .is_none_or(|ring| ring.card.scope != *scope)
             })
@@ -330,13 +328,14 @@ impl Drawing {
         let stable = self.layout == p && self.access == access && !self.transitions();
         self.changed_rows = None;
         let change_end = self.layout.leading != p.leading;
-        let new_rings = &model.rings[p.first..(p.first + p.count).min(model.rings.len())];
+        let new_rings = model.notch_rings().skip(p.first).take(p.count);
         let card_changed = force_card
             || access != self.access
             || self.layout.card_width != p.card_width
             || self.layout.card_height != p.card_height
             || self.ko != model.ko
-            || selected.is_some_and(|i| self.cells.get(i).map(|c| &c.ring) != new_rings.get(i));
+            || selected
+                .is_some_and(|i| self.cells.get(i).map(|c| &c.ring) != new_rings.clone().nth(i));
         let appeared = self.fold.target() > 0.;
         self.time = t;
         self.access = access;
@@ -344,20 +343,19 @@ impl Drawing {
         self.layout = p;
         self.remaining = model.remaining;
         self.ko = model.ko;
-        self.total = model.rings.len();
+        self.total = model.notch_count();
         self.style = model.ring_style;
         self.gradient = model.gradient;
         self.animate = model.animate_gradient;
-        if self.generation.len() != model.rings.len()
+        if self.generation.len() != model.notch_count()
             || self
                 .generation
                 .iter()
-                .zip(&model.rings)
+                .zip(model.notch_rings())
                 .any(|((id, _), r)| id != &r.id)
         {
             self.generation = model
-                .rings
-                .iter()
+                .notch_rings()
                 .map(|r| (r.id.clone(), r.card.scope))
                 .collect();
         }
@@ -365,7 +363,6 @@ impl Drawing {
             .set(t, f64::from(p.open), motion::FOLD, 0., reduce);
         let mut cells = std::mem::take(&mut self.cells);
         self.cells = new_rings
-            .iter()
             .enumerate()
             .map(|(i, ring)| {
                 let mut cell = cells

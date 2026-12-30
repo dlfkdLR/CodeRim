@@ -95,20 +95,19 @@ fn custom_actions(button: &Button, state: NavigationState, ring: Option<&Ring>) 
                 let id = match &owner {
                     Some((id, scope))
                         if model
-                            .rings
-                            .iter()
+                            .notch_rings()
                             .skip(first)
                             .take(layout.count)
                             .any(|r| &r.id == id && r.card.scope == *scope) =>
                     {
                         id.as_str()
                     }
-                    None if model.rings.is_empty() => "",
+                    None if model.notch_count() == 0 => "",
                     _ => return,
                 };
                 match action {
                     Navigation::Page(forward) => {
-                        if layout.page(forward, model.rings.len()).is_none() {
+                        if layout.page(forward, model.notch_count()).is_none() {
                             return;
                         }
                         n.assist(true);
