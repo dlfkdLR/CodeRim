@@ -32,8 +32,10 @@ struct Dashboard: View {
                             Text(card.phase).foregroundStyle(card.tint).font(.subheadline.bold())
                         }
                         .font(.title3.weight(.semibold)).foregroundStyle(.primary).contentShape(Rectangle())
-                    }.accessibilityIdentifier("devices")
+                    }.accessibilityIdentifier("devices").disabled(model.busy)
                     summary(card)
+                    // A refresh can start between touch-down and touch-up.
+                    // Keep navigation available while commands are serialized.
                     if choices.services.count > ProviderDirectory.inlineLimit {
                         Button { showingDirectory = true } label: {
                             HStack {
@@ -60,7 +62,7 @@ struct Dashboard: View {
                                     .accessibilityAddTraits(service.selected ? .isSelected : [])
                                 }
                             }
-                        }.scrollIndicators(.hidden)
+                        }.scrollIndicators(.hidden).disabled(model.busy)
                     } else {
                         Text("Open CodeRim on a connected computer and check its services.")
                             .foregroundStyle(.secondary).font(.footnote)
@@ -78,7 +80,9 @@ struct Dashboard: View {
                     ContentUnavailableView("Waiting for a computer", systemImage: "laptopcomputer",
                         description: Text("Connect a computer to see usage here."))
                     Button("Add computer", systemImage: "plus", action: scan).buttonStyle(.borderedProminent)
+                        .disabled(model.busy)
                     Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
+                        .disabled(model.busy)
                 }
             }.padding(20)
         }
@@ -197,6 +201,6 @@ struct Dashboard: View {
                     Text("Updates while CodeRim is open. Remote starts need push support.")
                 }
             }.font(.footnote).foregroundStyle(.secondary)
-        }
+        }.disabled(model.busy)
     }
 }

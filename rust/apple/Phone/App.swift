@@ -24,6 +24,7 @@ struct Home: View {
                     if model.localError != nil {
                         Button("Try again") { Task { await model.restore() } }
                             .buttonStyle(.bordered)
+                            .disabled(model.busy)
                     } else {
                         ProgressView("Opening CodeRim")
                     }
@@ -31,6 +32,7 @@ struct Home: View {
                     Button("Try again") { model.send(["kind": "signOut"]) }
                         .buttonStyle(.borderedProminent)
                         .accessibilityIdentifier("retryRemoval")
+                        .disabled(model.busy)
                 } else if let screen = model.screen, screen.connectionID != nil {
                     Dashboard(screen: screen, model: model, scan: { scanning = true },
                               showingDirectory: $showingDirectory)
@@ -42,7 +44,7 @@ struct Home: View {
                             }
                         }
                 } else {
-                    Welcome(scan: { scanning = true })
+                    Welcome(scan: { scanning = true }).disabled(model.busy)
                 }
             }
             .navigationTitle("CodeRim").navigationBarTitleDisplayMode(.inline)
@@ -55,9 +57,11 @@ struct Home: View {
                 }
             }
             .overlay(alignment: .top) {
-                if model.busy { ProgressView().controlSize(.small).padding(7).background(.regularMaterial, in: Capsule()) }
+                if model.busy {
+                    ProgressView().controlSize(.small).padding(7).background(.regularMaterial, in: Capsule())
+                        .allowsHitTesting(false)
+                }
             }
-            .disabled(model.busy)
         }
         .tint(Color(red: 0.02, green: 0.46, blue: 0.44))
         .sheet(isPresented: $scanning) {

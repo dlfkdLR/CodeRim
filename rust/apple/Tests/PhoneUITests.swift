@@ -132,6 +132,13 @@ final class PhoneUITests: XCTestCase {
 
     func testLargeProviderDirectoryAndSearch() {
         let app = launch(connected: true, options: ["--ui-many-providers"])
+        let directory = app.buttons["displayDirectory"]
+        let cancel = app.buttons["cancelDirectory"]
+        func openDirectory(file: StaticString = #filePath, line: UInt = #line) {
+            XCTAssertTrue(directory.wait(for: \.isHittable, toEqual: true, timeout: 10), file: file, line: line)
+            tap(directory, file: file, line: line)
+            XCTAssertTrue(cancel.wait(for: \.isHittable, toEqual: true, timeout: 10), file: file, line: line)
+        }
         func searchDirectory() {
             let prompt = app.searchFields["Search providers"].firstMatch
             XCTAssertTrue(prompt.wait(for: \.isHittable, toEqual: true, timeout: 20))
@@ -166,7 +173,7 @@ final class PhoneUITests: XCTestCase {
                                                     object: field)
             XCTAssertEqual(XCTWaiter.wait(for: [entered], timeout: 10), .completed)
         }
-        tap(app.buttons["displayDirectory"])
+        openDirectory()
         searchDirectory()
         let service = app.buttons["provider-service-80"]
         XCTAssertTrue(service.wait(for: \.isHittable, toEqual: true, timeout: 20))
@@ -176,9 +183,10 @@ final class PhoneUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["currentProvider"].wait(for: \.label, toEqual: "Service 80", timeout: 10))
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
         XCTAssertTrue(app.buttons["settings"].wait(for: \.isHittable, toEqual: true, timeout: 10))
-        tap(app.buttons["displayDirectory"])
-        tap(app.buttons["cancelDirectory"])
+        openDirectory()
+        tap(cancel)
         XCTAssertTrue(app.searchFields.firstMatch.waitForNonExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["settings"].wait(for: \.isHittable, toEqual: true, timeout: 10))
         XCTAssertEqual(app.staticTexts["currentProvider"].label, "Service 80")
         tap(app.buttons["settings"])
         tap(app.buttons["filterDirectory"])
