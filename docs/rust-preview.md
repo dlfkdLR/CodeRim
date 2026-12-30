@@ -135,8 +135,11 @@ If Codex reports only a sign-in method, such as **API key connection**, CodeRim 
 |---|---|
 | Inspect B's Codex limits | **Limits** with account limit checks enabled. B appears only in this window. Monitoring and shared readings stay on A. |
 | Start a session as B | Expand B and choose **Open CLI…** to start a separate terminal. Running sessions, monitoring and the default login stay as they were. |
-| Monitor B | **Switch… → Verify and switch**. Check the identity and workspace and close active sessions when prompted. CodeRim clears old limits and account statistics, and keeps device history. The official default login stays unchanged. |
-| Change the official tool's default login | Expand B and choose **Change default…**. Save work, close CLI sessions and complete the official sign-in. If Codex is open, review **Quit Codex and switch**. Reopening requires identity verification. Claude Desktop has its own sign-in. |
+| Switch Codex to B | Choose **Switch…** next to B, check the account and workspace, and save your work. If Codex is running, confirm **Quit Codex and switch**. CodeRim saves the current login, applies B, verifies it and reopens Codex if it was running. Restart existing CLI and editor sessions yourself. |
+| Monitor B only | For Codex, expand B and choose **Monitor only…**. For Claude Code, choose **Switch…**. Review the workspace and choose **Verify and switch**. The default login stays unchanged. |
+| Change the Claude Code default | Expand B and choose **Change default…**. Close active CLI sessions and complete the official sign-in. Claude Desktop uses a separate sign-in. |
+
+Switching to a saved Codex account uses the default file-based ChatGPT login in `~/.codex`. CodeRim keeps the departing login in a private folder under `CodeRim Profiles` so you can switch back. Protect those folders like passwords. If the file is in use, Codex declines to quit, the account changes during review, or an organization policy blocks B, the switch stops. CodeRim follows the new default after a successful switch. It keeps device history and clears the previous account’s limits and ChatGPT history consent.
 
 If verification fails, check the official tool's login before resuming limit checks. On Windows, add an existing signed-in folder, switch the monitored profile and close active sessions before launching the CLI with that profile.
 

@@ -1,5 +1,6 @@
 //! Lifecycle for an explicitly reviewed official login. Never terminate by
 //! name. AppKit handles quit requests, including a user's refusal to quit.
+pub mod login;
 use super::focus;
 use coderim_presentation::focus::Process;
 use objc2::rc::autoreleasepool;

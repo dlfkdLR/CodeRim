@@ -1,11 +1,13 @@
-//! A login reference is not a login switch. Only explicit, interactive sign-in
-//! through an official tool can change its own default. Check the resulting
-//! identity before refreshing or reopening a previously running desktop.
+//! Review a real default-login change separately from a monitoring choice.
+//! Codex uses an approved saved login on Mac. Interactive sign-in is reserved
+//! for adding a new account and for Claude's own CLI.
 mod codex;
 mod native;
+mod saved;
 use super::*;
 use coderim_presentation::focus::Process;
 pub(in crate::engine) use native::Native;
+pub(in crate::engine) use saved::{Binding, Id, SavedSwitch, SwitchError, SwitchResult};
 use std::path::Path;
 
 type Host = Option<(PathBuf, Process)>;
@@ -21,6 +23,15 @@ pub(in crate::engine) trait Driver: Send + Sync {
     fn desktop(&self) -> Result<Host>;
     fn close(&self, bundle: &Path, pid: Process, request: &Ticket, cleanup: &Ticket) -> bool;
     fn reopen(&self, bundle: &Path) -> bool;
+    fn inspect_saved(
+        &self,
+        request: &providers::Request,
+        current: &Path,
+        previous: Option<&Account>,
+        target: &Account,
+    ) -> SwitchResult<Binding>;
+    fn switch_saved(&self, job: SavedSwitch<'_>) -> SwitchResult<()>;
+    fn matches_saved(&self, current: &Path, expected: Option<Id>) -> bool;
     fn stopped(&self, id: &str) -> bool;
     fn login(&self, run: &Run<'_>, ticket: &Ticket) -> bool;
 }
@@ -28,7 +39,8 @@ pub(in crate::engine) trait Driver: Send + Sync {
 #[derive(Clone, PartialEq, Eq)]
 pub(in crate::engine) struct Plan {
     key: String,
-    previous: Account,
+    previous: Option<Account>,
+    binding: Option<Binding>,
     target: Account,
     before: Monitor,
     program: PathBuf,
@@ -43,10 +55,12 @@ enum Step {
     New,
 }
 enum Outcome {
+    Failed(SwitchError),
     Preview(Plan),
     Ready(Plan),
     Added(Account),
     Completed {
+        error: Option<SwitchError>,
         verified: bool,
         unchanged: bool,
         resume: bool,
@@ -105,8 +119,7 @@ struct Check {
 
 // Tool-owned sign-ins outlive a forgotten CodeRim reference. Keep them
 // outside the data directory used for exports, history rebuilds and recovery.
-fn new_profile_folder(paths: &Paths, id: &str) -> Option<PathBuf> {
-    let source = local_source(id)?;
+fn profile_parent(paths: &Paths) -> Option<PathBuf> {
     let parent = paths
         .root
         .parent()?
@@ -143,6 +156,21 @@ fn new_profile_folder(paths: &Paths, id: &str) -> Option<PathBuf> {
         if metadata.permissions().mode() & 0o077 != 0 {
             return None;
         }
+    }
+    Some(parent)
+}
+
+fn new_profile_folder(paths: &Paths, id: &str) -> Option<PathBuf> {
+    let source = local_source(id)?;
+    let parent = profile_parent(paths)?;
+    #[cfg(not(unix))]
+    let builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    let mut builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
     }
     let folder = parent.join(format!("{}-{}", source.as_str(), opaque_id().ok()?));
     // Atomic creation, with no reuse of an existing directory or profile.
@@ -193,118 +221,165 @@ impl Check {
         )
         .ok()
     }
-    fn plan(&self, key: String) -> Option<Plan> {
+    fn plan(&self, key: String) -> SwitchResult<Plan> {
+        use SwitchError::*;
         if !self.monitor.accounts.contains(&key) || self.monitor.paused {
-            return None;
+            return Err(Changed);
         }
-        let root = self.home()?;
-        if let Some(selected) = &self.monitor.selected {
-            let saved = Account::load(self.vault.as_ref(), &self.id, selected).ok()?;
-            if saved.folder.canonicalize().ok()? == root.canonicalize().ok()? {
-                return None;
+        let root = self.home().ok_or(Storage)?;
+        let codex = self.id == "codex";
+        if !codex && let Some(selected) = &self.monitor.selected {
+            let saved =
+                Account::load(self.vault.as_ref(), &self.id, selected).map_err(|_| Invalid)?;
+            if saved.folder.canonicalize().map_err(|_| Invalid)?
+                == root.canonicalize().map_err(|_| Invalid)?
+            {
+                return Err(Invalid);
             }
         }
-        let target = Account::load(self.vault.as_ref(), &self.id, &key).ok()?;
-        let program = self.driver.tool(&self.request()?, &self.paths.home)?;
+        let target = Account::load(self.vault.as_ref(), &self.id, &key).map_err(|_| Invalid)?;
+        let request = self.request().ok_or(Changed)?;
+        let program = self
+            .driver
+            .tool(&request, &self.paths.home)
+            .ok_or(Unavailable)?;
         let require_id = target.needs_codex_id(&self.id);
-        let previous = self.identify(&root, require_id)?;
-        let verified_target = self.identify(&target.folder, require_id)?;
-        if previous.scope == target.scope || verified_target != target {
-            return None;
+        let previous = self.identify(&root, require_id);
+        if previous.is_none()
+            && (!codex || !matches!(root.join("auth.json").try_exists(), Ok(false)))
+        {
+            return Err(Invalid);
         }
-        let desktop = if self.id == "codex" {
-            self.driver.desktop().ok()?
+        let verified_target = self.identify(&target.folder, require_id).ok_or(Invalid)?;
+        if verified_target != target {
+            return Err(Changed);
+        }
+        if previous.as_ref().is_some_and(|a| a.scope == target.scope) {
+            return Err(Already);
+        }
+        let (desktop, binding, idle) = if codex {
+            let binding = self
+                .driver
+                .inspect_saved(&request, &root, previous.as_ref(), &target)?;
+            let desktop = self.driver.desktop().map_err(|_| Unavailable)?;
+            // Codex session logs can stay active after a process exits. Only
+            // the live desktop and use of the actual login file matter here.
+            (desktop, Some(binding), true)
         } else {
-            None
+            let source = local_source(&self.id).ok_or(Invalid)?;
+            let idle =
+                activity::check_switch(&self.paths, source, &root, &target.folder, &self.ticket)
+                    == ToolStatus::Idle
+                    && self.driver.stopped(&self.id);
+            (None, None, idle)
         };
-        let source = local_source(&self.id)?;
-        let idle = activity::check_switch(&self.paths, source, &root, &target.folder, &self.ticket)
-            == ToolStatus::Idle
-            && (desktop.is_some() || self.driver.stopped(&self.id));
-        Some(Plan {
+        Ok(Plan {
             key,
             previous,
             target,
             program,
             desktop,
+            binding,
             before: self.monitor.clone(),
             idle,
         })
     }
 
+    fn approved(&self, plan: &Plan) -> SwitchResult<()> {
+        if !plan.idle || self.plan(plan.key.clone())? != *plan || !self.alive() {
+            return Err(SwitchError::Changed);
+        }
+        Ok(())
+    }
+
+    fn perform(&self, plan: &Plan, cleanup: &Ticket, terminated: &mut bool) -> SwitchResult<()> {
+        self.approved(plan)?;
+        if let Some((path, pid)) = &plan.desktop {
+            if !self.driver.close(path, *pid, &self.ticket, cleanup) {
+                return Err(SwitchError::Quit);
+            }
+            *terminated = true;
+        }
+        if !self.alive() {
+            return Err(SwitchError::Changed);
+        }
+        if let Some(binding) = plan.binding {
+            if *terminated {
+                // Credentials can rotate during shutdown. Accept only the
+                // previously reviewed identities under the current policy.
+                let after = self.driver.inspect_saved(
+                    &self.request().ok_or(SwitchError::Changed)?,
+                    &self.paths.codex,
+                    plan.previous.as_ref(),
+                    &plan.target,
+                )?;
+                if after != binding {
+                    return Err(SwitchError::Changed);
+                }
+            }
+            return self.switch_saved(plan, binding);
+        }
+        if self.id != "claude" {
+            return Err(SwitchError::Invalid);
+        }
+        let previous = plan.previous.as_ref().ok_or(SwitchError::Invalid)?;
+        self.driver
+            .login(
+                &Run {
+                    id: &self.id,
+                    program: &plan.program,
+                    folder: &previous.folder,
+                    home: &self.paths.home,
+                    post: &self.post,
+                },
+                &self.ticket,
+            )
+            .then_some(())
+            .ok_or(SwitchError::Invalid)
+    }
+
     fn run(&self, step: Step) -> Option<Outcome> {
         match step {
-            Step::Review(key) => self.plan(key).map(Outcome::Preview),
+            Step::Review(key) => Some(
+                self.plan(key)
+                    .map_or_else(Outcome::Failed, Outcome::Preview),
+            ),
             Step::Confirm(plan) => {
-                if !plan.idle || self.plan(plan.key.clone())? != plan || !self.alive() {
-                    return None;
-                }
-                // Wait until the engine has successfully paused publication
-                // before requesting a normal quit. Nothing has closed yet.
-                Some(Outcome::Ready(plan))
+                // Pause publication before requesting a normal quit.
+                Some(
+                    self.approved(&plan)
+                        .map_or_else(Outcome::Failed, |()| Outcome::Ready(plan)),
+                )
             }
             Step::SignIn(mut plan, resume) => {
                 let cleanup = self.cleanup.as_ref()?;
                 let prior = std::mem::replace(&mut plan.before, self.monitor.clone());
-                let approved =
-                    self.plan(plan.key.clone()).is_some_and(|now| now == plan) && self.alive();
-                let old_desktop = plan.desktop.take();
-                // Once terminate has been requested, observe its outcome even
-                // when the window closes. A cancelled login cannot continue.
-                let terminated = approved
-                    && old_desktop.as_ref().is_some_and(|(path, pid)| {
-                        self.driver.close(path, *pid, &self.ticket, cleanup)
-                    });
-                let mut ready = approved;
-                if old_desktop.is_some() {
-                    ready = terminated;
-                    if terminated {
-                        let deadline = Instant::now() + Duration::from_secs(3);
-                        while self.alive()
-                            && Instant::now() < deadline
-                            && !self.driver.stopped(&self.id)
-                        {
-                            std::thread::sleep(Duration::from_millis(75));
-                        }
-                        ready = self.alive()
-                            && self.plan(plan.key.clone()).is_some_and(|now| now == plan);
-                    }
-                }
-                let launched = ready
-                    && self.alive()
-                    && self.driver.login(
-                        &Run {
-                            id: &self.id,
-                            program: &plan.program,
-                            folder: &plan.previous.folder,
-                            home: &self.paths.home,
-                            post: &self.post,
-                        },
-                        &self.ticket,
-                    );
-                // Recovery permits one local identity check only. It cannot
-                // start a new sign-in or reopen a different application.
+                let mut terminated = false;
+                let error = self.perform(&plan, cleanup, &mut terminated).err();
+                // This recovery ticket survives closing the account window.
+                // It never authorizes a new switch or an interactive login.
+                let root = self.home()?;
                 let actual = self.request_for(cleanup).and_then(|mut request| {
                     request.require_codex_account_id = plan.target.needs_codex_id(&self.id);
-                    accounts::identify(
-                        request,
-                        plan.previous.folder.clone(),
-                        self.id == "claude",
-                        self.probe,
-                    )
-                    .ok()
+                    accounts::identify(request, root.clone(), self.id == "claude", self.probe).ok()
                 });
-                let unchanged = actual.as_ref() == Some(&plan.previous);
-                let verified = launched
+                let unchanged = actual == plan.previous
+                    && plan
+                        .binding
+                        .is_none_or(|b| self.driver.matches_saved(&root, b.previous));
+                let verified = error.is_none()
                     && actual.as_ref().is_some_and(|a| {
                         a.scope == plan.target.scope
                             && a.label == plan.target.label
                             && a.workspace == plan.target.workspace
                     })
+                    && plan
+                        .binding
+                        .is_none_or(|b| self.driver.matches_saved(&root, Some(b.selected)))
                     && Account::load(self.vault.as_ref(), &self.id, &plan.key).as_ref()
                         == Ok(&plan.target);
                 let reopened = !terminated
-                    || old_desktop.is_none_or(|(path, _)| {
+                    || plan.desktop.is_none_or(|(path, _)| {
                         (verified || unchanged)
                             && cleanup.active()
                             && self.prefs.matches_saved(&self.paths.root).unwrap_or(false)
@@ -312,6 +387,7 @@ impl Check {
                             && self.driver.reopen(&path)
                     });
                 Some(Outcome::Completed {
+                    error,
                     verified,
                     unchanged,
                     resume,
@@ -355,26 +431,34 @@ impl App {
         rows.info(
             "현재 기본 로그인",
             "Current default login",
-            describe(&plan.previous),
+            plan.previous
+                .as_ref()
+                .map(describe)
+                .unwrap_or_else(|| self.text("로그아웃 상태", "Signed out").into()),
         );
-        rows.info("전환할 계정", "Sign in as", describe(&plan.target));
+        rows.info("전환할 계정", "Switch to", describe(&plan.target));
         let detail = if id == "claude" {
             self.text(
                 "공식 CLI로 직접 로그인합니다. Claude Desktop의 계정은 그대로입니다.",
                 "Sign in through the official CLI. Claude Desktop uses a separate sign-in.",
             )
         } else if plan.desktop.is_some() {
-            self.text("Codex를 정상 종료한 후 브라우저에서 직접 로그인합니다. 계정을 확인한 후에만 Codex를 다시 엽니다.","Codex will quit normally. Sign in through your browser. Codex reopens after identity verification.")
+            self.text("작업을 저장하세요. Codex를 종료하고 현재 로그인을 보관한 뒤 선택한 계정으로 다시 엽니다.","Save your work. Codex will quit, your current login will be saved, and Codex will reopen with the selected account.")
         } else {
-            self.text("공식 CLI의 브라우저 로그인으로 기본 계정을 변경합니다. Codex 앱은 열지 않습니다.","Sign in through the official CLI in your browser. The closed Codex app will stay closed.")
+            self.text("현재 로그인을 보관하고 Codex와 새 CLI 세션의 기본 계정을 변경합니다. 닫혀 있는 Codex는 열지 않습니다.","Save the current login and change the default for Codex and new CLI sessions. Codex will stay closed.")
         };
         rows.info("기본 로그인 변경", "Change default login", detail);
-        if plan.before.selected.is_none() {
+        if id == "codex" {
+            rows.info("전환 후","After switching",self.text(
+                "CodeRim도 새 기본 계정을 표시합니다. 이미 열려 있는 CLI와 편집기 세션은 직접 다시 시작하세요.",
+                "CodeRim will follow the new default. Restart existing CLI and editor sessions to use it."));
+        }
+        if plan.before.selected.is_none() || id == "codex" {
             rows.info("감시 범위","Monitoring",self.text(
                 "기기 기록은 유지합니다. 이전 한도와 서버 이력 동의는 지우고, 인증이 불확실하면 한도 조회를 중지합니다.",
                 "Device history stays. Previous limits and account-history consent are cleared. Limits pause if identity is uncertain."));
         }
-        if plan.idle && !self.active_tool(id) {
+        if plan.idle && (id == "codex" || !self.active_tool(id)) {
             rows.cmd(
                 if plan.desktop.is_some() {
                     "Codex 종료 후 전환"
@@ -386,7 +470,7 @@ impl App {
                 } else {
                     "Switch default login"
                 },
-                self.text("모든 작업을 저장한 후 진행하세요.", "Save your work first."),
+                "",
                 "account-login-confirm",
             );
         } else {
@@ -411,7 +495,9 @@ impl App {
     }
     pub(super) fn confirm_login(&mut self, id: String) -> Result<()> {
         if let Some(plan) = self.accounts.login.as_ref().filter(|p| {
-            p.idle && self.prefs.monitors.get(&id) == Some(&p.before) && !self.active_tool(&id)
+            p.idle
+                && self.prefs.monitors.get(&id) == Some(&p.before)
+                && (id == "codex" || !self.active_tool(&id))
         }) {
             self.start_official(id, Step::Confirm(plan.clone()))?;
         }
@@ -433,7 +519,12 @@ impl App {
         self.accounts.dismiss_review();
         self.accounts.viewed = None;
         self.accounts.signing_in = matches!(step, Step::New | Step::SignIn(..));
-        if self.accounts.signing_in {
+        if id == "codex" && matches!(step, Step::SignIn(..)) {
+            self.message(
+                "저장한 Codex 계정으로 전환 중입니다.",
+                "Switching to the saved Codex account.",
+            );
+        } else if self.accounts.signing_in {
             self.message(
                 "공식 로그인 창을 완료하세요. 5분 안에 확인합니다.",
                 "Finish the official sign-in within five minutes.",
@@ -474,6 +565,77 @@ impl App {
         Ok(())
     }
 
+    fn restore_login(&mut self, id: &str, prior: Monitor, resume: bool) -> Result<()> {
+        let mut next = self.prefs.clone();
+        let temporary: Vec<_> = next.monitors[id]
+            .accounts
+            .iter()
+            .filter(|k| !prior.accounts.contains(k))
+            .cloned()
+            .collect();
+        if resume {
+            next.limits_disabled.retain(|s| s != id);
+        }
+        next.monitors.insert(id.to_owned(), prior);
+        self.commit_connection(id, next, None)?;
+        for key in temporary {
+            let _ = self.vault.remove(id, &key);
+        }
+        if resume && self.prefs.cadence != Cadence::Manual {
+            self.refresh(id, Reason::Timer);
+        }
+        Ok(())
+    }
+
+    fn begin_switch(&mut self, id: String, plan: Plan) -> Result<()> {
+        let changes_monitor = id == "codex" || plan.before.selected.is_none();
+        let resume = changes_monitor && self.prefs.allows_limits(&id);
+        if changes_monitor {
+            // Invalidate dependent views and account-bound history before
+            // changing the default. A crash must leave measurements paused.
+            let mut next = self.prefs.clone();
+            let m = next.monitor(&id)?;
+            m.account_history = false;
+            m.fields.remove("profile_account");
+            m.fields.remove("profile_token");
+            m.profile_binding = None;
+            m.selected = None;
+            m.revision = opaque_id()?;
+            let reserved = if id == "codex"
+                && let Some(previous) = &plan.previous
+            {
+                match saved::reserve(self.vault.as_ref(), m, previous) {
+                    Ok(key) => key,
+                    Err(e) => {
+                        e.report(self);
+                        return Ok(());
+                    }
+                }
+            } else {
+                None
+            };
+            if resume {
+                next.limits_disabled.push(id.clone());
+            }
+            if let Err(error) = self.commit_connection(&id, next, None) {
+                if let Some(key) = reserved {
+                    let _ = self.vault.remove(&id, &key);
+                }
+                return Err(error);
+            }
+            self.reset_activity();
+            self.mobile.invalidate();
+        }
+        let prior = plan.before.clone();
+        if let Err(e) = self.start_official(id.clone(), Step::SignIn(plan, resume)) {
+            if changes_monitor {
+                self.restore_login(&id, prior, resume)?;
+            }
+            return Err(e);
+        }
+        Ok(())
+    }
+
     pub(in crate::engine) fn finish_official(&mut self, update: Update) -> Result<()> {
         let Update {
             ticket,
@@ -503,56 +665,43 @@ impl App {
         if finalizing {
             self.local_profiles.forget(&id);
         }
-        match result{
+        match result {
+            Some(Outcome::Failed(error))=>error.report(self),
             Some(Outcome::Preview(mut plan))=>{
-                if sampled.elapsed()>=activity::SCAN_INTERVAL{plan.idle=false;}
+                if id!="codex" && sampled.elapsed()>=activity::SCAN_INTERVAL{plan.idle=false;}
                 self.accounts.login=Some(plan);
             }
             Some(Outcome::Ready(plan))=>{
-                if sampled.elapsed()>=activity::SCAN_INTERVAL || self.active_tool(&id){
+                if id!="codex" && (sampled.elapsed()>=activity::SCAN_INTERVAL || self.active_tool(&id)){
                     self.message("작업 상태가 바뀌었습니다. 기본 로그인을 다시 확인하세요.","Session state changed. Review the default login again.");
                     return Ok(());
                 }
-                let resume=monitor.selected.is_none() && self.prefs.allows_limits(&id);
-                if monitor.selected.is_none(){
-                    // Invalidate dependent views before the official tool is
-                    // allowed to change anything. A crash must fail closed.
-                    let mut next=self.prefs.clone();
-                    let m=next.monitor(&id)?;
-                    m.account_history=false;
-                    // A previous account's server history inputs are not
-                    // valid for a different default. Preserve them only if
-                    // the original account is verified during rollback.
-                    m.fields.remove("profile_account");
-                    m.fields.remove("profile_token");
-                    m.profile_binding=None;
-                    m.revision=opaque_id()?;
-                    if resume{next.limits_disabled.push(id.clone());}
-                    self.commit_connection(&id,next,None)?;
-                    self.reset_activity();
-                    self.mobile.invalidate();
-                }
-                self.start_official(id,Step::SignIn(plan,resume))?;
-                return Ok(());
+                return self.begin_switch(id,plan);
             }
             Some(Outcome::Added(account))=>self.save_profile(&id,account)?,
-            Some(Outcome::Completed{verified,unchanged,resume,reopened,prior})=>{
-                if unchanged && prior.selected.is_none(){
-                    let mut next=self.prefs.clone();
-                    if resume{next.limits_disabled.retain(|s|s!=&id);}
-                    next.monitors.insert(id.clone(),prior);
-                    self.commit_connection(&id,next,None)?;
-                    if resume && self.prefs.cadence!=Cadence::Manual {self.refresh(&id,Reason::Timer);}
+            Some(Outcome::Completed{error,verified,unchanged,resume,reopened,prior})=>{
+                if unchanged && (id=="codex" || prior.selected.is_none()){
+                    self.restore_login(&id,prior,resume)?;
                 }else if verified && resume{
                     let mut next=self.prefs.clone();
                     next.limits_disabled.retain(|s|s!=&id);
                     self.apply_preferences(next)?;
                     self.refresh(&id,Reason::User);
                 }
-                if verified && reopened {
+                if self.accounts.owner.as_ref()==Some(&id){
+                    self.accounts.expanded=None;
+                    self.load_names(&id);
+                }
+                if verified && reopened && id=="codex" {
+                    self.message("Codex 계정을 전환했습니다. 기존 CLI와 편집기 세션은 다시 시작하세요.","Codex switched. Restart existing CLI and editor sessions.");
+                }else if verified && reopened {
                     self.message("기본 로그인과 워크스페이스를 확인했습니다.","Default sign-in and workspace verified.");
                 }else if verified{
                     self.message("기본 계정을 확인했습니다. Codex를 직접 다시 여세요.","Default sign-in verified. Reopen Codex manually.");
+                }else if unchanged && !reopened {
+                    self.message("이전 로그인은 그대로입니다. Codex를 직접 다시 여세요.","Previous login preserved. Reopen Codex manually.");
+                }else if unchanged && let Some(failure)=error {
+                    failure.report(self);
                 }else if unchanged{
                     self.message("전환되지 않았습니다. 이전 로그인을 확인했습니다.","The switch was not completed. Previous login verified.");
                 }else{

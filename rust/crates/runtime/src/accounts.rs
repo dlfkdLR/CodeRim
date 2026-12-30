@@ -1,6 +1,6 @@
-//! Manual switches use the official tools' separate configuration directories.
-//! Only the reference used by CodeRim changes. A failed check cannot partially
-//! replace another application's credentials or kill a running session.
+//! Monitoring changes only select a verified profile reference. The separate
+//! user-confirmed Mac Codex login transaction lives in the desktop engine
+//! and the macOS adapter. These shared helpers never write a tool login.
 use crate::{
     settings::{Monitor, Settings, opaque_id, valid_id},
     vault::Vault,

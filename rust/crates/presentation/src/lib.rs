@@ -273,7 +273,9 @@ impl Row {
                 "signin" => ("로그인", "Sign in"),
                 "signin-cancel" => ("취소", "Cancel"),
                 "account-launch" => ("실행", "Launch"),
-                "account-switch" | "account-default" | "import" => ("미리보기", "Review"),
+                "account-switch" | "account-monitor" | "account-default" | "import" => {
+                    ("미리보기", "Review")
+                }
                 "account-new" => ("로그인", "Sign in"),
                 "notch-all" => ("모두 표시", "Show all"),
                 "account-browser" => ("브라우저 열기", "Open browser"),
@@ -441,6 +443,8 @@ pub struct LocalLogin {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct AccountPanel {
+    /// A monitoring override is independent of the Mac's default login.
+    pub monitored: Option<String>,
     pub provider: String,
     pub local: Option<LocalLogin>,
     pub rows: Vec<Row>,

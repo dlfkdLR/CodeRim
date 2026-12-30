@@ -304,11 +304,13 @@ fn account_fixture(
         );
         if expanded {
             add("launch", text("새 CLI 열기…", "Open new CLI…"));
-            add("login", text("기본 로그인 전환…", "Switch default login…"));
+            if selected != Some(i) {
+                add("monitor", text("모니터링만 변경…", "Monitor only…"));
+            }
         }
+        add("switch", text("Codex 계정 전환…", "Switch Codex account…"));
         if selected != Some(i) {
             add("view", text("한도만 보기", "View limits only"));
-            add("switch", text("전환 미리보기", "Review switch"));
             if expanded {
                 add("remove", text("저장 계정 제거", "Forget profile"));
             }
@@ -337,6 +339,7 @@ fn account_fixture(
         section: Section::Usage,
         status: "CodeRim Preview · Refresh".into(),
         accounts: Some(AccountPanel {
+            monitored: selected.map(|i| i.to_string()),
             provider: "codex".into(),
             signing_in: false,
             busy: false,
@@ -583,7 +586,7 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
                     && button(&folded, &command("account-view/0"))?.isEnabled()
                     && button(&folded, &command("account-switch/0"))?.isEnabled()
                     && button(&folded, &command("account-remove/0")).is_err()
-                    && button(&folded, &command("account-login/0")).is_err(),
+                    && button(&folded, &command("account-monitor/0")).is_err(),
                 "Folded profile exposed hidden actions or lost its disclosure",
             )?;
             require(
@@ -602,7 +605,7 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
                 "Profile disclosure dispatched the wrong command",
             )?;
             let expanded = render(&account_fixture(false, 2, Some(0), None), false)?;
-            let inactive = button(&expanded, &command("account-login/0"))?;
+            let inactive = button(&expanded, &command("account-monitor/0"))?;
             require(
                 button(&expanded, &command("account-more/0"))?.isAccessibilityExpanded()
                     && !more.accessibilityPerformPress()
@@ -633,7 +636,7 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
                 require(
                     button(&selected, &command("account-default"))?.isEnabled()
                         && button(&selected, &command("account-save/78"))?.isEnabled()
-                        && button(&selected, &command("account-switch/0")).is_err()
+                        && button(&selected, &command("account-switch/0"))?.isEnabled()
                         && active.isEnabled()
                         && active.visibleRect().size.height + 1. >= active.frame().size.height
                         && !inactive.accessibilityPerformPress()
@@ -670,7 +673,7 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
                         .frame()
                         .origin
                         .y
-                    && button(&active_last, &command("account-switch/11")).is_err(),
+                    && button(&active_last, &command("account-switch/11"))?.isEnabled(),
                 "The monitored workspace was buried under 11 inactive profiles",
             )?;
             let mut unverified = account_fixture(false, 1, None, None);
@@ -798,7 +801,7 @@ fn account_window(shell: &Shell, actions: &Receiver<Action>) -> Result<(), Strin
                     "account-launch",
                     "account-switch",
                     "account-view",
-                    "account-login",
+                    "account-monitor",
                     "account-remove",
                 ] {
                     let control = button(&page, &command(&format!("{choice}/{index}")))?;
