@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check rewrite scope and CI safeguards independently of the Rust toolchain."""
 from pathlib import Path
+from threading import Event
 from html import unescape
 import json
 import re
@@ -51,22 +52,33 @@ class PackagedAppKitTests(unittest.TestCase):
 
 
 class SimulatorTests(unittest.TestCase):
-    def simulate(self, boot_errors, test_error=None):
+    def simulate(self, boot_errors, test_error=None, build_error=None):
         runtimes = json.dumps({"runtimes": [
             {"name": "iOS 26", "isAvailable": True, "version": "26.5", "identifier": "runtime"},
         ]})
         events = []
+        building, booting = Event(), Event()
+
+        def prepare():
+            building.set()
+            self.assertTrue(booting.wait(5), "Build waited for the simulator")
+            if build_error:
+                raise build_error
+            return ["xcodebuild"]
 
         def command(*args, **kwargs):
             action, uid = args[2:4]
             events.append((action, uid))
             if action == "bootstatus":
+                booting.set()
+                self.assertTrue(building.wait(5), "Simulator waited for the build")
                 self.assertEqual(args[4:], ("-b",))
                 self.assertGreater(kwargs["timeout"], 240)
                 if boot_errors:
                     raise boot_errors.pop(0)
 
         def tests(root, xcode, only, uid):
+            self.assertEqual(xcode, ["xcodebuild"])
             events.append(("tests", uid))
             if test_error:
                 raise test_error
@@ -78,7 +90,12 @@ class SimulatorTests(unittest.TestCase):
               patch.object(ios.subprocess, "run", side_effect=lambda args, **kw: command(*args)),
               patch.object(ios, "run_suites", side_effect=tests),
               patch("builtins.print")):
-            ios.test(Path(root), ["xcodebuild"], None)
+            ios.test(Path(root), prepare, None)
+
+    def test_concurrent_build_failure_cleans_up_without_starting_xctest(self):
+        with self.assertRaisesRegex(RuntimeError, "build failed"):
+            self.simulate([], build_error=RuntimeError("build failed"))
+        self.assertEqual(self.events, [("bootstatus", "A"), ("shutdown", "A"), ("delete", "A")])
 
     def test_boot_timeout_replaces_only_the_disposable_device(self):
         self.simulate([subprocess.TimeoutExpired("bootstatus", 480)])
