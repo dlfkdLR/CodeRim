@@ -2,13 +2,17 @@
 set -euo pipefail
 
 base=${1:-}
+event=${2:-}
+if [[ "$event" == workflow_dispatch || "$event" == release ]]; then
+  base=
+fi
 windows=true
 # The Windows Rust tests consume both v1 compatibility profiles and the
 # shared benchmark generator. The second diff covers Markdown files that
 # Rust embeds as build inputs regardless of the generic exclusion.
 if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
   git diff --quiet --no-renames "$base" HEAD -- \
-    rust ':(exclude)rust/platform/macos' ':(exclude)rust/platform/apple-bridge' \
+    rust ':(exclude)rust/apple' ':(exclude)rust/platform/macos' ':(exclude)rust/platform/apple-bridge' \
     ':(exclude)rust/compat/baseline/macos/Reference.swift' \
     ':(exclude)rust/compat/baseline/macos/build-reference.sh' \
     ':(exclude)rust/compat/baseline/macos/verify.py' ':(exclude,glob)rust/**/*.md' \
@@ -28,7 +32,7 @@ printf 'windows=%s\n' "$windows"
 if [[ $# -gt 1 ]]; then
   dotnet=$windows
   packages=$windows
-  if [[ "$2" == pull_request ]]; then
+  if [[ "$event" == pull_request || "$event" == push ]]; then
     packages=false
     if [[ -n "$base" && ! "$base" =~ ^0+$ ]] &&
       git diff --quiet --no-renames "$base" HEAD -- Windows Tests/Fixtures \

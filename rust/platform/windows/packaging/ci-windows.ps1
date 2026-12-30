@@ -84,7 +84,9 @@ function Save-Report([string]$Directory, [string]$Name, [string]$RequiredBy) {
 $env:PYTHONUTF8 = '1'
 $env:DOTNET_NOLOGO = '1'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-$env:CARGO_TARGET_DIR = Join-Path $root 'target'
+# Fast jobs restore only dependencies under the Cargo workspace. Keep release
+# products and installer evidence in a fresh, uncached disposable directory.
+$env:CARGO_TARGET_DIR = if ($isPr) { Join-Path $Workspace 'target' } else { Join-Path $root 'target' }
 # Use the same native target directory for the workspace, collector, host
 # packager and candidate. Otherwise Cargo builds the release graph twice.
 $env:CARGO_BUILD_TARGET = $target
@@ -103,7 +105,8 @@ Invoke-Validation 'tools' {
     # Populate the locked dependency cache for the offline previous build.
     Invoke-Checked 'cargo.exe' @('fetch','--locked','--manifest-path',(Join-Path $Workspace 'Cargo.toml'))
     Invoke-Checked 'python.exe' @('-c','import sys; assert sys.version_info >= (3, 10)')
-    Invoke-Checked 'dotnet.exe' @('--version')
+    # Only the reference collector and WiX require the .NET SDK.
+    if ($Phase -in @('all','candidate')) { Invoke-Checked 'dotnet.exe' @('--version') }
     if (-not $isPr) { Initialize-RunnerTaskbar }
 }
 if ($checks.tools -eq 'passed' -and $Phase -ne 'candidate') {

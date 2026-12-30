@@ -2,6 +2,7 @@ name: Windows
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -31,7 +32,8 @@ jobs:
         id: changes
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: bash Scripts/ci_windows_changes.sh "$BASE" "$GITHUB_EVENT_NAME" >> "$GITHUB_OUTPUT"
+          SCOPE: ${{ github.ref_type == 'tag' && 'release' || github.event_name }}
+        run: bash Scripts/ci_windows_changes.sh "$BASE" "$SCOPE" >> "$GITHUB_OUTPUT"
 
   windows-build:
     needs: windows-changes
@@ -164,7 +166,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phase: ${{ fromJSON(github.event_name == 'pull_request' && '["pr-app","pr-data"]' || '["workspace","candidate"]') }}
+        phase: ${{ fromJSON(needs.windows-changes.outputs.packages == 'true' && '["workspace","candidate"]' || '["pr-app","pr-data"]') }}
     if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
     runs-on: windows-2025
     timeout-minutes: 90
@@ -173,9 +175,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        if: matrix.phase == 'candidate'
         with:
           dotnet-version: '10.0.x'
       - uses: ./.github/actions/cargo-cache
+        with:
+          build-key: ${{ startsWith(matrix.phase, 'pr-') && matrix.phase || '' }}
       - name: Verify Rust ${{ matrix.phase }} on x64
         id: rust-native
         shell: pwsh
@@ -284,7 +289,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        phase: ${{ fromJSON(github.event_name == 'pull_request' && '["pr-app","pr-data"]' || '["workspace","candidate"]') }}
+        phase: ${{ fromJSON(needs.windows-changes.outputs.packages == 'true' && '["workspace","candidate"]' || '["pr-app","pr-data"]') }}
     if: ${{ inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true' }}
     runs-on: windows-11-arm
     timeout-minutes: 90
@@ -293,9 +298,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        if: matrix.phase == 'candidate'
         with:
           dotnet-version: '10.0.x'
       - uses: ./.github/actions/cargo-cache
+        with:
+          build-key: ${{ startsWith(matrix.phase, 'pr-') && matrix.phase || '' }}
       - name: Verify Rust ${{ matrix.phase }} on arm64
         id: rust-native
         shell: pwsh

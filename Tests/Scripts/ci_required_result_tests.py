@@ -12,6 +12,20 @@ ROOT = SCRIPT.parents[1]
 
 
 class RequiredResultTests(unittest.TestCase):
+    def test_only_fast_jobs_restore_compiled_dependencies(self):
+        action = (ROOT / '.github/actions/cargo-cache/action.yml').read_text()
+        self.assertRegex(action, r'Swatinem/rust-cache@[0-9a-f]{40}\b')
+        self.assertIn("if: inputs.build-key != ''", action)
+        self.assertIn("cache-workspace-crates: 'false'", action)
+        self.assertIn("cache-bin: 'false'", action)
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", action)
+        apple = (ROOT / '.github/workflows/ci.yml').read_text()
+        windows = (ROOT / '.github/workflows/windows.yml').read_text()
+        self.assertNotIn('build-key:', apple.split('\n  release-build:\n')[1])
+        self.assertIn("matrix.phase != 'full' && format('mac-{0}', matrix.phase)", apple)
+        self.assertIn("outputs.full == 'false' && 'ios-simulator'", apple)
+        self.assertEqual(windows.count("startsWith(matrix.phase, 'pr-') && matrix.phase"), 2)
+
     def test_only_valid_success_or_unneeded_apple_tests_pass(self):
         allowed = {('success', 'true', 'success'), ('success', 'false', 'success'),
                    ('success', 'false', 'skipped')}

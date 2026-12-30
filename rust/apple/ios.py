@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the preview iPhone app and extension, using only a private simulator."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import json
 import os
@@ -188,9 +189,13 @@ def booted_simulator(root):
             run("xcrun", "simctl", "delete", uid, timeout=60)
 
 
-def test(root, xcode, only):
-    with booted_simulator(root) as uid:
-        run_suites(root, xcode, only, uid)
+def test(root, prepare, only):
+    # The generic Xcode destination never needs a booted device. Start it
+    # while the private simulator boots and join both before running XCTest.
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        product = worker.submit(prepare)
+        with booted_simulator(root) as uid:
+            run_suites(root, product.result(), only, uid)
 
 
 def run_suites(root, xcode, only, uid):
@@ -237,12 +242,17 @@ def main():
     BUILD.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="ios-preview-", dir=BUILD))
     print(f"iOS build directory {work}", flush=True)
-    compile_rust(args.simulator_only)
-    if not args.simulator_only:
-        build(work, False, signing)
-    xcode = build(work, True)
-    if not args.build_only:
-        test(work, xcode, args.only_testing)
+
+    def prepare():
+        compile_rust(args.simulator_only)
+        if not args.simulator_only:
+            build(work, False, signing)
+        return build(work, True)
+
+    if args.build_only:
+        prepare()
+    else:
+        test(work, prepare, args.only_testing)
 
 
 if __name__ == "__main__":

@@ -26,8 +26,11 @@ class WindowsCandidateTests(unittest.TestCase):
                 self.assertIn('runs-on: ' + runner, candidate)
                 self.assertIn('needs: windows-changes\n', candidate)
                 self.assertIn('fail-fast: false', candidate)
-                self.assertIn("""github.event_name == 'pull_request' && '["pr-app","pr-data"]' || '["workspace","candidate"]'""", candidate)
+                self.assertIn("""needs.windows-changes.outputs.packages == 'true' && '["workspace","candidate"]' || '["pr-app","pr-data"]'""", candidate)
+                self.assertIn("tags: ['v*']", workflow)
+                self.assertIn("github.ref_type == 'tag' && 'release' || github.event_name", workflow)
                 self.assertIn('-Phase ${{ matrix.phase }}', candidate)
+                self.assertRegex(candidate, r"actions/setup-dotnet@[^\n]+\n        if: matrix.phase == 'candidate'")
                 self.assertIn("format('-{0}', matrix.phase)", candidate)
                 self.assertIn("inputs.msi_handoff != true && needs.windows-changes.outputs.windows == 'true'", candidate)
                 self.assertNotIn('ci-windows.ps1', legacy)
@@ -78,7 +81,7 @@ class WindowsChangesTests(unittest.TestCase):
     def test_unchanged_tree_needs_no_windows_runner(self):
         self.expect(False)
 
-    def test_pull_request_scopes_keep_native_packages_for_full_runs(self):
+    def test_fast_checks_use_dotnet_only_when_needed_and_full_runs_package(self):
         def scopes(event):
             output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
                                              cwd=self.root, env=self.env, text=True)
@@ -86,16 +89,30 @@ class WindowsChangesTests(unittest.TestCase):
 
         self.write('rust/apps/desktop/src/main.rs')
         self.commit()
-        self.assertEqual(scopes('pull_request'), dict(windows='true', dotnet='false', packages='false'))
+        for event in ('pull_request', 'push'):
+            self.assertEqual(scopes(event), dict(windows='true', dotnet='false', packages='false'))
         self.write('Windows/src/App.cs')
         self.commit()
-        self.assertEqual(scopes('pull_request'), dict(windows='true', dotnet='true', packages='false'))
-        for event in ('push', 'workflow_dispatch'):
+        for event in ('pull_request', 'push'):
+            self.assertEqual(scopes(event), dict(windows='true', dotnet='true', packages='false'))
+        for event in ('workflow_dispatch', 'release'):
             self.assertEqual(scopes(event), dict(windows='true', dotnet='true', packages='true'))
+
+    def test_distribution_runs_check_windows_even_after_an_apple_only_change(self):
+        self.write('rust/apple/Phone/Dashboard.swift')
+        self.commit()
+        for event in ('pull_request', 'push', 'workflow_dispatch', 'release'):
+            output = subprocess.check_output(['bash', str(SCRIPT), self.base, event],
+                                             cwd=self.root, env=self.env, text=True)
+            expected = 'true' if event in ('workflow_dispatch', 'release') else 'false'
+            self.assertEqual(dict(line.split('=') for line in output.splitlines()),
+                             dict(windows=expected, dotnet=expected, packages=expected))
 
     def test_docs_apple_and_relay_changes_need_no_windows_runner(self):
         for path in ['Documentation/plan.md', 'README.md', 'Sources/CodeRim/App.swift',
                      'rust/platform/macos/src/lib.rs', 'rust/platform/apple-bridge/src/lib.rs',
+                     'rust/apple/Phone/Dashboard.swift', 'rust/apple/Tests/PhoneUITests.swift',
+                     'rust/apple/Widgets/WidgetCard.swift', 'rust/apple/ios.py', 'rust/apple/macos.py',
                      'rust/compat/baseline/macos/Reference.swift', 'rust/compat/baseline/macos/verify.py',
                      'rust/compat/baseline/macos/build-reference.sh', 'rust/README.md', 'rust/crates/domain/README.md',
                      'MobileRelay/src/http.mjs', '.github/workflows/ci.yml']:
