@@ -3,6 +3,15 @@
 //! participate. The normal profile probe rechecks these hints before use.
 use super::*;
 
+const POLL: Duration = Duration::from_millis(25);
+
+// Opening a cold directory can consume a whole short poll. Allow at most
+// the regular search budget for its first entry, without restarting the
+// clock or granting another grace period to nested directories.
+fn within_budget(limit: Duration, elapsed: Duration, before_first: bool) -> bool {
+    elapsed < limit || (before_first && limit == POLL && elapsed < Duration::from_millis(250))
+}
+
 #[derive(Default, Clone, Copy)]
 pub(super) struct FolderHint {
     pub real: bool,
@@ -70,10 +79,12 @@ impl<'a> Evidence<'a> {
             && budget.is_some_and(|limit| {
                 paths.folders(source).iter().any(|root| {
                     let start = Instant::now();
-                    match coderim_storage::has_session_log(
+                    match coderim_storage::probe_session_log(
                         root,
                         coderim_ingest::Platform::Mac,
-                        || ticket.active() && start.elapsed() < limit,
+                        |before_first| {
+                            ticket.active() && within_budget(limit, start.elapsed(), before_first)
+                        },
                     ) {
                         Ok(found) => found,
                         Err(coderim_storage::Error::Cancelled) => {
@@ -147,9 +158,7 @@ impl App {
                 if !ticket.active() {
                     return;
                 }
-                if Evidence::inspect(&paths, source, Some(Duration::from_millis(25)), &ticket)
-                    .first_use(prior)
-                {
+                if Evidence::inspect(&paths, source, Some(POLL), &ticket).first_use(prior) {
                     found.push(source);
                 }
             }
@@ -180,6 +189,24 @@ impl App {
 mod tests {
     use super::*;
     use crate::engine::tests::{Memory, paths};
+
+    #[test]
+    fn slow_open_can_inspect_one_entry_but_cannot_extend_a_dense_walk() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let probe = || {
+            coderim_storage::probe_session_log(root, coderim_ingest::Platform::Mac, |first| {
+                within_budget(POLL, Duration::from_millis(40), first)
+            })
+        };
+        fs::write(root.join("first.jsonl"), b"{}").unwrap();
+        assert!(probe().unwrap());
+        fs::write(root.join("first.jsonl"), b"").unwrap();
+        fs::write(root.join("second.jsonl"), b"").unwrap();
+        assert!(matches!(probe(), Err(coderim_storage::Error::Cancelled)));
+        assert!(!within_budget(POLL, Duration::from_millis(250), true));
+        assert!(!within_budget(Duration::ZERO, Duration::ZERO, true));
+    }
 
     #[test]
     fn a_timed_out_search_is_neither_a_new_login_nor_a_confirmed_empty_folder() {
