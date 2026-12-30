@@ -97,8 +97,17 @@ fn paths_at(home: PathBuf, profile: Profile) -> Paths {
         profile,
     }
 }
+#[track_caller]
 fn pump(app: &mut App) {
-    let started = Instant::now();
+    // A history transfer validates and moves multiple SQLite databases
+    // before posting one result. On Windows allow for the cost of flushing
+    // those files. Scan performance tests have separate deadlines.
+    let budget = if cfg!(windows) && app.transfer.job.busy() {
+        Duration::from_secs(45)
+    } else {
+        Duration::from_secs(15)
+    };
+    let deadline = Instant::now() + budget;
     while !app.clearing.is_empty()
         || app.local_profiles.first_use.busy()
         || app.local_profiles.checking("codex")
@@ -115,8 +124,26 @@ fn pump(app: &mut App) {
             .any(|s| s.busy() || s.local_job.busy())
         || app.hook_busy
     {
-        assert!(started.elapsed() < Duration::from_secs(15));
-        let result = app.results.recv_timeout(Duration::from_secs(10)).unwrap();
+        // A burst of unrelated events must never reset the deadline.
+        let completion = deadline
+            .checked_duration_since(Instant::now())
+            .ok_or(mpsc::RecvTimeoutError::Timeout)
+            .and_then(|remaining| app.results.recv_timeout(remaining));
+        let result = match completion {
+            Ok(result) => result,
+            Err(error) => panic!(
+                "Worker wait failed with {error:?} in {budget:?} (transfer={}, committing={}, pruning={}, query={}, accounts={}, services={})",
+                app.transfer.job.busy(),
+                app.transfer.committing,
+                app.transfer.pruning,
+                app.query_job.busy(),
+                app.accounts.job.busy(),
+                app.services
+                    .values()
+                    .filter(|s| s.busy() || s.local_job.busy())
+                    .count(),
+            ),
+        };
         app.complete(result).unwrap();
     }
 }
