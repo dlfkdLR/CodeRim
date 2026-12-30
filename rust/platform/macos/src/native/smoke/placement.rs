@@ -1,6 +1,7 @@
 //! Feed synthetic events directly to our own AppKit controls. Never move
 //! the global pointer, post global events or change any display settings.
 use super::{Shell, require, settings};
+use crate::native::notch::checks::on_display;
 use coderim_presentation::{DesktopAction, DesktopState, Edge, Section};
 use objc2::MainThreadOnly;
 use objc2::rc::Retained;
@@ -36,11 +37,29 @@ pub(super) fn exercise(
     actions: &mpsc::Receiver<DesktopAction>,
 ) -> Result<(), String> {
     let original = shell.model.borrow().clone();
+    let screens = NSScreen::screens(shell.notch.panel.mtm());
+    require(screens.count() > 0, "Missing placement display")?;
+    // The active screen can change while the user works in a different app.
+    // Replay the entire gesture against each screen's own coordinate system.
+    for screen in screens.iter() {
+        on_display(&shell.notch, (&*screen).into(), || {
+            drag_on_screen(shell, actions, &screen)
+        })?;
+    }
+    shell.apply(original);
+    println!("PASS AppKit 4-edge Option-drag, center, display changes and stable idle controls");
+    Ok(())
+}
+
+fn drag_on_screen(
+    shell: &Shell,
+    actions: &mpsc::Receiver<DesktopAction>,
+    screen: &NSScreen,
+) -> Result<(), String> {
     let notch = &shell.notch;
     let panel = &notch.panel;
     let ring = || notch.surface.subviews().objectAtIndex(0);
-    let main = NSScreen::mainScreen(panel.mtm()).ok_or("Missing main display")?;
-    let frame = main.frame();
+    let frame = screen.frame();
     for edge in [Edge::Right, Edge::Left, Edge::Top, Edge::Bottom] {
         let vertical = matches!(edge, Edge::Left | Edge::Right);
         let mut state = DesktopState {
@@ -51,17 +70,14 @@ pub(super) fn exercise(
             ..DesktopState::sample()
         };
         shell.apply(state.clone());
-        for display in NSScreen::screens(panel.mtm()).iter() {
-            notch.render_on(&state, &display);
-            notch.follow_display(&state);
-            let previous = ring();
-            notch.follow_display(&state);
-            require(
-                std::ptr::eq(&*previous, &*ring()),
-                "Rebuilt stationary display",
-            )?;
-        }
+        notch.follow_display(&state);
+        let previous = ring();
+        notch.follow_display(&state);
         let source = ring();
+        require(
+            std::ptr::eq(&*previous, &*source),
+            "Rebuilt stationary display",
+        )?;
         let start = center(panel, &source);
         let deviation = if vertical {
             start.y - frame.origin.y - frame.size.height / 2.
@@ -71,6 +87,10 @@ pub(super) fn exercise(
         // The body remains screen-centered. A vertical ring is above its
         // label, and the target must now follow the painted ring exactly.
         let layout = notch.layout().ok_or("Missing screen layout")?;
+        require(
+            layout.display.screen == frame.into(),
+            "Drag moved to another display",
+        )?;
         let (cx, cy) = layout.ring_center(0, 0.);
         let painted = panel.convertPointToScreen(NSPoint::new(cx, cy));
         let shift = if vertical {
@@ -169,7 +189,5 @@ pub(super) fn exercise(
         !panel.isVisible() && actions.try_recv().is_err(),
         "Hidden display check",
     )?;
-    shell.apply(original);
-    println!("PASS AppKit 4-edge Option-drag, center, display changes and stable idle controls");
     Ok(())
 }
