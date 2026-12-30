@@ -92,7 +92,10 @@ fn cancelling_during_verification_keeps_limits() {
     ))
     .unwrap();
     pump(&mut app);
-    let action = format!("account-switch/{}", app.prefs.monitors["codex"].accounts[0]);
+    let action = format!(
+        "account-monitor/{}",
+        app.prefs.monitors["codex"].accounts[0]
+    );
     command(&mut app, &action);
     pump(&mut app);
     assert!(!app.services["codex"].provider.limits.windows.is_empty());

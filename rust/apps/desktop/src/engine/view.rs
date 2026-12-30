@@ -275,11 +275,13 @@ impl App {
                 self.local_login(id)
             };
             coderim_presentation::AccountPanel {
+                monitored: self.prefs.monitors.get(id).and_then(|m| m.selected.clone()),
                 provider: id.into(),
                 local,
                 rows: panel.list,
                 busy,
-                signing_in: self.accounts.signing_in,
+                signing_in: self.accounts.signing_in
+                    && !(id == "codex" && self.login_cleanup.busy()),
                 reviewing,
             }
         });

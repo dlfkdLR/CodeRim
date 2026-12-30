@@ -484,7 +484,11 @@ fn explicit_profile_change_verifies_identity_before_and_after_and_recovers_on_fa
         .unwrap();
         pump(&mut app);
         let key = app.prefs.monitors[id].accounts[0].clone();
-        let review = format!("account-switch/{key}");
+        let review = if profile == Profile::Mac && id == "codex" {
+            format!("account-monitor/{key}")
+        } else {
+            format!("account-switch/{key}")
+        };
         command(&mut app, &review);
         pump(&mut app);
         let frame = rendered(&app);
@@ -1232,7 +1236,10 @@ fn selected_profile_logs_are_collected_without_mutating_the_default_folder() {
     ))
     .unwrap();
     pump(&mut app);
-    let switch = format!("account-switch/{}", app.prefs.monitors["codex"].accounts[0]);
+    let switch = format!(
+        "account-monitor/{}",
+        app.prefs.monitors["codex"].accounts[0]
+    );
     command(&mut app, &switch);
     pump(&mut app);
     command(&mut app, "account-confirm");

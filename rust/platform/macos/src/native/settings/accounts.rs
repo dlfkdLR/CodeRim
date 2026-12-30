@@ -66,6 +66,7 @@ fn profile_key(row: &Row, reviewing: bool) -> Option<&str> {
         "account-more"
             | "account-view"
             | "account-switch"
+            | "account-monitor"
             | "account-launch"
             | "account-login"
             | "account-remove"
@@ -77,15 +78,13 @@ fn retry_review(row: &Row, reviewing: bool) -> bool {
     reviewing && (command(row) == "account-recheck" || command(row).starts_with("account-login/"))
 }
 
-// A saved profile in use has a disclosure but cannot switch to itself.
+// A monitored workspace can still be switched into the default login.
 // Missing and paused selections have no disclosure. Keep their warnings.
-fn monitored_profile(rows: &[Row]) -> Option<(&str, &str)> {
+fn monitored_profile<'a>(rows: &'a [Row], selected: Option<&str>) -> Option<(&'a str, &'a str)> {
+    let selected = selected?;
     rows.iter().find_map(|row| {
         let key = command(row).strip_prefix("account-more/")?;
-        let switchable = rows
-            .iter()
-            .any(|r| command(r).strip_prefix("account-switch/") == Some(key));
-        (!switchable).then_some((key, row.detail.as_str()))
+        (key == selected).then_some((key, row.detail.as_str()))
     })
 }
 
@@ -564,7 +563,7 @@ impl Accounts {
         let mut notes = Vec::new();
         let use_default = account.rows.iter().any(|r| command(r) == "account-default");
         let monitored = if use_default && !account.reviewing && !account.busy {
-            monitored_profile(&account.rows)
+            monitored_profile(&account.rows, account.monitored.as_deref())
         } else {
             None
         };
@@ -605,7 +604,8 @@ impl Accounts {
                     profiles = true;
                 }
                 let active = monitored.is_some_and(|(id, _)| id == key);
-                if let Some((button, frame)) = page.account_group(&row.detail, &group, active)
+                if let Some((button, frame)) =
+                    page.account_group(&row.detail, &group, active, account.provider == "codex")
                     && prior_expanded
                         .as_ref()
                         .is_none_or(|old| !button.same_control(old))
@@ -975,9 +975,15 @@ impl Page {
         label: &str,
         group: &[&Row],
         active: bool,
+        codex: bool,
     ) -> Option<(Retained<Button>, NSRect)> {
         let primary = ["account-view", "account-switch", "account-more"];
-        let extra = ["account-launch", "account-login", "account-remove"];
+        let extra = [
+            "account-launch",
+            "account-login",
+            "account-monitor",
+            "account-remove",
+        ];
         let find = |code: &str| {
             group
                 .iter()
@@ -1024,6 +1030,12 @@ impl Page {
                         "계정을 전환하지 않고 한도만 확인합니다.",
                         "Check limits without switching profiles.",
                     )
+                } else if codex {
+                    localized(
+                        self.ko,
+                        "Codex와 새 CLI 세션의 기본 계정을 변경합니다.",
+                        "Change the default account for Codex and new CLI sessions.",
+                    )
                 } else {
                     localized(
                         self.ko,
@@ -1046,7 +1058,10 @@ impl Page {
         };
         let compact_active = active && self.short_accounts();
         let display = if compact_active {
-            format!("{label} · {}", localized(self.ko, "사용 중", "In use"))
+            format!(
+                "{label} · {}",
+                localized(self.ko, "모니터링 중", "Monitoring")
+            )
         } else {
             label.to_owned()
         };
@@ -1060,7 +1075,7 @@ impl Page {
         self.y = top + title.frame().size.height + 6.;
         if active && !compact_active {
             let caption = self.wrapped(
-                localized(self.ko, "현재 사용 중", "In use"),
+                localized(self.ko, "모니터링 중", "Monitoring"),
                 12.,
                 0.18,
                 &NSColor::secondaryLabelColor(),
@@ -1091,6 +1106,7 @@ impl Page {
             let Some(row) = find(code) else { continue };
             let title = match code {
                 "account-launch" => localized(self.ko, "CLI 열기…", "Open CLI…"),
+                "account-monitor" => localized(self.ko, "모니터링만 변경…", "Monitor only…"),
                 "account-login" => localized(self.ko, "기본 로그인 전환…", "Change default…"),
                 _ => localized(self.ko, "저장 해제…", "Forget…"),
             };
@@ -1244,10 +1260,11 @@ fn account_review_pins_only_an_available_monitored_workspace() {
         row("account-switch/first"),
         row("account-login/first"),
     ];
-    assert_eq!(monitored_profile(&rows), None);
+    assert_eq!(monitored_profile(&rows, Some("second")), None);
     rows.push(row("account-more/second"));
+    rows.push(row("account-switch/second"));
     assert_eq!(
-        monitored_profile(&rows),
+        monitored_profile(&rows, Some("second")),
         Some(("second", "alex@example.invalid · Team"))
     );
 }

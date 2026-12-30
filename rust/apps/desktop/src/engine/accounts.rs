@@ -322,9 +322,15 @@ impl App {
                 .is_some_and(|m| !m.paused && m.accounts.is_empty())
             && (self.prefs.collects(id) || self.prefs.allows_limits(id));
         if self.paths.profile == Profile::Mac && self.accounts.visible && !local_only {
-            r.info("기본 로그인", "Default sign-in", self.text(
-                "CodeRim에서 다른 계정의 사용량이나 한도를 확인해도 기본 로그인은 유지됩니다.",
-                "Viewing usage or limits for another account keeps the default sign-in unchanged."));
+            if id == "codex" {
+                r.info("계정 전환","Account switching",self.text(
+                    "전환하면 Codex와 새 CLI 세션에 적용됩니다. 한도만 보려면 ‘한도 보기’를 선택하세요.",
+                    "Switch changes the account for Codex and new CLI sessions. Use Limits to check a profile without switching."));
+            } else {
+                r.info("기본 로그인", "Default sign-in", self.text(
+                    "CodeRim에서 다른 계정의 사용량이나 한도를 확인해도 기본 로그인은 유지됩니다.",
+                    "Viewing usage or limits for another account keeps the default sign-in unchanged."));
+            }
             r.info("현재 감시", "Monitoring now", self.monitored_label(id));
         }
         if let Some((key, reading)) = &self.accounts.viewed
@@ -343,7 +349,16 @@ impl App {
             return;
         }
         if self.accounts.job.busy() {
-            if self.accounts.signing_in {
+            if id == "codex" && self.login_cleanup.busy() {
+                r.info(
+                    "Codex 계정 전환 중…",
+                    "Switching Codex account…",
+                    self.text(
+                        "Codex가 종료되면 저장한 계정을 적용하고 로그인을 확인합니다.",
+                        "After Codex quits, the saved account will be applied and verified.",
+                    ),
+                );
+            } else if self.accounts.signing_in {
                 r.info(
                     "로그인 대기 중",
                     "Waiting for sign-in",
@@ -432,24 +447,27 @@ impl App {
                         label,
                         format!("account-launch/{key}"),
                     );
-                    r.cmd(
-                        "기본 로그인 전환…",
-                        "Switch default login…",
-                        label,
-                        format!("account-login/{key}"),
-                    );
-                }
-                if selected == Some(key) {
-                    if !mac {
-                        r.info("감시 프로필", "Monitored profile", label);
+                    if id == "claude" {
+                        r.cmd(
+                            "기본 로그인 전환…",
+                            "Switch default login…",
+                            label,
+                            format!("account-login/{key}"),
+                        );
+                    } else if selected != Some(key) {
+                        r.cmd(
+                            "모니터링만 변경…",
+                            "Change monitoring only…",
+                            label,
+                            format!("account-monitor/{key}"),
+                        );
                     }
-                } else {
-                    if id == "codex"
-                        && self.paths.profile == Profile::Mac
-                        && self.accounts.names.contains_key(key)
-                        && self.prefs.allows_limits(id)
-                        && !m.paused
-                    {
+                }
+                if mac && id == "codex" && !m.paused && self.accounts.names.contains_key(key) {
+                    let current = self.local_profiles.identity(id).is_some_and(|local| {
+                        self.accounts.saved_scopes.get(key) == Some(&local.scope)
+                    });
+                    if selected != Some(key) && self.prefs.allows_limits(id) {
                         r.cmd(
                             "한도만 보기",
                             "View limits only",
@@ -457,20 +475,33 @@ impl App {
                             format!("account-view/{key}"),
                         );
                     }
+                    if !current {
+                        r.cmd(
+                            "Codex 계정 전환…",
+                            "Switch Codex account…",
+                            label,
+                            format!("account-switch/{key}"),
+                        );
+                    }
+                } else if selected == Some(key) {
+                    if !mac {
+                        r.info("감시 프로필", "Monitored profile", label);
+                    }
+                } else if !(mac && id == "codex") {
                     r.cmd(
                         "전환 미리보기",
                         "Review switch",
                         label,
                         format!("account-switch/{key}"),
                     );
-                    if !mac || open {
-                        r.cmd(
-                            "저장 계정 제거",
-                            "Forget profile",
-                            label,
-                            format!("account-remove/{key}"),
-                        );
-                    }
+                }
+                if selected != Some(key) && (!mac || open) {
+                    r.cmd(
+                        "저장 계정 제거",
+                        "Forget profile",
+                        label,
+                        format!("account-remove/{key}"),
+                    );
                 }
             }
         }
@@ -709,8 +740,13 @@ impl App {
                     Response::Folder(id),
                 );
             }
-            "account-switch"
-                if monitor.selected.as_deref() != Some(arg)
+            "account-switch" if id == "codex" && self.paths.profile == Profile::Mac => {
+                self.review_login(id, arg.into())?;
+            }
+            "account-switch" | "account-monitor"
+                if (cmd == "account-switch"
+                    || (id == "codex" && self.paths.profile == Profile::Mac))
+                    && monitor.selected.as_deref() != Some(arg)
                     && monitor.accounts.iter().any(|s| s == arg) =>
             {
                 let account = Account::load(self.vault.as_ref(), &id, arg)
@@ -761,6 +797,11 @@ impl App {
                     self.message(
                         "계정 추가를 취소했습니다. 기본 계정은 그대로입니다.",
                         "Account addition cancelled. Your default account is unchanged.",
+                    );
+                } else if self.accounts.signing_in && id == "codex" {
+                    self.message(
+                        "전환 취소 요청을 확인하고 있습니다.",
+                        "Checking the cancellation request.",
                     );
                 } else if self.accounts.signing_in {
                     self.message(

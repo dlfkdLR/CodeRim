@@ -1,6 +1,9 @@
 use super::*;
-use crate::engine::accounts::official::{Driver, Run};
+use crate::engine::accounts::official::{
+    Binding, Driver, Id, Run, SavedSwitch, SwitchError, SwitchResult,
+};
 use coderim_presentation::focus::Process;
+use coderim_runtime::accounts::Account;
 use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
@@ -24,6 +27,11 @@ struct Fake {
     identity: &'static str,
     journal: Mutex<Vec<&'static str>>,
     pause: Mutex<Option<QuitPause>>,
+}
+
+fn fixture_id(folder: &Path) -> Option<Id> {
+    let data = fs::read(folder.join("identity.mock")).ok()?;
+    Some([*data.first()?; 32])
 }
 
 impl Driver for Fake {
@@ -66,6 +74,60 @@ impl Driver for Fake {
     fn stopped(&self, _: &str) -> bool {
         !self.active.load(SeqCst)
     }
+    fn inspect_saved(
+        &self,
+        _: &providers::Request,
+        current: &Path,
+        previous: Option<&Account>,
+        target: &Account,
+    ) -> SwitchResult<Binding> {
+        let binding = Binding {
+            previous: fixture_id(current),
+            selected: fixture_id(&target.folder).ok_or(SwitchError::Invalid)?,
+        };
+        assert_eq!(binding.previous.is_some(), previous.is_some());
+        Ok(binding)
+    }
+    fn matches_saved(&self, current: &Path, expected: Option<Id>) -> bool {
+        fixture_id(current) == expected
+    }
+    fn switch_saved(&self, job: SavedSwitch<'_>) -> SwitchResult<()> {
+        self.journal.lock().unwrap().push("switch");
+        if self.identity == "wait" {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while (job.valid)() && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            return Err(SwitchError::Changed);
+        }
+        if self.identity.is_empty()
+            || !(job.valid)()
+            || fixture_id(job.current) != job.binding.previous
+            || fixture_id(job.target) != Some(job.binding.selected)
+        {
+            return Err(SwitchError::Changed);
+        }
+        if let Some(backup) = job.backup {
+            fs::copy(
+                job.current.join("identity.mock"),
+                backup.join("identity.mock"),
+            )
+            .unwrap();
+            if !(job.saved)() {
+                return Err(SwitchError::Backup);
+            }
+        }
+        if self.identity == "c-other" {
+            fs::write(job.current.join("identity.mock"), self.identity).unwrap();
+        } else {
+            fs::copy(
+                job.target.join("identity.mock"),
+                job.current.join("identity.mock"),
+            )
+            .unwrap();
+        }
+        Ok(())
+    }
     fn login(&self, run: &Run<'_>, ticket: &Ticket) -> bool {
         self.journal.lock().unwrap().push("login");
         assert_eq!(run.program, Path::new("/test-only"));
@@ -95,7 +157,9 @@ fn setup(id: &str, running: bool, refuse: bool, identity: &'static str) -> (Tria
         pause: Mutex::default(),
     });
     trial.app.official = driver.clone();
-    trial.switch = trial.switch.replace("account-switch", "account-login");
+    if id == "claude" {
+        trial.switch = trial.switch.replace("account-switch", "account-login");
+    }
     (trial, driver)
 }
 fn review(trial: &mut Trial) {
@@ -115,7 +179,7 @@ fn confirm(trial: &mut Trial) {
 }
 
 #[test]
-fn reauthenticate_only_after_review_reopen_only_if_running_preserve_local_data() {
+fn use_saved_codex_or_interactive_claude_only_after_review_and_preserve_local_data() {
     for (id, running) in [("codex", true), ("codex", false), ("claude", false)] {
         let (mut trial, driver) = setup(id, running, false, "b-next");
         if id == "codex" {
@@ -161,7 +225,9 @@ fn reauthenticate_only_after_review_reopen_only_if_running_preserve_local_data()
         assert_eq!(trial.app.prefs, before);
         confirm(&mut trial);
         let expected = if running {
-            vec!["close", "login", "reopen"]
+            vec!["close", "switch", "reopen"]
+        } else if id == "codex" {
+            vec!["switch"]
         } else {
             vec!["login"]
         };
@@ -196,7 +262,14 @@ fn quit_refusal_busy_session_changed_identity_and_cancellation_leave_default_unt
         }
         command(&mut trial.app, "account-login-confirm");
         pump(&mut trial.app);
-        assert!(!driver.journal.lock().unwrap().contains(&"login"));
+        assert!(
+            driver
+                .journal
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|s| !matches!(*s, "login" | "switch"))
+        );
         assert_eq!(trial.app.prefs, before);
         assert_eq!(
             fs::read_to_string(trial.current.join("identity.mock")).unwrap(),
@@ -379,7 +452,13 @@ fn wait_for_login(trial: &mut Trial, driver: &Fake) {
     review(trial);
     command(&mut trial.app, "account-login-confirm");
     let deadline = Instant::now() + Duration::from_secs(5);
-    while !driver.journal.lock().unwrap().contains(&"login") {
+    while !driver
+        .journal
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|s| matches!(*s, "login" | "switch"))
+    {
         assert!(Instant::now() < deadline, "Sign-in never started");
         if let Ok(event) = trial.app.results.recv_timeout(Duration::from_millis(20)) {
             trial.app.complete(event).unwrap();
@@ -400,7 +479,7 @@ fn login_window_cancel_rechecks_original_even_after_dismissal() {
         pump(&mut trial.app);
         assert_eq!(
             *driver.journal.lock().unwrap(),
-            vec!["close", "login", "reopen"]
+            vec!["close", "switch", "reopen"]
         );
         assert_eq!(trial.app.prefs, before);
         assert!(trial.app.services["codex"].account_consent);
@@ -502,5 +581,77 @@ fn verified_default_switch_never_reuses_previous_history_inputs() {
     assert!(trial.app.prefs.monitors["codex"].account_history);
     assert!(!trial.app.services["codex"].account_job.busy());
     assert!(trial.app.profile_retry.is_none());
+    assert!(trial.app.stop());
+}
+
+#[test]
+fn primary_switch_can_return_to_an_auto_saved_login_even_while_a_cli_session_is_listed() {
+    for pinned in [false, true] {
+        let (mut trial, driver) = setup("codex", true, false, "b-next");
+        if pinned {
+            command(&mut trial.app, "account-save");
+            pump(&mut trial.app);
+            assert_eq!(trial.app.prefs.monitors["codex"].accounts.len(), 2);
+        }
+        let target_key = trial.app.prefs.monitors["codex"].accounts[0].clone();
+        let mut prefs = trial.app.prefs.clone();
+        prefs.monitor("codex").unwrap().selected = Some(target_key.clone());
+        trial.app.commit_connection("codex", prefs, None).unwrap();
+        status(&trial.current, "codex", "busy");
+        driver.active.store(true, SeqCst);
+        assert!(can(&trial.app, &format!("account-switch/{target_key}")));
+        assert!(!can(&trial.app, &format!("account-monitor/{target_key}")));
+        review(&mut trial);
+        assert!(!rendered(&trial.app).contains("through your browser"));
+        confirm(&mut trial);
+        let monitor = &trial.app.prefs.monitors["codex"];
+        assert!(monitor.selected.is_none());
+        assert_eq!(monitor.accounts.len(), 2);
+        let back_key = monitor.accounts[1].clone();
+        let backup = Account::load(trial.app.vault.as_ref(), "codex", &back_key).unwrap();
+        assert_ne!(backup.folder, trial.current);
+        assert_eq!(
+            fs::read_to_string(backup.folder.join("identity.mock")).unwrap(),
+            "a-current"
+        );
+        assert_eq!(
+            fs::read_to_string(trial.current.join("identity.mock")).unwrap(),
+            "b-next"
+        );
+        trial.switch = format!("account-switch/{back_key}");
+        review(&mut trial);
+        confirm(&mut trial);
+        assert_eq!(
+            fs::read_to_string(trial.current.join("identity.mock")).unwrap(),
+            "a-current"
+        );
+        assert_eq!(
+            fs::read_to_string(trial.target.join("identity.mock")).unwrap(),
+            "b-next"
+        );
+        let new_b = Account::load(trial.app.vault.as_ref(), "codex", &target_key).unwrap();
+        assert_ne!(new_b.folder, trial.target);
+        assert_eq!(trial.app.prefs.monitors["codex"].accounts.len(), 2);
+        assert_eq!(
+            *driver.journal.lock().unwrap(),
+            ["close", "switch", "reopen", "close", "switch", "reopen"]
+        );
+        assert!(trial.app.stop());
+    }
+}
+
+#[test]
+fn signed_out_default_does_not_create_a_return_account() {
+    let (mut trial, driver) = setup("codex", false, false, "b-next");
+    fs::remove_file(trial.current.join("identity.mock")).unwrap();
+    review(&mut trial);
+    assert!(rendered(&trial.app).contains("Signed out"));
+    confirm(&mut trial);
+    assert_eq!(trial.app.prefs.monitors["codex"].accounts.len(), 1);
+    assert_eq!(
+        fs::read_to_string(trial.current.join("identity.mock")).unwrap(),
+        "b-next"
+    );
+    assert_eq!(*driver.journal.lock().unwrap(), ["switch"]);
     assert!(trial.app.stop());
 }

@@ -84,7 +84,14 @@ fn trial_at(profile: Profile, id: &str, standard: bool) -> Trial {
     ))
     .unwrap();
     pump(&mut app);
-    let switch = format!("account-switch/{}", app.prefs.monitors[id].accounts[0]);
+    let key = app.prefs.monitors[id].accounts[0].clone();
+    let switch = if id == "codex" && profile == Profile::Mac && !standard {
+        assert!(can(&app, &format!("account-switch/{key}")));
+        command(&mut app, &format!("account-more/{key}"));
+        format!("account-monitor/{key}")
+    } else {
+        format!("account-switch/{key}")
+    };
     assert!(can(&app, &switch));
     assert_quiet(&app);
     Trial {
@@ -472,7 +479,7 @@ fn isolated_lookup_preserves_usage_selection_publication_and_alerts() {
         _dir,
         ..
     } = trial(Profile::Mac, "codex");
-    let action = switch.replace("account-switch", "account-view");
+    let action = format!("account-view/{}", switch.split_once('/').unwrap().1);
     command(&mut app, "account-close");
     app.dispatch(Action::OpenSection(Section::Usage)).unwrap();
     pump(&mut app);
@@ -549,7 +556,7 @@ fn view_discards_changed_login_closed_window_and_cancelled_requests() {
         _dir,
         ..
     } = trial(Profile::Mac, "codex");
-    let action = switch.replace("account-switch", "account-view");
+    let action = format!("account-view/{}", switch.split_once('/').unwrap().1);
     fs::write(target.join("identity.mock"), "c-changed").unwrap();
     command(&mut app, &action);
     pump(&mut app);
@@ -577,7 +584,7 @@ fn revoking_limit_access_also_invalidates_isolated_account_readings() {
         _dir,
         ..
     } = trial(Profile::Mac, "codex");
-    let action = switch.replace("account-switch", "account-view");
+    let action = format!("account-view/{}", switch.split_once('/').unwrap().1);
     command(&mut app, &action);
     pump(&mut app);
     assert!(app.accounts.viewed.is_some());

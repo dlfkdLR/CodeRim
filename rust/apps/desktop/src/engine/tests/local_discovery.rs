@@ -311,11 +311,13 @@ fn saving_a_detected_login_is_explicit_and_forgetting_it_preserves_the_live_logi
             .contains("Saved")
     );
     assert!(visible(&app, &format!("account-more/{key}")));
-    for prefix in ["account-login", "account-remove", "account-launch"] {
+    assert!(!visible(&app, &format!("account-switch/{key}")));
+    for prefix in ["account-monitor", "account-remove", "account-launch"] {
         assert!(!visible(&app, &format!("{prefix}/{key}")));
     }
     command(&mut app, &format!("account-more/{key}"));
-    for prefix in ["account-login", "account-remove", "account-launch"] {
+    assert!(!visible(&app, &format!("account-switch/{key}")));
+    for prefix in ["account-monitor", "account-remove", "account-launch"] {
         assert!(visible(&app, &format!("{prefix}/{key}")));
     }
     command(&mut app, &format!("account-remove/{key}"));
