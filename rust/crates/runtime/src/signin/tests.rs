@@ -9,6 +9,7 @@ use std::{
     io::{Read, Write},
     net::{SocketAddr, TcpStream},
     sync::mpsc,
+    time::Instant,
 };
 use url::Url;
 
@@ -33,6 +34,7 @@ struct Mock<'a> {
     script: &'a [Step<'a>],
     calls: RefCell<Vec<Call>>,
     elapsed: Cell<Duration>,
+    loopback_start: Option<Instant>,
     cancel_after: Option<(usize, &'a AtomicBool)>,
 }
 
@@ -42,7 +44,18 @@ impl<'a> Mock<'a> {
             script,
             calls: RefCell::default(),
             elapsed: Cell::default(),
+            loopback_start: None,
             cancel_after: None,
+        }
+    }
+
+    // A real TCP socket can still be waiting for the kernel after write_all
+    // returns. Advancing a virtual clock on WouldBlock can exhaust the entire
+    // sign-in deadline before the first request arrives on a busy runner.
+    fn loopback(script: &'a [Step<'a>]) -> Self {
+        Self {
+            loopback_start: Some(Instant::now()),
+            ..Self::new(script)
         }
     }
 
@@ -53,10 +66,15 @@ impl<'a> Mock<'a> {
 
 impl Exchange for Mock<'_> {
     fn now(&self) -> Duration {
-        self.elapsed.get()
+        self.loopback_start
+            .map_or_else(|| self.elapsed.get(), |start| start.elapsed())
     }
     fn sleep(&self, delay: Duration) {
-        self.elapsed.set(self.now() + delay);
+        if self.loopback_start.is_some() {
+            std::thread::sleep(delay);
+        } else {
+            self.elapsed.set(self.now() + delay);
+        }
     }
     fn post(
         &self,
@@ -330,7 +348,7 @@ const APPROVE: &str = "GET /callback?state={state}&code=4%2Fsynthetic&iss=https%
 #[test]
 fn both_google_clients_bind_the_verifier_redirect_and_optional_secret_to_one_request() {
     for (id, secret) in [("gemini", Some(SECRET)), ("gemini-cli", None)] {
-        let mock = Mock::new(&[(200, GOOGLE_RESULT)]);
+        let mock = Mock::loopback(&[(200, GOOGLE_RESULT)]);
         let mut page = Fields::new();
         let mut browser_socket = None;
         let token = Client::configured(id, GOOGLE, secret)
@@ -366,6 +384,23 @@ fn both_google_clients_bind_the_verifier_redirect_and_optional_secret_to_one_req
             assert!(!reply.contains(private));
         }
     }
+}
+
+#[test]
+fn google_waits_for_a_delayed_loopback_callback() {
+    let mock = Mock::loopback(&[(200, GOOGLE_RESULT)]);
+    let mut pending = None;
+    let result = Client::Google(GOOGLE, None).run(&mock, &AtomicBool::new(false), |prompt| {
+        let fields = google_page(prompt);
+        pending = Some(std::thread::spawn(move || {
+            // Let the real nonblocking listener enter its polling loop.
+            std::thread::sleep(Duration::from_millis(35));
+            browser(&fields, APPROVE)
+        }));
+    });
+    let _socket = pending.unwrap().join().unwrap();
+    assert_eq!(result, Ok("synthetic-result".to_owned()));
+    assert_eq!(mock.calls.borrow().len(), 1);
 }
 
 #[test]
@@ -405,7 +440,7 @@ fn google_denial_and_invalid_callbacks_never_exchange_the_code() {
         (APPROVE.replace("4%2Fsynthetic", ""), Error::Invalid),
         (APPROVE.replace("4%2Fsynthetic", "code%0A"), Error::Invalid),
     ] {
-        let mock = Mock::new(&[]);
+        let mock = Mock::loopback(&[]);
         let mut local = None;
         let outcome = Client::Google(GOOGLE, None).run(&mock, &AtomicBool::new(false), |p| {
             local = Some(browser(&google_page(p), &request));
@@ -425,7 +460,7 @@ fn google_expiry_and_a_cancelled_late_token_are_never_successful() {
     let stopped = AtomicBool::new(false);
     let late = Mock {
         cancel_after: Some((1, &stopped)),
-        ..Mock::new(&[(200, GOOGLE_RESULT)])
+        ..Mock::loopback(&[(200, GOOGLE_RESULT)])
     };
     let mut local = None;
     let result = Client::Google(GOOGLE, None).run(&late, &stopped, |p| {
@@ -448,7 +483,7 @@ fn google_failed_single_use_exchange_is_not_replayed_and_retry_has_fresh_state_a
         (200, GOOGLE_RESULT, Ok("synthetic-result".to_owned())),
     ] {
         let script = [(status, body)];
-        let mock = Mock::new(&script);
+        let mock = Mock::loopback(&script);
         let mut local = None;
         let result = Client::Google(GOOGLE, None).run(&mock, &AtomicBool::new(false), |p| {
             let page = google_page(p);
@@ -471,7 +506,7 @@ fn concurrent_google_prompts_have_distinct_listeners_and_cannot_swap_state() {
         .map(|index| {
             let tx = tx.clone();
             std::thread::spawn(move || {
-                let mock = Mock::new(&[(200, GOOGLE_RESULT)]);
+                let mock = Mock::loopback(&[(200, GOOGLE_RESULT)]);
                 Client::Google(GOOGLE, None).run(&mock, &AtomicBool::new(false), |p| {
                     let (release, wait) = mpsc::channel::<()>();
                     tx.send((index, google_page(p), release)).unwrap();
