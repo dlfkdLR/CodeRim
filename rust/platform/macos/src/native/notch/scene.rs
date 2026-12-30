@@ -716,7 +716,7 @@ impl Drawing {
             symbol(
                 "person.crop.circle",
                 center,
-                px(58.5) * scale * (0.65 + 0.35 * account),
+                px(55.) * scale * (0.65 + 0.35 * account),
                 0.,
             );
         });

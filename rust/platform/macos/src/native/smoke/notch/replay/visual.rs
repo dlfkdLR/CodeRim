@@ -10,10 +10,34 @@ struct Bitmap {
 }
 impl Bitmap {
     fn new(view: &NSView) -> Result<Self, String> {
+        Self::capture(view, None)
+    }
+
+    fn capture(view: &NSView, requested: Option<f64>) -> Result<Self, String> {
         let rect = view.bounds();
+        let mut bitmap_rect = rect;
+        if let Some(scale) = requested {
+            // AppKit allocates pixels at the window's backing scale. Keep the
+            // view's point size so AppKit draws the symbol at the requested density.
+            let backing = view
+                .window()
+                .ok_or("Missing control window")?
+                .backingScaleFactor();
+            let ratio = scale / backing;
+            bitmap_rect.size.width *= ratio;
+            bitmap_rect.size.height *= ratio;
+        }
         let image = view
-            .bitmapImageRepForCachingDisplayInRect(rect)
+            .bitmapImageRepForCachingDisplayInRect(bitmap_rect)
             .ok_or("No NSBitmapImageRep")?;
+        if let Some(scale) = requested {
+            require(
+                image.pixelsWide() as f64 == rect.size.width * scale
+                    && image.pixelsHigh() as f64 == rect.size.height * scale,
+                &format!("Expected {scale}x control bitmap"),
+            )?;
+            image.setSize(rect.size);
+        }
         view.cacheDisplayInRect_toBitmapImageRep(rect, &image);
         let image = image
             .bitmapImageRepByConvertingToColorSpace_renderingIntent(
@@ -175,9 +199,22 @@ fn controls(shell: &Shell, state: &mut DesktopState) -> Result<(), String> {
         n.surface.hitTest(account).is_some() && target(shell, "Accounts and providers").is_ok(),
         "Exposed account control missing",
     )?;
-    let bitmap = Bitmap::new(&n.surface)?;
-    let mut widths = Vec::new();
-    for (start, end) in [(180, 218), (218, 270)] {
+    for scale in [1., 2.] {
+        let bitmap = Bitmap::capture(&n.surface, Some(scale))?;
+        let widths = control_widths(&bitmap, p);
+        require(
+            widths.iter().all(|&w| (17.5 - w).abs() <= 1.),
+            &format!("Settled medium gear/account widths {widths:?} at {scale}x"),
+        )?;
+        println!(
+            "PASS gear/account widths {widths:?}pt at {scale}x, delayed account and transparent corner"
+        );
+    }
+    Ok(())
+}
+
+fn control_widths(bitmap: &Bitmap, p: Layout) -> [f64; 2] {
+    [(180, 218), (218, 270)].map(|(start, end)| {
         let mut min = 112;
         let mut max = 0;
         for u in start * 2..end * 2 {
@@ -192,14 +229,8 @@ fn controls(shell: &Shell, state: &mut DesktopState) -> Result<(), String> {
                 }
             }
         }
-        widths.push(f64::from(max - min + 1) / 2.);
-    }
-    require(
-        widths.iter().all(|&w| (17.5 - w).abs() <= 1.),
-        &format!("Settled medium gear/account widths {widths:?}"),
-    )?;
-    println!("PASS gear/account widths {widths:?}pt, delayed account and transparent corner");
-    Ok(())
+        f64::from((max - min + 1).max(0)) / 2.
+    })
 }
 
 fn confirmed_labels(shell: &Shell, state: &mut DesktopState) -> Result<(), String> {
